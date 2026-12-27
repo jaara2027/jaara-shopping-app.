@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Shop with JAARA. Browse products and order easily on WhatsApp.">
+  <title>JAARA | Shop online</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./assets/icon-180.png">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="JAARA home">
+      <span class="brand-mark">J</span><span>JAARA</span>
+    </a>
+    <div class="top-actions">
+      <label class="sr-only" for="language">Language</label>
+      <select id="language" aria-label="Choose language">
+        <option value="en">English</option>
+        <option value="ta">தமிழ்</option>
+        <option value="si">සිංහල</option>
+      </select>
+      <button class="cart-button" id="cart-open" type="button" aria-label="Open cart">
+        <span data-i18n="cart">Cart</span> <b id="cart-count">0</b>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow" data-i18n="welcome">WELCOME TO JAARA</p>
+        <h1 data-i18n="heroTitle">Find something<br>you’ll love.</h1>
+        <p class="hero-sub" data-i18n="heroText">Discover our collection and order simply through WhatsApp.</p>
+        <a class="primary-link" href="#products" data-i18n="shopNow">Shop now <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="art-circle"></div><div class="art-card art-card-one">JAARA<span>YOUR EVERYDAY FINDS</span></div>
+        <div class="art-card art-card-two">SHOP<br>SMART.</div>
+        <div class="art-spark">✦</div>
+      </div>
+    </section>
+
+    <section class="catalogue" id="products">
+      <div class="section-heading">
+        <div><p class="eyebrow" data-i18n="curated">CURATED FOR YOU</p><h2 data-i18n="ourProducts">Our products</h2></div>
+        <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" data-i18n-placeholder="search" placeholder="Search products"></label>
+      </div>
+      <div class="category-row" id="categories" aria-label="Product categories"></div>
+      <div class="product-grid" id="product-grid"></div>
+      <p class="catalogue-note" data-i18n="demoNote">Demo products are shown. Replace them with your real products in products.js before publishing.</p>
+    </section>
+
+    <section class="trust-strip">
+      <div><span>01</span><p data-i18n="easyOrder">Easy WhatsApp ordering</p></div>
+      <div><span>02</span><p data-i18n="localCurrency">Prices in Sri Lankan Rupees</p></div>
+      <div><span>03</span><p data-i18n="support">Friendly customer support</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand footer-brand" href="./"><span class="brand-mark">J</span><span>JAARA</span></a>
+    <p data-i18n="footerText">Thank you for shopping with us.</p>
+    <a href="https://wa.me/94753915926" target="_blank" rel="noopener" data-i18n="contactUs">Contact us on WhatsApp</a>
+    <small>© <span id="year"></span> JAARA</small>
+  </footer>
+
+  <div class="overlay" id="overlay" hidden></div>
+  <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true">
+    <div class="drawer-head"><div><p class="eyebrow" data-i18n="yourBag">YOUR BAG</p><h2 data-i18n="cart">Cart</h2></div><button class="icon-button" id="cart-close" aria-label="Close cart">×</button></div>
+    <div id="cart-items" class="cart-items"></div>
+    <div class="cart-bottom">
+      <div class="total-line"><span data-i18n="subtotal">Subtotal</span><strong id="cart-total">LKR 0</strong></div>
+      <button class="checkout-button" id="checkout-open" type="button" data-i18n="checkout">Continue to checkout</button>
+      <p class="tiny" data-i18n="deliveryNote">Delivery charges can be confirmed on WhatsApp.</p>
+    </div>
+  </aside>
+
+  <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
+    <div class="modal-head"><div><p class="eyebrow" data-i18n="almostThere">ALMOST THERE</p><h2 id="checkout-title" data-i18n="checkout">Checkout</h2></div><button class="icon-button" id="checkout-close" aria-label="Close">×</button></div>
+    <form id="checkout-form">
+      <label><span data-i18n="fullName">Full name</span><input name="name" autocomplete="name" required maxlength="80"></label>
+      <label><span data-i18n="phone">Phone number</span><input name="phone" type="tel" autocomplete="tel" required maxlength="25"></label>
+      <label><span data-i18n="address">Delivery address</span><textarea name="address" rows="3" required maxlength="300"></textarea></label>
+      <label><span data-i18n="payment">Preferred payment</span>
+        <select name="payment"><option value="Cash on delivery" data-i18n="cod">Cash on delivery</option><option value="Bank transfer" data-i18n="bank">Bank transfer</option></select>
+      </label>
+      <label><span data-i18n="notes">Order notes (optional)</span><textarea name="notes" rows="2" maxlength="300"></textarea></label>
+      <button class="checkout-button" type="submit" data-i18n="sendOrder">Send order on WhatsApp</button>
+      <p class="tiny" data-i18n="whatsappNotice">Your order details will open in WhatsApp. Please press Send there to place your order.</p>
+    </form>
+  </section>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="./products.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
