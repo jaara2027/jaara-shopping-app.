@@ -18,7 +18,7 @@ window.JAARA_PRODUCTS = [
     },
     price: 2500,
     symbol: "J",
-    image: "assets/floral-dress.jpg.PNG
+    image: "assets/floral-dress.jpg.PNG",
   }
 ];
   
