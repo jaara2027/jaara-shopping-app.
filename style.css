@@ -156,8 +156,10 @@ img{max-width:100%}
 
 /* ---------- Help / shop info ---------- */
 .help-section{max-width:1240px;margin:0 auto;padding:6px 20px 64px}
-.help-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
-.help-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;align-items:flex-start}
+.help-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:28px}
+.help-card{grid-column:span 2;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;align-items:flex-start}
+.help-card:nth-child(4),.help-card:nth-child(5){grid-column:span 3}
+.shop-hours{margin-top:8px!important;font-weight:800;color:var(--pink)!important}
 .help-icon{width:46px;height:46px;display:grid;place-items:center;border-radius:14px;background:linear-gradient(145deg,var(--rose),#f8d7e6);color:var(--pink);margin-bottom:14px}
 .help-icon svg{width:24px;height:24px}
 .help-card h3{margin:0 0 9px;font-size:16px;color:var(--plum-dark)}
@@ -176,6 +178,7 @@ footer{background:linear-gradient(160deg,var(--plum-deep),var(--plum));color:#f6
 .footer-brand{color:#fff;font-size:18px}
 .footer-brand-block p{margin:12px 0 0;font-size:14px}
 .footer-languages{color:#f2a9c9;font-weight:600}
+.footer-shop-info{color:#f6d7e6;font-weight:600;line-height:1.55}
 .footer-actions{margin-left:auto;display:flex;flex-wrap:wrap;gap:12px}
 .footer-whatsapp{background:#fff;color:var(--plum);font-weight:700;font-size:14px;padding:13px 20px;border-radius:999px}
 .footer-shop{border:1.5px solid rgba(255,255,255,.5);color:#fff;font-weight:600;font-size:14px;padding:13px 20px;border-radius:999px}
@@ -251,6 +254,8 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
   .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .trust-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
   .help-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .help-card,.help-card:nth-child(4){grid-column:auto}
+  .help-card:nth-child(5){grid-column:span 2}
   .hero-art{height:430px}
   .hero-photo-main{width:232px;height:400px}
   .hero-photo-side{width:148px;height:290px}
@@ -292,6 +297,7 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
   .trust-strip{grid-template-columns:1fr;margin-bottom:28px;padding:0 14px;gap:12px}
   .help-section{padding:2px 14px 48px}
   .help-grid{grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .help-card:nth-child(5){grid-column:auto}
   .help-card{padding:19px}
   .footer-actions{margin-left:0}
   .cart-drawer{padding:22px 18px}
