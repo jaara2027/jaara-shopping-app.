@@ -43,14 +43,15 @@ window.JAARA_PRODUCTS = [
       si: "කාන්තා ඇඳුම්"
     },
     description: {
-      en: "A beautiful floral dress for casual and festive occasions",
-      ta: "அன்றாட மற்றும் விழா நிகழ்ச்சிகளுக்கான அழகான பூ மலர் உடை",
-      si: "දෛනික සහ උත්සව අවස්ථා සඳහා සුන්දර මල් ඇඳුමක්"
+      en: "A beautiful floral dress for casual and festive occasions. Sizes S, M, L, XL, XXL.",
+      ta: "அன்றாட மற்றும் விழா நிகழ்ச்சிகளுக்கான அழகான பூ மலர் உடை. அளவுகள் S, M, L, XL, XXL.",
+      si: "දෛනික සහ උත්සව අවස්ථා සඳහා සුන්දර මල් ඇඳුමක්. ප්‍රමාණ S, M, L, XL, XXL."
     },
     price: 2500,
     symbol: "J",
     image: "assets/floral-dress.jpg",
-    imagePosition: "50% 15%"
+    imagePosition: "50% 15%",
+    sizes: ["S", "M", "L", "XL", "XXL"]
   },
   {
     id: "jaara-06",
