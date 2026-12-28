@@ -9,6 +9,11 @@
 // The colour selector switches the photo, and the chosen size/colour is
 // saved with the cart line and sent in the WhatsApp order.
 //
+// Optional design fields: isNew: true shows a "NEW" badge on the card.
+// imagePosition (e.g. "50% 20%") sets which part of a tall photo stays
+// in view in the card's 2:3 image area — lower % shows more of the top,
+// higher % shows more of the bottom.
+//
 // Ready-made category names (use exactly these so filters stay tidy):
 //   Women's Wear : ta "பெண்கள் ஆடை"        si "කාන්තා ඇඳුම්"
 //   Men's Wear   : ta "ஆண்கள் ஆடை"         si "පිරිමි ඇඳුම්"
@@ -39,7 +44,8 @@ window.JAARA_PRODUCTS = [
     },
     price: 2500,
     symbol: "J",
-    image: "assets/floral-dress.jpg"
+    image: "assets/floral-dress.jpg",
+    imagePosition: "50% 15%"
   },
   {
     id: "jaara-06",
@@ -60,7 +66,9 @@ window.JAARA_PRODUCTS = [
     },
     price: 549,
     symbol: "J",
+    isNew: true,
     image: "assets/track-pant-dark-grey.jpg",
+    imagePosition: "50% 30%",
     sizes: ["S", "M", "L"],
     colours: [
       {
@@ -94,7 +102,9 @@ window.JAARA_PRODUCTS = [
     },
     price: 549,
     symbol: "J",
+    isNew: true,
     image: "assets/polo-shirt-pink.jpg",
+    imagePosition: "50% 20%",
     sizes: ["S", "M", "L"],
     colours: [
       {
@@ -143,7 +153,9 @@ window.JAARA_PRODUCTS = [
     },
     price: 549,
     symbol: "J",
+    isNew: true,
     image: "assets/pattern-zip-shirt-black-grey.jpg",
+    imagePosition: "50% 20%",
     sizes: ["S", "M", "L"],
     colours: [
       {
@@ -187,7 +199,9 @@ window.JAARA_PRODUCTS = [
     },
     price: 549,
     symbol: "J",
+    isNew: true,
     image: "assets/textured-tshirt-dark-grey.jpg",
+    imagePosition: "50% 18%",
     sizes: ["S", "M", "L"],
     colours: [
       {

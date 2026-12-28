@@ -12,66 +12,111 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <div class="announce-bar"><span data-i18n="announce">Cash on delivery &amp; bank transfer available — order easily on WhatsApp</span></div>
   <header class="topbar">
-    <a class="brand" href="./" aria-label="JAARA home">
-      <span class="brand-mark">J</span><span>JAARA</span>
-    </a>
-    <div class="top-actions">
-      <label class="sr-only" for="language">Language</label>
-      <select id="language" aria-label="Choose language">
-        <option value="en">English</option>
-        <option value="ta">தமிழ்</option>
-        <option value="si">සිංහල</option>
-      </select>
-      <button class="cart-button" id="cart-open" type="button" aria-label="Open cart">
-        <span data-i18n="cart">Cart</span> <b id="cart-count">0</b>
-      </button>
+    <div class="topbar-inner">
+      <a class="brand" href="./" aria-label="JAARA home">
+        <span class="brand-mark">J</span><span class="brand-name">JAARA</span>
+      </a>
+      <label class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <input id="search" type="search" data-i18n-placeholder="search" placeholder="Search products" aria-label="Search products">
+      </label>
+      <div class="top-actions">
+        <label class="sr-only" for="language">Language</label>
+        <select id="language" aria-label="Choose language">
+          <option value="en">English</option>
+          <option value="ta">தமிழ்</option>
+          <option value="si">සිංහල</option>
+        </select>
+        <button class="cart-button" id="cart-open" type="button" aria-label="Open cart">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.8 1.8 0 0 0 1.8 1.5h8.9a1.8 1.8 0 0 0 1.8-1.4L21.5 8H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="21" r="1.4" fill="currentColor"/><circle cx="17.5" cy="21" r="1.4" fill="currentColor"/></svg>
+          <span class="cart-label" data-i18n="cart">Cart</span>
+          <b id="cart-count">0</b>
+        </button>
+      </div>
     </div>
   </header>
 
   <main>
     <section class="hero">
-      <div class="hero-copy">
-        <p class="eyebrow" data-i18n="welcome">WELCOME TO JAARA</p>
-        <h1 data-i18n="heroTitle">Find something<br>you’ll love.</h1>
-        <p class="hero-sub" data-i18n="heroText">Discover our collection and order simply through WhatsApp.</p>
-        <a class="primary-link" href="#products" data-i18n="shopNow">Shop now <span aria-hidden="true">→</span></a>
-      </div>
-      <div class="hero-art">
-        <div class="art-circle" aria-hidden="true"></div>
-        <img class="hero-photo" src="./assets/floral-dress.jpg" alt="Floral Elegant Dress" width="692" height="1199" fetchpriority="high">
-        <div class="art-card art-card-two" aria-hidden="true">SHOP<br>SMART.</div>
-        <div class="art-spark" aria-hidden="true">✦</div>
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span data-i18n="welcome">WELCOME TO JAARA</span></p>
+          <h1 data-i18n="heroTitle">Find something<br>you’ll love.</h1>
+          <p class="hero-sub" data-i18n="heroText">Discover our collection and order simply through WhatsApp.</p>
+          <div class="hero-cta">
+            <a class="primary-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
+            <a class="ghost-link" href="https://wa.me/94753915926" target="_blank" rel="noopener" data-i18n="contactUs">Contact us on WhatsApp</a>
+          </div>
+          <ul class="hero-chips">
+            <li data-i18n="cod">Cash on delivery</li>
+            <li data-i18n="bank">Bank transfer</li>
+            <li data-i18n="easyOrder">Easy WhatsApp ordering</li>
+            <li data-i18n="languages">English • Tamil • Sinhala</li>
+          </ul>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-glow"></div>
+          <img class="hero-photo hero-photo-side hero-photo-left" src="./assets/track-pant-dark-grey.jpg" alt="" width="900" height="1624" loading="lazy" decoding="async">
+          <img class="hero-photo hero-photo-main" src="./assets/floral-dress.jpg" alt="" width="692" height="1199" fetchpriority="high">
+          <img class="hero-photo hero-photo-side hero-photo-right" src="./assets/polo-shirt-maroon.jpg" alt="" width="900" height="1120" loading="lazy" decoding="async">
+          <div class="art-badge">JAARA<span data-i18n="heroBadge">New styles in store</span></div>
+        </div>
       </div>
     </section>
 
     <section class="catalogue" id="products">
       <div class="section-heading">
-        <div><p class="eyebrow" data-i18n="curated">CURATED FOR YOU</p><h2 data-i18n="ourProducts">Our products</h2></div>
-        <label class="search-wrap"><span aria-hidden="true">⌕</span><input id="search" type="search" data-i18n-placeholder="search" placeholder="Search products"></label>
+        <div>
+          <p class="eyebrow eyebrow-dark" data-i18n="curated">CURATED FOR YOU</p>
+          <h2 data-i18n="ourProducts">Our products</h2>
+        </div>
+        <p class="section-note" data-i18n="sectionNote">Choose your colour and size, add to cart, and send your order on WhatsApp.</p>
       </div>
       <div class="category-row" id="categories" aria-label="Product categories"></div>
       <div class="product-grid" id="product-grid"></div>
       <p class="catalogue-note" data-i18n="newNote">New products are added regularly — message us on WhatsApp if you are looking for something specific.</p>
     </section>
 
-    <section class="trust-strip">
-      <div><span>01</span><p data-i18n="easyOrder">Easy WhatsApp ordering</p></div>
-      <div><span>02</span><p data-i18n="localCurrency">Prices in Sri Lankan Rupees</p></div>
-      <div><span>03</span><p data-i18n="support">Friendly customer support</p></div>
+    <section class="trust-strip" aria-label="Why shop with JAARA">
+      <div class="trust-card">
+        <span class="trust-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        <div><h3 data-i18n="cod">Cash on delivery</h3><p data-i18n="codText">Pay when your order arrives.</p></div>
+      </div>
+      <div class="trust-card">
+        <span class="trust-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3.5 20.5h17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <div><h3 data-i18n="bank">Bank transfer</h3><p data-i18n="bankText">Or pay by bank transfer — your choice at checkout.</p></div>
+      </div>
+      <div class="trust-card">
+        <span class="trust-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+        <div><h3 data-i18n="easyOrder">Easy WhatsApp ordering</h3><p data-i18n="whatsappText">Your order opens ready to send in WhatsApp.</p></div>
+      </div>
+      <div class="trust-card">
+        <span class="trust-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c2.7 2.6 4 5.6 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.6-4-9s1.3-6.4 4-9Z" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+        <div><h3 data-i18n="languages">English • Tamil • Sinhala</h3><p data-i18n="languagesText">Shop in the language you prefer.</p></div>
+      </div>
     </section>
   </main>
 
   <footer>
-    <a class="brand footer-brand" href="./"><span class="brand-mark">J</span><span>JAARA</span></a>
-    <p data-i18n="footerText">Thank you for shopping with us.</p>
-    <a href="https://wa.me/94753915926" target="_blank" rel="noopener" data-i18n="contactUs">Contact us on WhatsApp</a>
-    <small>© <span id="year"></span> JAARA</small>
+    <div class="footer-inner">
+      <div class="footer-brand-block">
+        <a class="brand footer-brand" href="./"><span class="brand-mark">J</span><span class="brand-name">JAARA</span></a>
+        <p data-i18n="footerText">Thank you for shopping with us.</p>
+        <p class="footer-languages" data-i18n="languages">English • Tamil • Sinhala</p>
+      </div>
+      <div class="footer-actions">
+        <a class="footer-whatsapp" href="https://wa.me/94753915926" target="_blank" rel="noopener" data-i18n="contactUs">Contact us on WhatsApp</a>
+        <a class="footer-shop" href="#products" data-i18n="shopNow">Shop now</a>
+      </div>
+      <small>© <span id="year"></span> JAARA • <span data-i18n="localCurrency">Prices in Sri Lankan Rupees</span></small>
+    </div>
   </footer>
 
   <div class="overlay" id="overlay" hidden></div>
   <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true">
-    <div class="drawer-head"><div><p class="eyebrow" data-i18n="yourBag">YOUR BAG</p><h2 data-i18n="cart">Cart</h2></div><button class="icon-button" id="cart-close" aria-label="Close cart">×</button></div>
+    <div class="drawer-head"><div><p class="eyebrow eyebrow-dark" data-i18n="yourBag">YOUR BAG</p><h2 data-i18n="cart">Cart</h2></div><button class="icon-button" id="cart-close" aria-label="Close cart">×</button></div>
     <div id="cart-items" class="cart-items"></div>
     <div class="cart-bottom">
       <div class="total-line"><span data-i18n="subtotal">Subtotal</span><strong id="cart-total">LKR 0</strong></div>
@@ -81,15 +126,33 @@
   </aside>
 
   <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
-    <div class="modal-head"><div><p class="eyebrow" data-i18n="almostThere">ALMOST THERE</p><h2 id="checkout-title" data-i18n="checkout">Checkout</h2></div><button class="icon-button" id="checkout-close" aria-label="Close">×</button></div>
+    <div class="modal-head"><div><p class="eyebrow eyebrow-dark" data-i18n="almostThere">ALMOST THERE</p><h2 id="checkout-title" data-i18n="checkout">Checkout</h2></div><button class="icon-button" id="checkout-close" aria-label="Close">×</button></div>
     <div class="order-summary" id="order-summary" aria-live="polite"></div>
     <form id="checkout-form" novalidate>
       <label><span data-i18n="fullName">Full name</span><input name="name" autocomplete="name" required maxlength="80"></label>
       <label><span data-i18n="phone">Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="07X XXX XXXX"></label>
       <label><span data-i18n="address">Delivery address</span><textarea name="address" rows="3" required maxlength="300"></textarea></label>
-      <label><span data-i18n="payment">Preferred payment</span>
-        <select name="payment"><option value="cod" data-i18n="cod">Cash on delivery</option><option value="bank" data-i18n="bank">Bank transfer</option></select>
-      </label>
+      <fieldset class="payment-field">
+        <legend data-i18n="payment">Preferred payment</legend>
+        <div class="payment-options">
+          <label class="payment-card">
+            <input type="radio" name="payment" value="cod" checked>
+            <span class="payment-card-body">
+              <span class="payment-card-title" data-i18n="cod">Cash on delivery</span>
+              <span class="payment-card-text" data-i18n="codText">Pay when your order arrives.</span>
+            </span>
+            <span class="payment-check" aria-hidden="true">✓</span>
+          </label>
+          <label class="payment-card">
+            <input type="radio" name="payment" value="bank">
+            <span class="payment-card-body">
+              <span class="payment-card-title" data-i18n="bank">Bank transfer</span>
+              <span class="payment-card-text" data-i18n="bankText">Or pay by bank transfer — your choice at checkout.</span>
+            </span>
+            <span class="payment-check" aria-hidden="true">✓</span>
+          </label>
+        </div>
+      </fieldset>
       <label><span data-i18n="notes">Order notes (optional)</span><textarea name="notes" rows="2" maxlength="300"></textarea></label>
       <button class="checkout-button" type="submit" data-i18n="sendOrder">Send order on WhatsApp</button>
       <p class="tiny" data-i18n="whatsappNotice">Your order details will open in WhatsApp. Please press Send there to place your order.</p>
