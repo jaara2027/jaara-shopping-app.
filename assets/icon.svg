@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="JAARA">
+  <rect width="512" height="512" rx="112" fill="#5e123d"/>
+  <g fill="none" stroke="#ff4fa3" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M256 108c34 48 52 92 52 134 0 48-23 82-52 82s-52-34-52-82c0-42 18-86 52-134Z"/>
+    <path d="M112 190c55 10 98 32 128 66 34 39 42 82 24 108-18 27-60 25-98-6-34-27-56-83-54-168Z"/>
+    <path d="M400 190c-55 10-98 32-128 66-34 39-42 82-24 108 18 27 60 25 98-6 34-27 56-83 54-168Z"/>
+    <path d="M128 356c38 34 82 52 128 52s90-18 128-52"/>
+  </g>
+  <text x="256" y="472" text-anchor="middle" font-family="Georgia, serif" font-size="54" font-weight="700" letter-spacing="10" fill="#ffffff">JAARA</text>
+</svg>
