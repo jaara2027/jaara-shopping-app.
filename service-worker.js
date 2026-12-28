@@ -1,4 +1,4 @@
-const CACHE_NAME = "jaara-pwa-v2";
+const CACHE_NAME = "jaara-pwa-v3";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -10,7 +10,19 @@ const APP_FILES = [
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/icon-180.png",
-  "./assets/floral-dress.jpg"
+  "./assets/floral-dress.jpg",
+  "./assets/track-pant-dark-grey.jpg",
+  "./assets/track-pant-navy-blue.jpg",
+  "./assets/polo-shirt-pink.jpg",
+  "./assets/polo-shirt-navy-blue.jpg",
+  "./assets/polo-shirt-grey.jpg",
+  "./assets/polo-shirt-blue.jpg",
+  "./assets/polo-shirt-maroon.jpg",
+  "./assets/pattern-zip-shirt-black-grey.jpg",
+  "./assets/pattern-zip-shirt-red.jpg",
+  "./assets/pattern-zip-shirt-blue.jpg",
+  "./assets/pattern-zip-shirt-beige.jpg",
+  "./assets/textured-tshirt-dark-grey.jpg"
 ];
 
 self.addEventListener("install", (event) => {
