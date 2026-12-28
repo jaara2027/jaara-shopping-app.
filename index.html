@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111827">
+  <meta name="theme-color" content="#5e123d">
   <meta name="description" content="Shop with JAARA. Browse products and order easily on WhatsApp.">
   <title>JAARA | Shop online</title>
   <link rel="manifest" href="./manifest.json">
@@ -37,10 +37,11 @@
         <p class="hero-sub" data-i18n="heroText">Discover our collection and order simply through WhatsApp.</p>
         <a class="primary-link" href="#products" data-i18n="shopNow">Shop now <span aria-hidden="true">→</span></a>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <div class="art-circle"></div><div class="art-card art-card-one">JAARA<span>YOUR EVERYDAY FINDS</span></div>
-        <div class="art-card art-card-two">SHOP<br>SMART.</div>
-        <div class="art-spark">✦</div>
+      <div class="hero-art">
+        <div class="art-circle" aria-hidden="true"></div>
+        <img class="hero-photo" src="./assets/floral-dress.jpg" alt="Floral Elegant Dress" width="692" height="1199" fetchpriority="high">
+        <div class="art-card art-card-two" aria-hidden="true">SHOP<br>SMART.</div>
+        <div class="art-spark" aria-hidden="true">✦</div>
       </div>
     </section>
 
@@ -51,7 +52,7 @@
       </div>
       <div class="category-row" id="categories" aria-label="Product categories"></div>
       <div class="product-grid" id="product-grid"></div>
-      <p class="catalogue-note" data-i18n="demoNote">Demo products are shown. Replace them with your real products in products.js before publishing.</p>
+      <p class="catalogue-note" data-i18n="newNote">New products are added regularly — message us on WhatsApp if you are looking for something specific.</p>
     </section>
 
     <section class="trust-strip">
@@ -81,12 +82,13 @@
 
   <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
     <div class="modal-head"><div><p class="eyebrow" data-i18n="almostThere">ALMOST THERE</p><h2 id="checkout-title" data-i18n="checkout">Checkout</h2></div><button class="icon-button" id="checkout-close" aria-label="Close">×</button></div>
-    <form id="checkout-form">
+    <div class="order-summary" id="order-summary" aria-live="polite"></div>
+    <form id="checkout-form" novalidate>
       <label><span data-i18n="fullName">Full name</span><input name="name" autocomplete="name" required maxlength="80"></label>
-      <label><span data-i18n="phone">Phone number</span><input name="phone" type="tel" autocomplete="tel" required maxlength="25"></label>
+      <label><span data-i18n="phone">Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="07X XXX XXXX"></label>
       <label><span data-i18n="address">Delivery address</span><textarea name="address" rows="3" required maxlength="300"></textarea></label>
       <label><span data-i18n="payment">Preferred payment</span>
-        <select name="payment"><option value="Cash on delivery" data-i18n="cod">Cash on delivery</option><option value="Bank transfer" data-i18n="bank">Bank transfer</option></select>
+        <select name="payment"><option value="cod" data-i18n="cod">Cash on delivery</option><option value="bank" data-i18n="bank">Bank transfer</option></select>
       </label>
       <label><span data-i18n="notes">Order notes (optional)</span><textarea name="notes" rows="2" maxlength="300"></textarea></label>
       <button class="checkout-button" type="submit" data-i18n="sendOrder">Send order on WhatsApp</button>
