@@ -56,7 +56,7 @@ are sent to JAARA on WhatsApp.
   this public repository.
 - If you change `index.html`, `app.js`, `products.js` or `style.css`,
   increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v9` → `jaara-pwa-v10`) so returning customers get the update.
+  `jaara-pwa-v10` → `jaara-pwa-v11`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →

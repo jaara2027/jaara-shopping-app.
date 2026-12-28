@@ -207,22 +207,59 @@
   const swatchDot = (colourId) => SWATCHES[colourId]
     ? `<span class="swatch-dot" style="background:${SWATCHES[colourId]}" aria-hidden="true"></span>` : "";
 
+  // Search: forgiving matching so customers find products however they
+  // type — case-insensitive, partial words, multi-word (every word must
+  // match somewhere), apostrophes/hyphens/commas ignored, and synonyms
+  // in English/Tanglish/Tamil/Sinhala via each product's keywords.
+  function normalizeSearch(text) {
+    return String(text || "")
+      .normalize("NFC")
+      .toLowerCase()
+      .replace(/[’']/g, "")
+      .replace(/[,]/g, "")
+      .replace(/[-_/]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
   function searchable(p) {
     const parts = [];
-    [p.name, p.description, p.category].forEach((v) => {
+    [p.name, p.description].forEach((v) => {
       if (typeof v === "string") parts.push(v);
       else if (v) parts.push(v.en || "", v.ta || "", v.si || "");
     });
+    // Category in English only: the Tamil/Sinhala category names contain
+    // generic clothing words (ஆடை / ඇඳුම්) that would match every product.
+    // Tamil/Sinhala category words live in keywords instead.
+    if (p.category) parts.push(typeof p.category === "string" ? p.category : (p.category.en || ""));
+    if (p.keywords) parts.push(p.keywords);
     productColours(p).forEach((c) => {
+      parts.push(c.id || "");
       if (c.name) parts.push(c.name.en || "", c.name.ta || "", c.name.si || "");
     });
     parts.push(...productSizes(p));
-    return parts.join(" ").toLowerCase();
+    // Price searchable as 549, "lkr 549" or 2,500 (comma removed above).
+    parts.push(String(p.price), `lkr ${p.price}`, `rs ${p.price}`);
+    return normalizeSearch(parts.join(" ")).split(" ").filter(Boolean);
+  }
+  function matchesSearch(p, query) {
+    const words = normalizeSearch(query).split(" ").filter(Boolean);
+    if (!words.length) return true;
+    const haystack = searchable(p);
+    // A typed word matches if a product word starts with it (partial
+    // typing, e.g. "dres", "pol"). Prefix-only keeps "men" from matching
+    // the dress via "women" and "sattai" (shirt) from matching the pant
+    // via "kaalsattai". Joined words ("tshirt", "halfzip", "trackpant")
+    // are listed in each product's keywords.
+    return words.every((w) => haystack.some((h) => h.startsWith(w)));
   }
   function renderProducts() {
-    const q = $("#search").value.trim().toLowerCase();
+    const q = $("#search").value;
+    // A non-empty search always searches ALL categories: an active
+    // category filter (e.g. Women's Wear) must never hide a searched
+    // product like "Track pant". Typing also resets the filter/pills.
+    const effectiveCategory = q.trim() ? "all" : activeCategory;
     const filtered = products.filter((p) =>
-      (activeCategory === "all" || categoryKey(p) === activeCategory) && searchable(p).includes(q));
+      (effectiveCategory === "all" || categoryKey(p) === effectiveCategory) && matchesSearch(p, q));
     $("#product-grid").innerHTML = filtered.length ? filtered.map((p) => {
       const sel = selectionFor(p);
       const colours = productColours(p);
@@ -413,7 +450,39 @@
     store.set("jaara-lang", lang);
     applyLanguage();
   });
-  $("#search").addEventListener("input", renderProducts);
+  // Typing a search searches the whole shop (clears any category filter
+  // that would hide results) and gently brings the products into view —
+  // the grid sits below the hero, so without this it looks like search
+  // did nothing. Scrolls only once per focus, so typing isn't jumpy.
+  let searchScrolled = false;
+  function scrollToProductsIfNeeded() {
+    const section = $("#products");
+    if (!section || !section.scrollIntoView) return;
+    const top = section.getBoundingClientRect ? section.getBoundingClientRect().top : 0;
+    if (top > window.innerHeight * 0.6 || top < 0) {
+      section.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+  $("#search").addEventListener("focus", () => { searchScrolled = false; });
+  $("#search").addEventListener("input", (e) => {
+    if (e.target.value.trim() && activeCategory !== "all") {
+      activeCategory = "all";
+      renderCategories();
+    }
+    renderProducts();
+    if (e.target.value.trim() && !searchScrolled) {
+      searchScrolled = true;
+      scrollToProductsIfNeeded();
+    }
+  });
+  $("#search").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      renderProducts();
+      scrollToProductsIfNeeded();
+      e.target.blur();
+    }
+  });
   $("#cart-open").addEventListener("click", openCart);
   $("#cart-close").addEventListener("click", closeCart);
   $("#overlay").addEventListener("click", closeCart);

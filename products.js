@@ -9,6 +9,10 @@
 // The colour selector switches the photo, and the chosen size/colour is
 // saved with the cart line and sent in the WhatsApp order.
 //
+// Optional search field: keywords: "extra words customers may type"
+// (Tanglish/Tamil/Sinhala synonyms, e.g. "frock aadai ஆடை"). Search also
+// matches name/category/description/colour/size/price automatically.
+//
 // Optional design fields: isNew: true shows a "NEW" badge on the card.
 // imagePosition (e.g. "50% 20%") sets which part of a tall photo stays
 // in view in the card's 2:3 image area — lower % shows more of the top,
@@ -48,6 +52,7 @@ window.JAARA_PRODUCTS = [
       si: "දෛනික සහ උත්සව අවස්ථා සඳහා සුන්දර මල් ඇඳුමක්. ප්‍රමාණ S, M, L, XL, XXL."
     },
     price: 2500,
+    keywords: "dress frock gown aadai udai floral women woman ladies pen pengal ஆடை உடை பெண்கள் ඇඳුම ගවුම කාන්තා",
     symbol: "J",
     image: "assets/floral-dress.jpg",
     imagePosition: "50% 15%",
@@ -71,6 +76,7 @@ window.JAARA_PRODUCTS = [
       si: "ඇදෙන ලණු ඉණ සහිත පහසු ප්‍රිමියම් ට්‍රැක් කලිසමකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    keywords: "pant pants trouser trousers trackpant track kaalsattai kalisam men man gents aan aangal கால்சட்டை ஆண்கள் කලිසම පිරිමි",
     symbol: "J",
     isNew: true,
     image: "assets/track-pant-dark-grey.jpg",
@@ -107,6 +113,7 @@ window.JAARA_PRODUCTS = [
       si: "වෙනස් වර්ණ කොලරයක් සහිත විලාසිතාමය දිග අත් පෝලෝ කමිසයකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    keywords: "shirt sattai polo collar men man gents aan aangal சட்டை ஆண்கள் කමිසය පිරිමි",
     symbol: "J",
     isNew: true,
     image: "assets/polo-shirt-pink.jpg",
@@ -158,6 +165,7 @@ window.JAARA_PRODUCTS = [
       si: "අර්ධ සිප් කොලරයක් සහිත රටා දිග අත් කමිසයකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    keywords: "shirt sattai zip halfzip half-zip pattern men man gents aan aangal சட்டை ஆண்கள் කමිසය පිරිමි",
     symbol: "J",
     isNew: true,
     image: "assets/pattern-zip-shirt-black-grey.jpg",
@@ -204,6 +212,7 @@ window.JAARA_PRODUCTS = [
       si: "පහසු ගැලපීමක් සහිත ප්‍රිමියම් ටෙක්ස්චර් දිග අත් ටී-ෂර්ටයකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    keywords: "tshirt t-shirt tee shirt sattai textured men man gents aan aangal டி-சட்டை சட்டை ஆண்கள் ටී-ෂර්ටය කමිසය පිරිමි",
     symbol: "J",
     isNew: true,
     image: "assets/textured-tshirt-dark-grey.jpg",
