@@ -17,13 +17,18 @@
 // Ready-made category names (use exactly these so filters stay tidy):
 //   Women's Wear : ta "பெண்கள் ஆடை"        si "කාන්තා ඇඳුම්"
 //   Men's Wear   : ta "ஆண்கள் ஆடை"         si "පිරිමි ඇඳුම්"
+//   Kids Wear    : ta "குழந்தைகள் ஆடை"      si "ළමා ඇඳුම්"
 //   Dresses      : ta "உடைகள்"             si "ඇඳුම්"
 //   Shoes        : ta "காலணிகள்"           si "සපත්තු"
 //   Electronics  : ta "மின்னணு பொருட்கள்"   si "ඉලෙක්ට්‍රොනික භාණ්ඩ"
 //   Groceries    : ta "மளிகை பொருட்கள்"    si "සිල්ලර භාණ්ඩ"
-// Only categories that have at least one product are shown in the shop,
-// so adding the first Shoes/Electronics/Groceries product makes that
-// filter appear automatically.
+// Only categories that have at least one product get a filter pill, so
+// adding the first Kids/Shoes/Electronics/Groceries product makes that
+// filter appear automatically. The "Shop by category" banner tiles for
+// Kids Wear, Electronics, Shoes and Groceries show "Coming soon" until
+// then; when the first product in one of those categories is added,
+// switch that tile in app.js (CATEGORY_BANNERS) from category: null to
+// the category name above so the tile starts filtering the grid.
 window.JAARA_PRODUCTS = [
   {
     id: "jaara-05",

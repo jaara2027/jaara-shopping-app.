@@ -1,9 +1,9 @@
 (() => {
   const WHATSAPP_NUMBER = "94753915926"; // International format, digits only. Do not include +.
   const translations = {
-    en:{welcome:"WELCOME TO JAARA",heroTitle:"Find something<br>you’ll love.",heroText:"Discover our collection and order simply through WhatsApp.",shopNow:"Shop now",curated:"CURATED FOR YOU",ourProducts:"Our products",search:"Search products",cart:"Cart",newNote:"New products are added regularly — message us on WhatsApp if you are looking for something specific.",easyOrder:"Easy WhatsApp ordering",localCurrency:"Prices in Sri Lankan Rupees",support:"Friendly customer support",footerText:"Thank you for shopping with us.",contactUs:"Contact us on WhatsApp",yourBag:"YOUR BAG",subtotal:"Subtotal",checkout:"Continue to checkout",deliveryNote:"Delivery charges can be confirmed on WhatsApp.",almostThere:"ALMOST THERE",fullName:"Full name",phone:"Phone number",address:"Delivery address",payment:"Preferred payment",cod:"Cash on delivery",bank:"Bank transfer",notes:"Order notes (optional)",sendOrder:"Send order on WhatsApp",whatsappNotice:"Your order details will open in WhatsApp. Please press Send there to place your order.",all:"All",empty:"Your cart is empty.",noProducts:"No products found.",added:"Added to cart.",remove:"Remove",qty:"Quantity",size:"Size",colour:"Colour",add:"Add to cart",orderSummary:"Order summary",order:"JAARA ORDER",customer:"Customer",customerPhone:"Phone",delivery:"Delivery address",payMethod:"Payment method",items:"Items",total:"Subtotal",extraNotes:"Notes",missing:"Please complete all required fields.",invalidPhone:"Please enter a valid Sri Lankan mobile number, e.g. 077 123 4567.",cartEmpty:"Please add a product first.",announce:"Cash on delivery & bank transfer available — order easily on WhatsApp",heroBadge:"New styles in store",sectionNote:"Choose your colour and size, add to cart, and send your order on WhatsApp.",codText:"Pay when your order arrives.",bankText:"Or pay by bank transfer — your choice at checkout.",whatsappText:"Your order opens ready to send in WhatsApp.",languages:"English • Tamil • Sinhala",languagesText:"Shop in the language you prefer.",newBadge:"NEW"},
-    ta:{welcome:"JAARA-விற்கு வரவேற்கிறோம்",heroTitle:"உங்களுக்குப் பிடித்த<br>பொருளைக் கண்டறியுங்கள்.",heroText:"எங்கள் பொருட்களைப் பார்த்து WhatsApp மூலம் எளிதாக ஆர்டர் செய்யுங்கள்.",shopNow:"இப்போது வாங்குங்கள்",curated:"உங்களுக்காகத் தேர்ந்தெடுக்கப்பட்டது",ourProducts:"எங்கள் பொருட்கள்",search:"பொருட்களைத் தேடுங்கள்",cart:"கூடை",newNote:"புதிய பொருட்கள் தொடர்ந்து சேர்க்கப்படுகின்றன — குறிப்பிட்ட பொருள் தேவைப்பட்டால் WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",easyOrder:"WhatsApp மூலம் எளிய ஆர்டர்",localCurrency:"இலங்கை ரூபாயில் விலைகள்",support:"வாடிக்கையாளர் ஆதரவு",footerText:"எங்களிடம் வாங்கியதற்கு நன்றி.",contactUs:"WhatsApp-ல் தொடர்புகொள்ளுங்கள்",yourBag:"உங்கள் கூடை",subtotal:"மொத்த இடைநிலை",checkout:"செக்அவுட் தொடரவும்",deliveryNote:"டெலிவரி கட்டணத்தை WhatsApp-ல் உறுதிப்படுத்தலாம்.",almostThere:"இன்னும் ஒரு படி",fullName:"முழுப் பெயர்",phone:"தொலைபேசி எண்",address:"டெலிவரி முகவரி",payment:"விரும்பும் கட்டணம்",cod:"பொருள் கிடைத்ததும் பணம்",bank:"வங்கி பரிமாற்றம்",notes:"குறிப்புகள் (விருப்பம்)",sendOrder:"WhatsApp மூலம் ஆர்டர் அனுப்பவும்",whatsappNotice:"உங்கள் ஆர்டர் விவரங்கள் WhatsApp-ல் திறக்கும். ஆர்டர் செய்ய அங்கே Send அழுத்தவும்.",all:"அனைத்தும்",empty:"உங்கள் கூடை காலியாக உள்ளது.",noProducts:"பொருட்கள் கிடைக்கவில்லை.",added:"கூடையில் சேர்க்கப்பட்டது.",remove:"நீக்கு",qty:"அளவு",size:"அளவு",colour:"நிறம்",add:"கூடையில் சேர்",orderSummary:"ஆர்டர் சுருக்கம்",order:"JAARA ஆர்டர்",customer:"வாடிக்கையாளர்",customerPhone:"தொலைபேசி",delivery:"டெலிவரி முகவரி",payMethod:"கட்டண முறை",items:"பொருட்கள்",total:"மொத்த இடைநிலை",extraNotes:"குறிப்புகள்",missing:"தேவையான விவரங்களை நிரப்பவும்.",invalidPhone:"சரியான இலங்கை மொபைல் எண்ணை உள்ளிடவும், எ.கா. 077 123 4567.",cartEmpty:"முதலில் ஒரு பொருளைச் சேர்க்கவும்.",announce:"பொருள் கிடைத்ததும் பணம் மற்றும் வங்கி பரிமாற்றம் உண்டு — WhatsApp-ல் எளிதாக ஆர்டர் செய்யுங்கள்",heroBadge:"புதிய ஸ்டைல்கள் வந்துள்ளன",sectionNote:"நிறம் மற்றும் அளவைத் தேர்ந்தெடுத்து, கூடையில் சேர்த்து, WhatsApp-ல் ஆர்டர் அனுப்புங்கள்.",codText:"பொருள் வந்ததும் பணம் செலுத்துங்கள்.",bankText:"அல்லது வங்கி பரிமாற்றம் மூலம் செலுத்துங்கள் — செக்அவுட்டில் உங்கள் விருப்பம்.",whatsappText:"உங்கள் ஆர்டர் WhatsApp-ல் அனுப்பத் தயாராகத் திறக்கும்.",languages:"English • தமிழ் • සිංහල",languagesText:"உங்களுக்கு விருப்பமான மொழியில் வாங்குங்கள்.",newBadge:"புதியது"},
-    si:{welcome:"JAARA වෙත සාදරයෙන් පිළිගනිමු",heroTitle:"ඔබ කැමති දෙයක්<br>සොයා ගන්න.",heroText:"අපගේ භාණ්ඩ බලන්න. WhatsApp හරහා පහසුවෙන් ඇණවුම් කරන්න.",shopNow:"දැන් මිලදී ගන්න",curated:"ඔබ වෙනුවෙන් තෝරාගත්",ourProducts:"අපගේ භාණ්ඩ",search:"භාණ්ඩ සොයන්න",cart:"කරත්තය",newNote:"නව භාණ්ඩ නිතර එක් කරනු ලැබේ — ඔබට අවශ්‍ය විශේෂ භාණ්ඩයක් ඇත්නම් WhatsApp හරහා අප අමතන්න.",easyOrder:"WhatsApp හරහා පහසු ඇණවුම්",localCurrency:"ශ්‍රී ලංකා රුපියල් වලින් මිල",support:"හිතවත් පාරිභෝගික සහාය",footerText:"අප සමඟ මිලදී ගැනීම ගැන ස්තුතියි.",contactUs:"WhatsApp හරහා අමතන්න",yourBag:"ඔබේ කරත්තය",subtotal:"උප එකතුව",checkout:"ගෙවීම වෙත යන්න",deliveryNote:"බෙදාහැරීමේ ගාස්තු WhatsApp හරහා තහවුරු කළ හැක.",almostThere:"තව එක් පියවරක්",fullName:"සම්පූර්ණ නම",phone:"දුරකථන අංකය",address:"බෙදාහැරීමේ ලිපිනය",payment:"කැමති ගෙවීම",cod:"භාණ්ඩ ලැබුණු පසු ගෙවීම",bank:"බැංකු මාරු කිරීම",notes:"සටහන් (විකල්ප)",sendOrder:"WhatsApp හරහා ඇණවුම යවන්න",whatsappNotice:"ඔබේ ඇණවුම් විස්තර WhatsApp තුළ විවෘත වේ. ඇණවුම යැවීමට එහි Send ඔබන්න.",all:"සියල්ල",empty:"ඔබේ කරත්තය හිස්ය.",noProducts:"භාණ්ඩ හමු නොවීය.",added:"කරත්තයට එක් කරන ලදී.",remove:"ඉවත් කරන්න",qty:"ප්‍රමාණය",size:"ප්‍රමාණය",colour:"වර්ණය",add:"කරත්තයට එක් කරන්න",orderSummary:"ඇණවුම් සාරාංශය",order:"JAARA ඇණවුම",customer:"පාරිභෝගිකයා",customerPhone:"දුරකථනය",delivery:"බෙදාහැරීමේ ලිපිනය",payMethod:"ගෙවීමේ ක්‍රමය",items:"භාණ්ඩ",total:"උප එකතුව",extraNotes:"සටහන්",missing:"අවශ්‍ය සියලු විස්තර පුරවන්න.",invalidPhone:"කරුණාකර නිවැරදි ශ්‍රී ලංකා ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න, උදා. 077 123 4567.",cartEmpty:"පළමුව භාණ්ඩයක් එක් කරන්න.",announce:"භාණ්ඩ ලැබුණු පසු ගෙවීම සහ බැංකු මාරු කිරීම ඇත — WhatsApp හරහා පහසුවෙන් ඇණවුම් කරන්න",heroBadge:"නව විලාසිතා පැමිණ ඇත",sectionNote:"වර්ණය සහ ප්‍රමාණය තෝරා, කරත්තයට එක් කර, WhatsApp හරහා ඇණවුම යවන්න.",codText:"භාණ්ඩ ලැබුණු පසු ගෙවන්න.",bankText:"නැතහොත් බැංකු මාරු කිරීමෙන් ගෙවන්න — ගෙවීමේදී ඔබේ කැමැත්ත.",whatsappText:"ඔබේ ඇණවුම WhatsApp තුළ යැවීමට සූදානම්ව විවෘත වේ.",languages:"English • தமிழ் • සිංහල",languagesText:"ඔබ කැමති භාෂාවෙන් මිලදී ගන්න.",newBadge:"අලුත්"}
+    en:{welcome:"WELCOME TO JAARA",heroTitle:"Find something<br>you’ll love.",heroText:"Discover our collection and order simply through WhatsApp.",shopNow:"Shop now",curated:"CURATED FOR YOU",ourProducts:"Our products",search:"Search products",cart:"Cart",newNote:"New products are added regularly — message us on WhatsApp if you are looking for something specific.",easyOrder:"Easy WhatsApp ordering",localCurrency:"Prices in Sri Lankan Rupees",support:"Friendly customer support",footerText:"Thank you for shopping with us.",contactUs:"Contact us on WhatsApp",yourBag:"YOUR BAG",subtotal:"Subtotal",checkout:"Continue to checkout",deliveryNote:"Delivery charges can be confirmed on WhatsApp.",almostThere:"ALMOST THERE",fullName:"Full name",phone:"Phone number",address:"Delivery address",payment:"Preferred payment",cod:"Cash on delivery",bank:"Bank transfer",notes:"Order notes (optional)",sendOrder:"Send order on WhatsApp",whatsappNotice:"Your order details will open in WhatsApp. Please press Send there to place your order.",all:"All",empty:"Your cart is empty.",noProducts:"No products found.",added:"Added to cart.",remove:"Remove",qty:"Quantity",size:"Size",colour:"Colour",add:"Add to cart",orderSummary:"Order summary",order:"JAARA ORDER",customer:"Customer",customerPhone:"Phone",delivery:"Delivery address",payMethod:"Payment method",items:"Items",total:"Subtotal",extraNotes:"Notes",missing:"Please complete all required fields.",invalidPhone:"Please enter a valid Sri Lankan mobile number, e.g. 077 123 4567.",cartEmpty:"Please add a product first.",announce:"Cash on delivery & bank transfer available — order easily on WhatsApp",heroBadge:"New styles in store",sectionNote:"Choose your colour and size, add to cart, and send your order on WhatsApp.",codText:"Pay when your order arrives.",bankText:"Or pay by bank transfer — your choice at checkout.",whatsappText:"Your order opens ready to send in WhatsApp.",languages:"English • Tamil • Sinhala",languagesText:"Shop in the language you prefer.",newBadge:"NEW",categoriesEyebrow:"CATEGORIES",shopByCategory:"Shop by category",categoryBannerNote:"Tap a category to see its products. More categories are on the way.",comingSoon:"Coming soon",comingSoonMsg:"{category} is coming soon — new products will be added here. Message us on WhatsApp if you are looking for something specific.",productOne:"1 product",productMany:"{count} products",catWomens:"Women's Wear",catMens:"Men's Wear",catKids:"Kids Wear",catElectronics:"Electronics",catShoes:"Shoes",catGroceries:"Groceries"},
+    ta:{welcome:"JAARA-விற்கு வரவேற்கிறோம்",heroTitle:"உங்களுக்குப் பிடித்த<br>பொருளைக் கண்டறியுங்கள்.",heroText:"எங்கள் பொருட்களைப் பார்த்து WhatsApp மூலம் எளிதாக ஆர்டர் செய்யுங்கள்.",shopNow:"இப்போது வாங்குங்கள்",curated:"உங்களுக்காகத் தேர்ந்தெடுக்கப்பட்டது",ourProducts:"எங்கள் பொருட்கள்",search:"பொருட்களைத் தேடுங்கள்",cart:"கூடை",newNote:"புதிய பொருட்கள் தொடர்ந்து சேர்க்கப்படுகின்றன — குறிப்பிட்ட பொருள் தேவைப்பட்டால் WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",easyOrder:"WhatsApp மூலம் எளிய ஆர்டர்",localCurrency:"இலங்கை ரூபாயில் விலைகள்",support:"வாடிக்கையாளர் ஆதரவு",footerText:"எங்களிடம் வாங்கியதற்கு நன்றி.",contactUs:"WhatsApp-ல் தொடர்புகொள்ளுங்கள்",yourBag:"உங்கள் கூடை",subtotal:"மொத்த இடைநிலை",checkout:"செக்அவுட் தொடரவும்",deliveryNote:"டெலிவரி கட்டணத்தை WhatsApp-ல் உறுதிப்படுத்தலாம்.",almostThere:"இன்னும் ஒரு படி",fullName:"முழுப் பெயர்",phone:"தொலைபேசி எண்",address:"டெலிவரி முகவரி",payment:"விரும்பும் கட்டணம்",cod:"பொருள் கிடைத்ததும் பணம்",bank:"வங்கி பரிமாற்றம்",notes:"குறிப்புகள் (விருப்பம்)",sendOrder:"WhatsApp மூலம் ஆர்டர் அனுப்பவும்",whatsappNotice:"உங்கள் ஆர்டர் விவரங்கள் WhatsApp-ல் திறக்கும். ஆர்டர் செய்ய அங்கே Send அழுத்தவும்.",all:"அனைத்தும்",empty:"உங்கள் கூடை காலியாக உள்ளது.",noProducts:"பொருட்கள் கிடைக்கவில்லை.",added:"கூடையில் சேர்க்கப்பட்டது.",remove:"நீக்கு",qty:"அளவு",size:"அளவு",colour:"நிறம்",add:"கூடையில் சேர்",orderSummary:"ஆர்டர் சுருக்கம்",order:"JAARA ஆர்டர்",customer:"வாடிக்கையாளர்",customerPhone:"தொலைபேசி",delivery:"டெலிவரி முகவரி",payMethod:"கட்டண முறை",items:"பொருட்கள்",total:"மொத்த இடைநிலை",extraNotes:"குறிப்புகள்",missing:"தேவையான விவரங்களை நிரப்பவும்.",invalidPhone:"சரியான இலங்கை மொபைல் எண்ணை உள்ளிடவும், எ.கா. 077 123 4567.",cartEmpty:"முதலில் ஒரு பொருளைச் சேர்க்கவும்.",announce:"பொருள் கிடைத்ததும் பணம் மற்றும் வங்கி பரிமாற்றம் உண்டு — WhatsApp-ல் எளிதாக ஆர்டர் செய்யுங்கள்",heroBadge:"புதிய ஸ்டைல்கள் வந்துள்ளன",sectionNote:"நிறம் மற்றும் அளவைத் தேர்ந்தெடுத்து, கூடையில் சேர்த்து, WhatsApp-ல் ஆர்டர் அனுப்புங்கள்.",codText:"பொருள் வந்ததும் பணம் செலுத்துங்கள்.",bankText:"அல்லது வங்கி பரிமாற்றம் மூலம் செலுத்துங்கள் — செக்அவுட்டில் உங்கள் விருப்பம்.",whatsappText:"உங்கள் ஆர்டர் WhatsApp-ல் அனுப்பத் தயாராகத் திறக்கும்.",languages:"English • தமிழ் • සිංහල",languagesText:"உங்களுக்கு விருப்பமான மொழியில் வாங்குங்கள்.",newBadge:"புதியது",categoriesEyebrow:"பிரிவுகள்",shopByCategory:"பிரிவு வாரியாக வாங்குங்கள்",categoryBannerNote:"பொருட்களைப் பார்க்க ஒரு பிரிவைத் தட்டுங்கள். மேலும் பிரிவுகள் விரைவில் வருகின்றன.",comingSoon:"விரைவில் வருகிறது",comingSoonMsg:"{category} விரைவில் வருகிறது — புதிய பொருட்கள் இங்கே சேர்க்கப்படும். குறிப்பிட்ட பொருள் தேவைப்பட்டால் WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",productOne:"1 பொருள்",productMany:"{count} பொருட்கள்",catWomens:"பெண்கள் ஆடை",catMens:"ஆண்கள் ஆடை",catKids:"குழந்தைகள் ஆடை",catElectronics:"மின்னணு பொருட்கள்",catShoes:"காலணிகள்",catGroceries:"மளிகை பொருட்கள்"},
+    si:{welcome:"JAARA වෙත සාදරයෙන් පිළිගනිමු",heroTitle:"ඔබ කැමති දෙයක්<br>සොයා ගන්න.",heroText:"අපගේ භාණ්ඩ බලන්න. WhatsApp හරහා පහසුවෙන් ඇණවුම් කරන්න.",shopNow:"දැන් මිලදී ගන්න",curated:"ඔබ වෙනුවෙන් තෝරාගත්",ourProducts:"අපගේ භාණ්ඩ",search:"භාණ්ඩ සොයන්න",cart:"කරත්තය",newNote:"නව භාණ්ඩ නිතර එක් කරනු ලැබේ — ඔබට අවශ්‍ය විශේෂ භාණ්ඩයක් ඇත්නම් WhatsApp හරහා අප අමතන්න.",easyOrder:"WhatsApp හරහා පහසු ඇණවුම්",localCurrency:"ශ්‍රී ලංකා රුපියල් වලින් මිල",support:"හිතවත් පාරිභෝගික සහාය",footerText:"අප සමඟ මිලදී ගැනීම ගැන ස්තුතියි.",contactUs:"WhatsApp හරහා අමතන්න",yourBag:"ඔබේ කරත්තය",subtotal:"උප එකතුව",checkout:"ගෙවීම වෙත යන්න",deliveryNote:"බෙදාහැරීමේ ගාස්තු WhatsApp හරහා තහවුරු කළ හැක.",almostThere:"තව එක් පියවරක්",fullName:"සම්පූර්ණ නම",phone:"දුරකථන අංකය",address:"බෙදාහැරීමේ ලිපිනය",payment:"කැමති ගෙවීම",cod:"භාණ්ඩ ලැබුණු පසු ගෙවීම",bank:"බැංකු මාරු කිරීම",notes:"සටහන් (විකල්ප)",sendOrder:"WhatsApp හරහා ඇණවුම යවන්න",whatsappNotice:"ඔබේ ඇණවුම් විස්තර WhatsApp තුළ විවෘත වේ. ඇණවුම යැවීමට එහි Send ඔබන්න.",all:"සියල්ල",empty:"ඔබේ කරත්තය හිස්ය.",noProducts:"භාණ්ඩ හමු නොවීය.",added:"කරත්තයට එක් කරන ලදී.",remove:"ඉවත් කරන්න",qty:"ප්‍රමාණය",size:"ප්‍රමාණය",colour:"වර්ණය",add:"කරත්තයට එක් කරන්න",orderSummary:"ඇණවුම් සාරාංශය",order:"JAARA ඇණවුම",customer:"පාරිභෝගිකයා",customerPhone:"දුරකථනය",delivery:"බෙදාහැරීමේ ලිපිනය",payMethod:"ගෙවීමේ ක්‍රමය",items:"භාණ්ඩ",total:"උප එකතුව",extraNotes:"සටහන්",missing:"අවශ්‍ය සියලු විස්තර පුරවන්න.",invalidPhone:"කරුණාකර නිවැරදි ශ්‍රී ලංකා ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න, උදා. 077 123 4567.",cartEmpty:"පළමුව භාණ්ඩයක් එක් කරන්න.",announce:"භාණ්ඩ ලැබුණු පසු ගෙවීම සහ බැංකු මාරු කිරීම ඇත — WhatsApp හරහා පහසුවෙන් ඇණවුම් කරන්න",heroBadge:"නව විලාසිතා පැමිණ ඇත",sectionNote:"වර්ණය සහ ප්‍රමාණය තෝරා, කරත්තයට එක් කර, WhatsApp හරහා ඇණවුම යවන්න.",codText:"භාණ්ඩ ලැබුණු පසු ගෙවන්න.",bankText:"නැතහොත් බැංකු මාරු කිරීමෙන් ගෙවන්න — ගෙවීමේදී ඔබේ කැමැත්ත.",whatsappText:"ඔබේ ඇණවුම WhatsApp තුළ යැවීමට සූදානම්ව විවෘත වේ.",languages:"English • தமிழ் • සිංහල",languagesText:"ඔබ කැමති භාෂාවෙන් මිලදී ගන්න.",newBadge:"අලුත්",categoriesEyebrow:"කාණ්ඩ",shopByCategory:"කාණ්ඩය අනුව මිලදී ගන්න",categoryBannerNote:"භාණ්ඩ බැලීමට කාණ්ඩයක් ඔබන්න. තවත් කාණ්ඩ ඉක්මනින් එනවා.",comingSoon:"ඉක්මනින් එනවා",comingSoonMsg:"{category} ඉක්මනින් එනවා — නව භාණ්ඩ මෙහි එක් කරනු ලැබේ. ඔබට අවශ්‍ය විශේෂ භාණ්ඩයක් ඇත්නම් WhatsApp හරහා අප අමතන්න.",productOne:"භාණ්ඩ 1",productMany:"භාණ්ඩ {count}",catWomens:"කාන්තා ඇඳුම්",catMens:"පිරිමි ඇඳුම්",catKids:"ළමා ඇඳුම්",catElectronics:"ඉලෙක්ට්‍රොනික භාණ්ඩ",catShoes:"සපත්තු",catGroceries:"සිල්ලර භාණ්ඩ"}
   };
   const products = Array.isArray(window.JAARA_PRODUCTS) ? window.JAARA_PRODUCTS : [];
   const $ = (s) => document.querySelector(s);
@@ -88,6 +88,8 @@
       if (el.tagName === "OPTION") el.textContent = val; else el.innerHTML = val;
     });
     document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => { el.placeholder = tr(el.dataset.i18nPlaceholder); });
+    const comingMsg = $("#coming-soon-message");
+    if (comingMsg) comingMsg.hidden = true;
     renderCategories();
     renderProducts();
     renderCart();
@@ -114,7 +116,82 @@
       `<button type="button" class="category-chip ${activeCategory === c.id ? "active" : ""}" data-category="${escapeHtml(c.id)}" aria-pressed="${activeCategory === c.id}">${escapeHtml(c.label)}<span class="category-count">${c.count}</span></button>`
     ).join("");
     $("#categories").querySelectorAll("button").forEach((b) =>
-      b.addEventListener("click", () => { activeCategory = b.dataset.category; renderCategories(); renderProducts(); }));
+      b.addEventListener("click", () => selectCategory(b.dataset.category, false)));
+    renderCategoryBanners();
+  }
+
+  function selectCategory(category, scrollToProducts) {
+    activeCategory = category;
+    const msg = $("#coming-soon-message");
+    if (msg) msg.hidden = true;
+    renderCategories();
+    renderProducts();
+    if (scrollToProducts) {
+      const section = $("#products");
+      if (section && section.scrollIntoView) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  }
+
+  // "Shop by category" banner tiles. Women's/Men's Wear are live and
+  // filter the grid; the rest are name-only "coming soon" tiles until
+  // Raji sends photos for them — no fake listings.
+  const BANNER_ICONS = {
+    womens: '<path d="M9 3.5 12 6l3-2.5 1.8 4.2-2.3 1.2 2.4 9.6H7.1l2.4-9.6L7.2 7.7 9 3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    mens: '<path d="M8.5 4.5 3.5 8l2.3 3 2.2-1.4V20h8V9.6L18.2 11l2.3-3-5-3.5a3.6 3.6 0 0 1-7 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+    kids: '<path d="M9 6.5 5 9l1.8 2.4L8.5 10v8h7v-8l1.7 1.4L19 9l-4-2.5a3 3 0 0 1-6 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m12 2.2.7 1.5 1.6.2-1.2 1.1.3 1.6L12 5.8l-1.4.8.3-1.6-1.2-1.1 1.6-.2L12 2.2Z" fill="currentColor"/>',
+    electronics: '<rect x="7" y="2.5" width="10" height="19" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10.5 18.8h3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    shoes: '<path d="M2.5 16.5v2h19v-2c-3.2-.4-5.6-1.7-7.8-3.9l-3.4-3.4c-1.8 2.4-4.4 3.6-7.8 4v3.3Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 10.5l2 1.6M11.2 8.3l2 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+    groceries: '<path d="M5 9.5h14l-1.4 10a1.8 1.8 0 0 1-1.8 1.5H8.2A1.8 1.8 0 0 1 6.4 19.5L5 9.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 9.5 12 3l3.5 6.5M9.5 13.5v4M12 13.5v4M14.5 13.5v4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  const CATEGORY_BANNERS = [
+    { id: "womens", labelKey: "catWomens", category: "Women's Wear", theme: "banner-womens" },
+    { id: "mens", labelKey: "catMens", category: "Men's Wear", theme: "banner-mens" },
+    { id: "kids", labelKey: "catKids", category: null, theme: "banner-kids" },
+    { id: "electronics", labelKey: "catElectronics", category: null, theme: "banner-electronics" },
+    { id: "shoes", labelKey: "catShoes", category: null, theme: "banner-shoes" },
+    { id: "groceries", labelKey: "catGroceries", category: null, theme: "banner-groceries" }
+  ];
+  const productCountText = (n) =>
+    n === 1 ? tr("productOne") : tr("productMany").replace("{count}", n);
+
+  function renderCategoryBanners() {
+    const box = $("#category-banners");
+    if (!box) return;
+    box.innerHTML = CATEGORY_BANNERS.map((b) => {
+      const label = tr(b.labelKey);
+      const icon = `<span class="banner-icon"><svg viewBox="0 0 24 24" aria-hidden="true">${BANNER_ICONS[b.id]}</svg></span>`;
+      if (!b.category) {
+        return `<button type="button" class="category-banner ${b.theme} is-coming-soon" data-banner-coming="${b.id}" aria-label="${escapeHtml(label)} — ${escapeHtml(tr("comingSoon"))}">
+          <span class="coming-soon-badge">${escapeHtml(tr("comingSoon"))}</span>
+          ${icon}
+          <span class="banner-name">${escapeHtml(label)}</span>
+          <span class="banner-meta">${escapeHtml(tr("comingSoon"))}</span>
+        </button>`;
+      }
+      const count = products.filter((p) => categoryKey(p) === b.category).length;
+      const active = activeCategory === b.category;
+      return `<button type="button" class="category-banner ${b.theme}${active ? " active" : ""}" data-banner-category="${escapeHtml(b.category)}" aria-pressed="${active}">
+        ${icon}
+        <span class="banner-name">${escapeHtml(label)}</span>
+        <span class="banner-meta">${escapeHtml(productCountText(count))} <span aria-hidden="true">→</span></span>
+      </button>`;
+    }).join("");
+    box.querySelectorAll("[data-banner-category]").forEach((tile) =>
+      tile.addEventListener("click", () => selectCategory(tile.dataset.bannerCategory, true)));
+    box.querySelectorAll("[data-banner-coming]").forEach((tile) =>
+      tile.addEventListener("click", () => {
+        const banner = CATEGORY_BANNERS.find((b) => b.id === tile.dataset.bannerComing);
+        if (!banner) return;
+        const label = tr(banner.labelKey);
+        const msg = $("#coming-soon-message");
+        if (msg) {
+          msg.textContent = tr("comingSoonMsg").replace("{category}", label);
+          msg.hidden = false;
+        }
+        toast(`${label} — ${tr("comingSoon")}`);
+      }));
   }
 
   // Colour dot shown on colour chips, keyed by colour id in products.js.
