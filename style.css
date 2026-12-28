@@ -316,3 +316,8 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
   *{transition:none!important;scroll-behavior:auto!important}
   .product-card:hover,.product-card:hover .product-art img{transform:none}
 }
+
+.tax-note{font-size:12px;line-height:1.5;color:var(--muted);margin:6px 0 0}
+.cart-bottom .tax-note{text-align:right;margin:2px 0 10px}
+.help-card .tax-note{margin-top:8px;font-weight:600}
+.order-summary .tax-note{text-align:right}

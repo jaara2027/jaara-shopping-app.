@@ -1,7 +1,8 @@
 # JAARA Shopping
 
 A free, installable shopping website (PWA) for JAARA customers in Sri Lanka.
-Prices are in LKR, the shop works in English, Tamil and Sinhala, and orders
+Prices are in LKR and include taxes (no separate tax is added at
+checkout), the shop works in English, Tamil and Sinhala, and orders
 are sent to JAARA on WhatsApp.
 
 **Live site:** https://jaara2027.github.io/jaara-shopping-app./
@@ -55,7 +56,7 @@ are sent to JAARA on WhatsApp.
   this public repository.
 - If you change `index.html`, `app.js`, `products.js` or `style.css`,
   increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v8` → `jaara-pwa-v9`) so returning customers get the update.
+  `jaara-pwa-v9` → `jaara-pwa-v10`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →
