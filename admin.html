@@ -57,6 +57,23 @@
   .coupon code{font-size:17px;font-weight:800;letter-spacing:1px;color:var(--plum)}
   .pill.pending{background:#fff3d6;color:#8a6100}
   .pill.live{background:#e5f4ec;color:var(--ok)}
+  .bill-item{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}
+  .bill-preview{border:2px solid var(--plum);border-radius:14px;padding:18px;margin:14px 0;background:#fff}
+  .bill-preview .bhead{text-align:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+  .bill-preview .bhead img{width:52px;height:52px;border-radius:12px}
+  .bill-preview .bhead strong{font-size:22px;color:var(--plum);letter-spacing:2px;display:block}
+  .bill-preview table{width:100%;border-collapse:collapse;margin:10px 0;font-size:15px}
+  .bill-preview td,.bill-preview th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .bill-preview td:last-child,.bill-preview th:last-child{text-align:right;white-space:nowrap}
+  .bill-preview .btotal td{font-weight:800;font-size:17px;color:var(--plum);border-bottom:none}
+  .bill-row{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+  a.wa-btn{display:inline-block;text-decoration:none;border-radius:10px;border:1.5px solid #1c7c4d;background:#1c7c4d;color:#fff;font-weight:700;padding:12px 18px}
+  @media print{
+    body *{visibility:hidden}
+    #bill-preview,#bill-preview *{visibility:visible}
+    #bill-preview{position:absolute;inset:0;border:none;margin:0}
+    #bill-actions{display:none!important}
+  }
   [hidden]{display:none!important}
 </style>
 </head>
@@ -170,6 +187,57 @@
         <button type="button" class="small" id="refresh-coupons-btn">Refresh coupons</button>
       </div>
       <div id="coupon-list"><p class="hint">Coupons load aagitu irukku…</p></div>
+    </section>
+
+
+    <section class="card" id="bills-card">
+      <h2>Bills 🧾 <span class="pill live" id="bill-count"></span></h2>
+      <p class="hint">WhatsApp order vandha, customer peru + number podunga, product select pannunga, <strong>Save bill</strong> tap pannunga. Apram <strong>WhatsApp-la anupunga</strong> button tap panna, andha customer chat-laye bill ready-a pogum — neenga Send mattum tap pannanum. Bill automatic-a pogadhu.</p>
+      <form id="bill-form">
+        <div class="row">
+          <div>
+            <label for="b-name">Customer name *</label>
+            <input type="text" id="b-name" maxlength="80" placeholder="e.g. Aisha" required>
+          </div>
+          <div>
+            <label for="b-phone">Customer WhatsApp number *</label>
+            <input type="text" id="b-phone" inputmode="tel" maxlength="20" placeholder="e.g. 0771234567" required>
+            <p class="hint">07x number podunga, naanga +94 sethu correct panniduvom.</p>
+          </div>
+        </div>
+        <label for="b-address">Customer address (optional)</label>
+        <input type="text" id="b-address" maxlength="200" placeholder="e.g. Main Street, Kinniya">
+        <h2 style="margin-top:18px">Items</h2>
+        <div id="bill-items"></div>
+        <button type="button" class="small" id="add-bill-item-btn">+ Add item</button>
+        <div class="row">
+          <div>
+            <label for="b-delivery">Delivery fee (LKR)</label>
+            <input type="number" id="b-delivery" min="0" step="1" value="450">
+            <p class="hint">Free delivery-na 0 podunga.</p>
+          </div>
+          <div>
+            <label for="b-discount">Discount (LKR, optional)</label>
+            <input type="number" id="b-discount" min="0" step="1" value="0">
+            <p class="hint">Coupon discount irundha inga podunga.</p>
+          </div>
+          <div>
+            <label for="b-payment">Payment</label>
+            <select id="b-payment">
+              <option value="Cash on Delivery">Cash on Delivery</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Paid">Paid ✓</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint" id="bill-totals" style="font-size:16px;color:var(--plum);font-weight:700"></p>
+        <button type="submit" class="primary" id="bill-save-btn">Save bill</button>
+      </form>
+      <div id="bill-preview" hidden></div>
+      <div class="top-actions">
+        <button type="button" class="small" id="refresh-bills-btn">Refresh bills</button>
+      </div>
+      <div id="bill-list"><p class="hint">Bills load aagitu irukku…</p></div>
     </section>
 
     <section class="card" id="form-card" hidden>

@@ -169,6 +169,26 @@ admin stops it working. This needs the `coupons` table: run
 works as before with no coupons, but applying a code and the
 admin Coupons list need the table, so run it first.
 
+Bills / invoices (2026-12-29): the admin page "Bills" section
+makes one bill per WhatsApp order in about a minute — customer
+name, WhatsApp number (07x is auto-corrected to +94), optional
+address, item rows (pick a product to auto-fill name/price, then
+edit size/colour/qty/price), delivery fee (default LKR 450, 0 =
+free), optional discount, payment Cash on Delivery / Bank
+Transfer / Paid, live totals, automatic bill number
+JR-YYYYMMDD-XXXX. After saving, the bill preview (JAARA logo,
+Kinniya/Trincomalee address, items, totals, prices-include-tax
+note, returns within 8 days) offers "WhatsApp-la anupunga" (opens
+that customer's WhatsApp chat with the bill text pre-filled —
+Raji still taps Send; nothing is sent automatically), Copy bill
+text, and Print (print view shows only the bill). Past bills are
+listed for view / re-send / delete. Customer details are private:
+the `bills` table is admin-only with no anon access. This needs
+the table: run `supabase-bills-migration.sql` once in the
+Supabase SQL Editor (idempotent, touches no existing rows).
+Until it runs the rest of admin works as before, but saving and
+listing bills need the table, so run it first.
+
 Free-plan note: a Supabase free project pauses after about a week
 with no activity. While paused, the shop automatically shows the
 built-in `products.js` products; opening the Supabase dashboard and

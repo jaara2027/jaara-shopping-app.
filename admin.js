@@ -237,6 +237,8 @@
     renderList();
     await refreshReviews();
     await refreshCoupons();
+    syncBillProductOptions();
+    await refreshBills();
   }
 
 
@@ -427,6 +429,297 @@
       await api("/rest/v1/coupons?id=eq." + encodeURIComponent(id), { method: "DELETE" });
       await refreshCoupons();
       showMsg("Coupon delete panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+
+  // ---------- bills / invoices ----------
+  // One bill per WhatsApp order. Customer details are private:
+  // the bills table is admin-only (no anon access). The WhatsApp
+  // button only opens the customer's chat with the bill text
+  // pre-filled; Raji still taps Send himself.
+  let bills = [];
+  let currentBill = null;
+  // Sri Lanka number -> wa.me digits (94 + 9 digits), or "".
+  function normalizePhone(raw) {
+    let d = String(raw || "").replace(/\D/g, "");
+    if (d.startsWith("0094")) d = d.slice(2);
+    if (/^0\d{9}$/.test(d)) d = "94" + d.slice(1);
+    else if (/^7\d{8}$/.test(d)) d = "94" + d;
+    return /^94\d{9}$/.test(d) ? d : "";
+  }
+  function cleanBillItems(items) {
+    return (Array.isArray(items) ? items : []).map((it) => ({
+      name: String((it && it.name) || "").trim().slice(0, 120),
+      size: String((it && it.size) || "").trim().slice(0, 30),
+      colour: String((it && it.colour) || "").trim().slice(0, 40),
+      qty: Math.max(1, Math.round(Number(it && it.qty) || 1)),
+      price: Math.max(0, Math.round(Number(it && it.price) || 0))
+    })).filter((it) => it.name);
+  }
+  function billTotals(items, discount, deliveryFee) {
+    const clean = cleanBillItems(items);
+    const subtotal = clean.reduce((sum, it) => sum + it.qty * it.price, 0);
+    const disc = Math.min(subtotal, Math.max(0, Math.round(Number(discount) || 0)));
+    const delivery = Math.max(0, Math.round(Number(deliveryFee) || 0));
+    return { subtotal, discount: disc, deliveryFee: delivery,
+             total: Math.max(0, subtotal - disc + delivery) };
+  }
+  function makeBillNo(date, rand) {
+    const d = date instanceof Date ? date : new Date();
+    const pad = (n) => String(n).padStart(2, "0");
+    const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate());
+    const suffix = String(rand || Math.random().toString(36).slice(2, 6))
+      .toUpperCase().replace(/[^A-Z0-9]/g, "").padEnd(4, "0").slice(0, 4);
+    return "JR-" + stamp + "-" + suffix;
+  }
+  const billDate = (bill) => String((bill && bill.created_at) || new Date().toISOString()).slice(0, 10);
+  function billText(bill) {
+    const items = cleanBillItems(bill.items);
+    const t = billTotals(items, bill.discount, bill.delivery_fee);
+    const lines = [
+      "🧾 JAARA — Bill",
+      "Bill No: " + bill.bill_no,
+      "Date: " + billDate(bill),
+      "Customer: " + bill.customer_name
+    ];
+    if (bill.customer_address) lines.push("Address: " + bill.customer_address);
+    lines.push("");
+    items.forEach((it) => {
+      const variant = [it.size, it.colour].filter(Boolean).join(" / ");
+      lines.push("• " + it.name + (variant ? " (" + variant + ")" : "") +
+        " x" + it.qty + " — " + money(it.qty * it.price));
+    });
+    lines.push("");
+    lines.push("Subtotal: " + money(t.subtotal));
+    if (t.discount > 0) lines.push("Discount: -" + money(t.discount));
+    lines.push("Delivery: " + (t.deliveryFee === 0 ? "FREE" : money(t.deliveryFee)));
+    lines.push("Total: " + money(t.total));
+    lines.push("Payment: " + (bill.payment_method || "Cash on Delivery"));
+    lines.push("Prices include tax. Returns within 8 days.");
+    lines.push("");
+    lines.push("Thank you for shopping with JAARA! 🛍️");
+    lines.push("jaara.lk");
+    return lines.join("\n");
+  }
+  function whatsappBillUrl(bill) {
+    const phone = normalizePhone(bill && bill.customer_phone);
+    if (!phone) return "";
+    return "https://wa.me/" + phone + "?text=" + encodeURIComponent(billText(bill));
+  }
+  function billError(input) {
+    const v = input || {};
+    if (!String(v.customer_name || "").trim()) return "Customer name podunga.";
+    if (!normalizePhone(v.customer_phone))
+      return "Customer WhatsApp number sariya podunga (e.g. 0771234567).";
+    if (!cleanBillItems(v.items).length) return "Kurainjadhu oru item add pannunga.";
+    return "";
+  }
+  window.JAARA_ADMIN_BILLS = { normalizePhone, cleanBillItems, billTotals,
+    makeBillNo, billText, whatsappBillUrl, billError };
+
+  function billItemRow(item = {}) {
+    const div = document.createElement("div");
+    div.className = "bill-item";
+    const options = ['<option value="">— Product select pannunga —</option>']
+      .concat(products.map((row) => {
+        const p = DB.mapRow(row);
+        return p ? `<option value="${esc(row.id)}">${esc(p.name.en)} — ${esc(money(p.price))}</option>` : "";
+      })).join("");
+    div.innerHTML = `
+      <label>Product</label>
+      <select class="bi-product">${options}</select>
+      <label>Item name *</label>
+      <input type="text" class="bi-name" maxlength="120" value="${esc(item.name || "")}" placeholder="e.g. Tshirt">
+      <div class="row">
+        <div><label>Size</label><input type="text" class="bi-size" maxlength="30" value="${esc(item.size || "")}" placeholder="M"></div>
+        <div><label>Colour</label><input type="text" class="bi-colour" maxlength="40" value="${esc(item.colour || "")}" placeholder="Black"></div>
+        <div><label>Qty</label><input type="number" class="bi-qty" min="1" step="1" value="${esc(item.qty || 1)}"></div>
+        <div><label>Price (LKR)</label><input type="number" class="bi-price" min="0" step="1" value="${esc(item.price == null ? "" : item.price)}" placeholder="550"></div>
+      </div>
+      <p class="hint bi-line"></p>
+      <button type="button" class="small danger" style="margin-top:6px">Remove item</button>`;
+    div.querySelector("button").addEventListener("click", () => { div.remove(); syncBillTotals(); });
+    div.querySelector(".bi-product").addEventListener("change", (e) => {
+      const row = products.find((r) => r.id === e.target.value);
+      const p = row && DB.mapRow(row);
+      if (p) {
+        div.querySelector(".bi-name").value = p.name.en;
+        div.querySelector(".bi-price").value = p.price;
+      }
+      syncBillTotals();
+    });
+    div.querySelectorAll("input").forEach((el) =>
+      el.addEventListener("input", syncBillTotals));
+    return div;
+  }
+  function collectBillItems() {
+    return [...document.querySelectorAll(".bill-item")].map((div) => ({
+      name: div.querySelector(".bi-name").value,
+      size: div.querySelector(".bi-size").value,
+      colour: div.querySelector(".bi-colour").value,
+      qty: div.querySelector(".bi-qty").value,
+      price: div.querySelector(".bi-price").value
+    }));
+  }
+  function syncBillTotals() {
+    document.querySelectorAll(".bill-item").forEach((div) => {
+      const qty = Math.max(1, Math.round(Number(div.querySelector(".bi-qty").value) || 1));
+      const price = Math.max(0, Math.round(Number(div.querySelector(".bi-price").value) || 0));
+      div.querySelector(".bi-line").textContent = "Line total: " + money(qty * price);
+    });
+    const t = billTotals(collectBillItems(), $("#b-discount").value, $("#b-delivery").value);
+    $("#bill-totals").textContent =
+      "Subtotal " + money(t.subtotal) +
+      (t.discount ? " − discount " + money(t.discount) : "") +
+      " + delivery " + (t.deliveryFee === 0 ? "FREE" : money(t.deliveryFee)) +
+      " = Total " + money(t.total);
+    return t;
+  }
+  function renderBillPreview(bill) {
+    currentBill = bill;
+    const items = cleanBillItems(bill.items);
+    const t = billTotals(items, bill.discount, bill.delivery_fee);
+    const wa = whatsappBillUrl(bill);
+    const box = $("#bill-preview");
+    box.className = "bill-preview";
+    box.hidden = false;
+    box.innerHTML = `
+      <div class="bhead">
+        <img src="./assets/icon-192.png" alt="">
+        <strong>JAARA</strong>
+        <small>Kinniya, Trincomalee, Sri Lanka • Open 24 hours • jaara.lk</small>
+      </div>
+      <p><strong>Bill No:</strong> ${esc(bill.bill_no)}<br>
+      <strong>Date:</strong> ${esc(billDate(bill))}<br>
+      <strong>Customer:</strong> ${esc(bill.customer_name)}${bill.customer_phone ? " • " + esc(bill.customer_phone) : ""}
+      ${bill.customer_address ? "<br><strong>Address:</strong> " + esc(bill.customer_address) : ""}</p>
+      <table>
+        <tr><th>Item</th><th>Amount</th></tr>
+        ${items.map((it) => `<tr><td>${esc(it.name)}${[it.size, it.colour].filter(Boolean).length
+          ? " (" + esc([it.size, it.colour].filter(Boolean).join(" / ")) + ")" : ""} x${esc(it.qty)}</td>
+          <td>${esc(money(it.qty * it.price))}</td></tr>`).join("")}
+        <tr><td>Subtotal</td><td>${esc(money(t.subtotal))}</td></tr>
+        ${t.discount ? `<tr><td>Discount</td><td>-${esc(money(t.discount))}</td></tr>` : ""}
+        <tr><td>Delivery</td><td>${t.deliveryFee === 0 ? "FREE" : esc(money(t.deliveryFee))}</td></tr>
+        <tr class="btotal"><td>Total</td><td>${esc(money(t.total))}</td></tr>
+      </table>
+      <p class="hint">Payment: ${esc(bill.payment_method || "Cash on Delivery")} • Prices include tax • Returns within 8 days.</p>
+      <div class="top-actions" id="bill-actions">
+        ${wa ? `<a class="wa-btn" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp-la anupunga</a>` : ""}
+        <button type="button" class="small" id="bill-copy-btn">Copy bill text</button>
+        <button type="button" class="small" id="bill-print-btn">Print</button>
+      </div>
+      <p class="hint">WhatsApp button tap panna andha customer chat open aagum, bill ready-a irukkum. Neenga <strong>Send</strong> tap panna dhaan pogum.</p>`;
+    box.querySelector("#bill-copy-btn").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(billText(currentBill));
+        showMsg("Bill text copy aayiduchu! WhatsApp chat-la paste pannunga.", true);
+      } catch (e) { showMsg("Copy panna mudiyala. WhatsApp button use pannunga.", false); }
+    });
+    box.querySelector("#bill-print-btn").addEventListener("click", () => window.print());
+    box.scrollIntoView({ behavior: "smooth" });
+  }
+  function syncBillProductOptions() {
+    document.querySelectorAll(".bill-item .bi-product").forEach((sel) => {
+      const keep = sel.value;
+      sel.innerHTML = '<option value="">— Product select pannunga —</option>' +
+        products.map((row) => {
+          const prod = DB.mapRow(row);
+          return prod ? `<option value="${esc(row.id)}">${esc(prod.name.en)} — ${esc(money(prod.price))}</option>` : "";
+        }).join("");
+      sel.value = keep;
+    });
+  }
+  function renderBills() {
+    $("#bill-count").textContent = bills.length ? bills.length + " bills" : "bill illa";
+    $("#bill-list").innerHTML = bills.length ? bills.map((b) => `
+      <div class="bill-row">
+        <strong>${esc(b.bill_no)}</strong>
+        <span class="pill live">${esc(money(b.total))}</span><br>
+        <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}</small>
+        <div class="top-actions">
+          <button type="button" class="small" data-bill-view="${esc(b.id)}">View / marubadiyum anupunga</button>
+          <button type="button" class="small danger" data-bill-delete="${esc(b.id)}">Delete</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum bill illa. Order vandha mela form-la first bill ready pannunga.</p>';
+    $("#bill-list").querySelectorAll("[data-bill-view]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const b = bills.find((x) => String(x.id) === String(btn.dataset.billView));
+        if (b) renderBillPreview(b);
+      }));
+    $("#bill-list").querySelectorAll("[data-bill-delete]").forEach((btn) =>
+      btn.addEventListener("click", () => deleteBill(btn.dataset.billDelete)));
+  }
+  async function refreshBills() {
+    try {
+      bills = await api("/rest/v1/bills?select=*&order=created_at.desc&limit=200");
+      renderBills();
+    } catch (e) {
+      // Table not created yet (migration not run): rest of admin works.
+      bills = [];
+      $("#bill-count").textContent = "";
+      $("#bill-list").innerHTML =
+        '<p class="hint">Bills innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+    }
+  }
+  async function saveBill() {
+    const items = cleanBillItems(collectBillItems());
+    const input = {
+      customer_name: $("#b-name").value.trim(),
+      customer_phone: $("#b-phone").value.trim(),
+      customer_address: $("#b-address").value.trim(),
+      items,
+      payment_method: $("#b-payment").value
+    };
+    const error = billError(input);
+    if (error) { showMsg(error, false); return; }
+    const t = billTotals(items, $("#b-discount").value, $("#b-delivery").value);
+    $("#bill-save-btn").disabled = true;
+    try {
+      let saved = null, lastError = null;
+      for (let attempt = 0; attempt < 3 && !saved; attempt++) {
+        try {
+          const rows = await api("/rest/v1/bills", {
+            method: "POST",
+            headers: { Prefer: "return=representation" },
+            body: JSON.stringify({
+              bill_no: makeBillNo(),
+              customer_name: input.customer_name,
+              customer_phone: normalizePhone(input.customer_phone),
+              customer_address: input.customer_address,
+              items,
+              subtotal: t.subtotal,
+              discount: t.discount,
+              delivery_fee: t.deliveryFee,
+              total: t.total,
+              payment_method: input.payment_method
+            })
+          });
+          saved = Array.isArray(rows) ? rows[0] : rows;
+        } catch (e) {
+          lastError = e;
+          if (!/duplicate|unique/i.test(e.message)) throw e; // bill_no clash: retry new number
+        }
+      }
+      if (!saved) throw lastError || new Error("Bill save panna mudiyala.");
+      await refreshBills();
+      renderBillPreview(saved);
+      showMsg("Bill " + saved.bill_no + " ready! WhatsApp-la anupunga button tap pannunga.", true);
+    } catch (e) { showMsg(e.message, false); }
+    finally { $("#bill-save-btn").disabled = false; }
+  }
+  async function deleteBill(id) {
+    const b = bills.find((x) => String(x.id) === String(id));
+    if (!window.confirm((b ? b.bill_no + " " : "") + "bill delete pannalama? Marubadiyum varaadhu.")) return;
+    try {
+      await api("/rest/v1/bills?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      if (currentBill && String(currentBill.id) === String(id)) {
+        currentBill = null;
+        $("#bill-preview").hidden = true;
+      }
+      await refreshBills();
+      showMsg("Bill delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
   }
 
@@ -644,6 +937,22 @@
     $("#refresh-coupons-btn").addEventListener("click", async () => {
       await refreshCoupons();
       showMsg("Coupons refresh aayiduchu.", true);
+    });
+    $("#bill-items").appendChild(billItemRow());
+    syncBillTotals();
+    $("#add-bill-item-btn").addEventListener("click", () => {
+      $("#bill-items").appendChild(billItemRow());
+      syncBillTotals();
+    });
+    ["#b-delivery", "#b-discount"].forEach((sel) =>
+      $(sel).addEventListener("input", syncBillTotals));
+    $("#bill-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveBill();
+    });
+    $("#refresh-bills-btn").addEventListener("click", async () => {
+      await refreshBills();
+      showMsg("Bills refresh aayiduchu.", true);
     });
     $("#cancel-btn").addEventListener("click", closeForm);
     $("#refresh-btn").addEventListener("click", async () => {
