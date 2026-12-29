@@ -258,6 +258,41 @@
     div.dataset.si = name.si === name.en ? "" : name.si;
     return div;
   }
+  const MAX_GALLERY = ((DB && DB.MAX_GALLERY_EXTRA) || 3);
+  function galleryRow(url = "") {
+    const div = document.createElement("div");
+    div.className = "gallery-row";
+    div.innerHTML = `
+      <div class="row">
+        <img alt="" src="${esc(url || "./assets/icon-192.png")}">
+        <div>
+          <label>Extra photo</label>
+          <input type="file" class="g-file" accept="image/*">
+          <label>…illa photo link</label>
+          <input type="text" class="g-image" value="${esc(url || "")}" placeholder="assets/... illa https://...">
+        </div>
+      </div>
+      <button type="button" class="small danger" style="margin-top:8px">Remove photo</button>`;
+    div.querySelector("button").addEventListener("click", () => { div.remove(); syncGalleryButton(); });
+    div.querySelector(".g-image").addEventListener("input", (e) => {
+      div.querySelector("img").src = e.target.value || "./assets/icon-192.png";
+    });
+    div.querySelector(".g-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f && window.URL && URL.createObjectURL) div.querySelector("img").src = URL.createObjectURL(f);
+    });
+    return div;
+  }
+  function syncGalleryButton() {
+    const count = document.querySelectorAll(".gallery-row").length;
+    const btn = $("#add-gallery-btn");
+    if (btn) {
+      btn.disabled = count >= MAX_GALLERY;
+      btn.textContent = count >= MAX_GALLERY
+        ? "4 photo mudinjiduchu (main + 3)"
+        : "+ Add extra photo (" + count + "/" + MAX_GALLERY + ")";
+    }
+  }
   function openForm(id) {
     clearMsg();
     editingId = id || null;
@@ -281,6 +316,10 @@
     $("#f-sort").value = row ? row.sort_order : 100;
     $("#f-new").checked = p ? p.isNew : false;
     $("#f-active").checked = row ? row.active !== false : true;
+    const gbox = $("#gallery-rows");
+    gbox.innerHTML = "";
+    (p ? DB.cleanGallery(p.gallery, p.image) : []).forEach((url) => gbox.appendChild(galleryRow(url)));
+    syncGalleryButton();
     const box = $("#colour-rows");
     box.innerHTML = "";
     (p ? p.colours : []).forEach((c) => box.appendChild(colourRow(c)));
@@ -311,6 +350,14 @@
       });
     }
     if (!image && colours.length) image = colours[0].image;
+    const gallery = [];
+    for (const div of document.querySelectorAll(".gallery-row")) {
+      if (gallery.length >= MAX_GALLERY) break;
+      let gimage = div.querySelector(".g-image").value.trim();
+      const gfile = div.querySelector(".g-file").files[0];
+      if (gfile) gimage = await uploadPhoto(gfile, nameEn + "-gallery-" + (gallery.length + 1));
+      if (gimage && gimage !== image && !gallery.includes(gimage)) gallery.push(gimage);
+    }
     const existing = editingId ? products.find((r) => r.id === editingId) : null;
     return DB.toRow({
       id: editingId || DB.slugify(nameEn) + "-" + Date.now().toString(36),
@@ -324,6 +371,7 @@
       price,
       sizes: $("#f-sizes").value.split(",").map((s) => s.trim()).filter(Boolean),
       image,
+      gallery,
       imagePosition: existing ? existing.image_position : "50% 20%",
       colours,
       keywords: $("#f-keywords").value.trim(),
@@ -366,6 +414,11 @@
       `<option value="${esc(c.en)}">${esc(c.en)}</option>`).join("");
     $("#f-image").addEventListener("input", (e) => {
       $("#f-image-preview").src = e.target.value || "./assets/icon-192.png";
+    });
+    $("#add-gallery-btn").addEventListener("click", () => {
+      if (document.querySelectorAll(".gallery-row").length >= MAX_GALLERY) return;
+      $("#gallery-rows").appendChild(galleryRow());
+      syncGalleryButton();
     });
     $("#add-colour-btn").addEventListener("click", () =>
       $("#colour-rows").appendChild(colourRow()));

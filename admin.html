@@ -44,6 +44,8 @@
   .pill.off{background:#eee;color:#888}
   .colour-row{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}
   .colour-row img{width:52px;height:66px;object-fit:cover;border-radius:8px;background:#f3e3ec}
+  .gallery-row{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}
+  .gallery-row img{width:52px;height:66px;object-fit:cover;border-radius:8px;background:#f3e3ec}
   .top-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
   [hidden]{display:none!important}
 </style>
@@ -161,6 +163,10 @@
         </div>
         <label for="f-image">…illa photo link (URL / assets path)</label>
         <input type="text" id="f-image" placeholder="assets/... illa https://...">
+        <h2 style="margin-top:20px">Extra photos — gallery (optional)</h2>
+        <p class="hint">Main photo + innum <strong>3 photo</strong> add pannalam (total 4). Mun, pin, close-up photo podalam. Product page-la customer ella photo-vum paapanga.</p>
+        <div id="gallery-rows"></div>
+        <button type="button" class="small" id="add-gallery-btn">+ Add extra photo</button>
         <h2 style="margin-top:20px">Colours (optional)</h2>
         <p class="hint">Colour irundha add pannunga. Ovvoru colour-kum thani photo.</p>
         <div id="colour-rows"></div>

@@ -65,6 +65,42 @@ window.JAARA_DB = (() => {
     return localized(value, raw);
   }
 
+  // Photo gallery: main photo + up to 3 extra = 4 photos total.
+  const MAX_GALLERY_EXTRA = 3;
+  // Clean a gallery value (DB jsonb / form / static) into an array of
+  // up to 3 unique photo URLs, excluding the main photo. Missing or
+  // broken values (e.g. before the gallery migration runs) -> [].
+  function cleanGallery(value, mainImage) {
+    const seen = new Set();
+    const main = String(mainImage || "").trim();
+    if (main) seen.add(main);
+    const out = [];
+    for (const item of Array.isArray(value) ? value : []) {
+      const url = String((item && typeof item === "object" ? item.image || item.url : item) || "").trim();
+      if (!url || seen.has(url)) continue;
+      seen.add(url);
+      out.push(url);
+      if (out.length >= MAX_GALLERY_EXTRA) break;
+    }
+    return out;
+  }
+  // Photos for the detail page, in order: selected colour photo (or
+  // main), then gallery extras. Duplicates removed, capped at 4.
+  function galleryPhotos(product, colourImage) {
+    const p = product || {};
+    const first = String(colourImage || p.image || "").trim();
+    const photos = [];
+    const seen = new Set();
+    for (const url of [first, p.image, ...cleanGallery(p.gallery, "")]) {
+      const u = String(url || "").trim();
+      if (!u || seen.has(u)) continue;
+      seen.add(u);
+      photos.push(u);
+      if (photos.length >= MAX_GALLERY_EXTRA + 1) break;
+    }
+    return photos;
+  }
+
   // One database row -> the product shape app.js already renders.
   // Returns null for rows too broken to sell (no id/name/price).
   function mapRow(row) {
@@ -99,6 +135,7 @@ window.JAARA_DB = (() => {
         .filter(Boolean).join(" "),
       symbol: String(row.symbol || "J").slice(0, 2) || "J",
       image,
+      gallery: cleanGallery(row.gallery, image),
       imagePosition: String(row.image_position || row.imagePosition || "50% 20%"),
       sizes: (Array.isArray(row.sizes) ? row.sizes : [])
         .map((s) => String(s).trim()).filter(Boolean),
@@ -121,6 +158,7 @@ window.JAARA_DB = (() => {
       keywords: String(p.keywords || "").trim(),
       symbol: String(p.symbol || "J").slice(0, 2) || "J",
       image: String(p.image || "").trim(),
+      gallery: cleanGallery(p.gallery, p.image),
       image_position: String(p.imagePosition || "50% 20%"),
       sizes: (Array.isArray(p.sizes) ? p.sizes : []).map((s) => String(s).trim()).filter(Boolean),
       colours: (Array.isArray(p.colours) ? p.colours : [])
@@ -179,5 +217,6 @@ window.JAARA_DB = (() => {
   }
 
   return { CATEGORIES, isConfigured, baseUrl, slugify, localized, categoryOf,
-           mapRow, toRow, categoryIsLive, fetchActiveProducts };
+           mapRow, toRow, categoryIsLive, fetchActiveProducts,
+           MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos };
 })();

@@ -14,6 +14,9 @@
 // The colour selector switches the photo, and the chosen size/colour is
 // saved with the cart line and sent in the WhatsApp order.
 //
+// Optional gallery: gallery: ["assets/a.jpg", ...] up to 3 extra
+// photos (main + 3 = 4 total) shown as thumbnails on the detail page.
+//
 // Optional search field: keywords: "extra words customers may type"
 // (Tanglish/Tamil/Sinhala synonyms, e.g. "frock aadai ஆடை"). Search also
 // matches name/category/description/colour/size/price automatically.
@@ -59,6 +62,7 @@ window.JAARA_PRODUCTS = [
     symbol: "J",
     image: "assets/floral-dress.jpg",
     imagePosition: "50% 15%",
+    gallery: [],
     sizes: ["S", "M", "L", "XL", "XXL"]
   },
   {
@@ -84,6 +88,7 @@ window.JAARA_PRODUCTS = [
     isNew: true,
     image: "assets/track-pant-dark-grey.jpg",
     imagePosition: "50% 30%",
+    gallery: [],
     sizes: ["S", "M", "L"],
     colours: [
       {
@@ -121,6 +126,7 @@ window.JAARA_PRODUCTS = [
     isNew: true,
     image: "assets/polo-shirt-pink.jpg",
     imagePosition: "50% 20%",
+    gallery: [],
     sizes: ["S", "M", "L"],
     colours: [
       {
@@ -173,6 +179,7 @@ window.JAARA_PRODUCTS = [
     isNew: true,
     image: "assets/pattern-zip-shirt-black-grey.jpg",
     imagePosition: "50% 20%",
+    gallery: [],
     sizes: ["S", "M", "L"],
     colours: [
       {
@@ -220,6 +227,7 @@ window.JAARA_PRODUCTS = [
     isNew: true,
     image: "assets/textured-tshirt-dark-grey.jpg",
     imagePosition: "50% 18%",
+    gallery: [],
     sizes: ["S", "M", "L"],
     colours: [
       {
