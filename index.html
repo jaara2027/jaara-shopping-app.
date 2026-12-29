@@ -48,9 +48,15 @@
   <section id="festival-banner" class="festival-banner" hidden></section>
 
   <main>
-    <section class="hero">
+    <section class="hero" aria-label="JAARA">
+      <div class="hero-bg" aria-hidden="true">
+        <img class="hero-bg-photo" src="./assets/floral-dress.jpg" alt="" width="692" height="1199" fetchpriority="high">
+        <div class="hero-overlay"></div>
+        <div class="hero-word">JAARA</div>
+        <div class="hero-sparkles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      </div>
       <div class="hero-inner">
-        <div class="hero-copy">
+        <div class="hero-copy hero-enter">
           <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span data-i18n="welcome">WELCOME TO JAARA</span></p>
           <h1 data-i18n="heroTitle">Find something<br>you’ll love.</h1>
           <p class="hero-sub" data-i18n="heroText">Discover our collection and order simply through WhatsApp.</p>
@@ -67,7 +73,7 @@
             <li data-i18n="offerChip">FREE delivery on LKR 5,000+ orders</li>
           </ul>
         </div>
-        <div class="hero-art" aria-hidden="true">
+        <div class="hero-art hero-enter hero-enter-late" aria-hidden="true">
           <div class="art-glow"></div>
           <img class="hero-photo hero-photo-side hero-photo-left" src="./assets/track-pant-dark-grey.jpg" alt="" width="900" height="1624" loading="lazy" decoding="async">
           <img class="hero-photo hero-photo-main" src="./assets/floral-dress.jpg" alt="" width="692" height="1199" fetchpriority="high">
@@ -75,9 +81,10 @@
           <div class="art-badge">JAARA<span data-i18n="heroBadge">New styles in store</span></div>
         </div>
       </div>
+      <a class="scroll-cue" href="#products"><span data-i18n="scrollExplore">Scroll to explore</span><span class="scroll-cue-arrow" aria-hidden="true">↓</span></a>
     </section>
 
-    <section class="offer-banner" aria-labelledby="offer-title">
+    <section class="offer-banner" data-reveal aria-labelledby="offer-title">
       <div class="offer-banner-inner">
         <p class="eyebrow offer-eyebrow" data-i18n="offerEyebrow">SPECIAL OFFER</p>
         <h2 id="offer-title" data-i18n="offerTitle">FREE delivery on orders of LKR 5,000 or more!</h2>
@@ -86,7 +93,7 @@
       </div>
     </section>
 
-    <section class="category-banners" aria-labelledby="category-banners-title">
+    <section class="category-banners" data-reveal aria-labelledby="category-banners-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow eyebrow-dark" data-i18n="categoriesEyebrow">CATEGORIES</p>
@@ -98,7 +105,7 @@
       <p class="coming-soon-message" id="coming-soon-message" role="status" aria-live="polite" hidden></p>
     </section>
 
-    <section class="catalogue" id="products">
+    <section class="catalogue" id="products" data-reveal>
       <div class="section-heading">
         <div>
           <p class="eyebrow eyebrow-dark" data-i18n="curated">CURATED FOR YOU</p>
@@ -140,7 +147,7 @@
       <div class="recent-row" id="recent-grid"></div>
     </section>
 
-    <section class="trust-strip" aria-label="Why shop with JAARA">
+    <section class="trust-strip" data-reveal aria-label="Why shop with JAARA">
       <div class="trust-card">
         <span class="trust-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
         <div><h3 data-i18n="cod">Cash on delivery</h3><p data-i18n="codText">Pay when your order arrives.</p></div>
@@ -161,7 +168,7 @@
 
     <!-- Help / shop info, including the shop address and hours
          confirmed by Raji (Kinniya, Trincomalee; open 24 hours). -->
-    <section class="help-section" aria-labelledby="help-title">
+    <section class="help-section" data-reveal aria-labelledby="help-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow eyebrow-dark" data-i18n="helpEyebrow">HELP &amp; SHOP INFO</p>
