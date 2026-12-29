@@ -1,0 +1,183 @@
+// JAARA Supabase connection settings + shared catalogue helpers.
+//
+// Connected 2026-12-29 to Supabase project "jaara shopping app".
+//   url     = Project URL
+//   anonKey = the "anon public" key (safe to publish: row-level
+//             security in supabase-setup.sql controls access —
+//             public can only read active products).
+// NEVER put the "service_role" key here or anywhere in this repo.
+//
+// If Supabase is offline/paused/unreachable, the shop falls back
+// to the built-in products in products.js — customers never see
+// an empty shop.
+window.JAARA_SUPABASE = {
+  url: "https://khgwcfgqvpibuzdsdzyn.supabase.co",
+  anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtoZ3djZmdxdnBpYnV6ZHNkenluIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgzNzc5OTAsImV4cCI6MjExMzk1Mzk5MH0.bkkqeeH9bq3-yAPXKt6ndRAROmLEqVWn00QY-WT1z6E"
+};
+
+window.JAARA_DB = (() => {
+  // Category names exactly as used by the shop filters/banners,
+  // with Tamil/Sinhala labels and extra search words so products
+  // added from the admin page are findable in all three languages
+  // even when no keywords are typed.
+  const CATEGORIES = [
+    { en: "Women's Wear", ta: "பெண்கள் ஆடை", si: "කාන්තා ඇඳුම්",
+      keywords: "women woman ladies pen pengal dress frock aadai ஆடை பெண்கள் ඇඳුම කාන්තා" },
+    { en: "Men's Wear", ta: "ஆண்கள் ஆடை", si: "පිරිමි ඇඳුම්",
+      keywords: "men man gents aan aangal shirt sattai pant ஆண்கள் சட்டை පිරිමි කමිසය" },
+    { en: "Kids Wear", ta: "குழந்தைகள் ஆடை", si: "ළමා ඇඳුම්",
+      keywords: "kids kid children baby child kuzhandhai குழந்தைகள் ළමා ළමයි" },
+    { en: "Dresses", ta: "உடைகள்", si: "ඇඳුම්",
+      keywords: "dress frock gown aadai udai ஆடை உடை ඇඳුම ගවුම" },
+    { en: "Shoes", ta: "காலணிகள்", si: "සපත්තු",
+      keywords: "shoes shoe footwear sandals seruppu காலணிகள் செருப்பு සපත්තු" },
+    { en: "Electronics", ta: "மின்னணு பொருட்கள்", si: "ඉලෙක්ට්‍රොනික භාණ්ඩ",
+      keywords: "electronics electronic phone mobile gadget மின்னணு ඉලෙක්ට්‍රොනික දුරකථන" },
+    { en: "Groceries", ta: "மளிகை பொருட்கள்", si: "සිල්ලර භාණ්ඩ",
+      keywords: "groceries grocery food maligai மளிகை සිල්ලර ආහාර" }
+  ];
+
+  const config = () => window.JAARA_SUPABASE || {};
+  const baseUrl = () => String(config().url || "").replace(/\/+$/, "");
+  const isConfigured = () =>
+    /^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(baseUrl()) &&
+    String(config().anonKey || "").trim().length > 20;
+
+  const slugify = (text) => String(text || "")
+    .toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "product";
+
+  // Accept {en,ta,si}, a plain string, or nothing; always return
+  // {en,ta,si} with English as the fallback for missing languages.
+  function localized(value, fallbackEn) {
+    if (typeof value === "string" && value.trim()) {
+      return { en: value.trim(), ta: value.trim(), si: value.trim() };
+    }
+    const v = value && typeof value === "object" ? value : {};
+    const en = String(v.en || fallbackEn || "").trim();
+    return { en, ta: String(v.ta || en).trim(), si: String(v.si || en).trim() };
+  }
+
+  function categoryOf(value) {
+    const raw = typeof value === "string" ? value : (value && value.en) || "";
+    const known = CATEGORIES.find((c) => c.en.toLowerCase() === String(raw).trim().toLowerCase());
+    if (known) return { en: known.en, ta: known.ta, si: known.si };
+    return localized(value, raw);
+  }
+
+  // One database row -> the product shape app.js already renders.
+  // Returns null for rows too broken to sell (no id/name/price).
+  function mapRow(row) {
+    if (!row || typeof row !== "object") return null;
+    const id = String(row.id || "").trim();
+    const name = localized(row.name);
+    const price = Number(row.price);
+    if (!id || !name.en || !Number.isFinite(price) || price < 0) return null;
+    const category = categoryOf(row.category);
+    const known = CATEGORIES.find((c) => c.en === category.en);
+    const colours = (Array.isArray(row.colours) ? row.colours : [])
+      .map((c) => {
+        if (!c || typeof c !== "object") return null;
+        const cname = localized(c.name);
+        if (!cname.en) return null;
+        return {
+          id: slugify(c.id || cname.en),
+          name: cname,
+          image: String(c.image || "").trim()
+        };
+      })
+      .filter(Boolean);
+    const image = String(row.image || (colours[0] && colours[0].image) || "").trim();
+    const badge = String(row.badge || "").trim();
+    return {
+      id,
+      name,
+      category,
+      description: localized(row.description),
+      price,
+      keywords: [String(row.keywords || "").trim(), known ? known.keywords : ""]
+        .filter(Boolean).join(" "),
+      symbol: String(row.symbol || "J").slice(0, 2) || "J",
+      image,
+      imagePosition: String(row.image_position || row.imagePosition || "50% 20%"),
+      sizes: (Array.isArray(row.sizes) ? row.sizes : [])
+        .map((s) => String(s).trim()).filter(Boolean),
+      colours,
+      isNew: row.is_new === true || row.isNew === true || /^new$/i.test(badge),
+      badge: badge && !/^new$/i.test(badge) ? badge : "",
+      active: row.active !== false,
+      sortOrder: Number.isFinite(Number(row.sort_order)) ? Number(row.sort_order) : 0
+    };
+  }
+
+  // Product (admin form / static shape) -> database row to save.
+  function toRow(p) {
+    return {
+      id: slugify(p.id || (p.name && p.name.en) || p.name),
+      name: localized(p.name),
+      category: categoryOf(p.category),
+      description: localized(p.description),
+      price: Math.max(0, Math.round(Number(p.price) || 0)),
+      keywords: String(p.keywords || "").trim(),
+      symbol: String(p.symbol || "J").slice(0, 2) || "J",
+      image: String(p.image || "").trim(),
+      image_position: String(p.imagePosition || "50% 20%"),
+      sizes: (Array.isArray(p.sizes) ? p.sizes : []).map((s) => String(s).trim()).filter(Boolean),
+      colours: (Array.isArray(p.colours) ? p.colours : [])
+        .map((c) => ({
+          id: slugify(c.id || (c.name && c.name.en) || c.name),
+          name: localized(c.name),
+          image: String(c.image || "").trim()
+        }))
+        .filter((c) => c.name.en),
+      badge: String(p.badge || "").trim() || null,
+      is_new: p.isNew === true,
+      active: p.active !== false,
+      sort_order: Number.isFinite(Number(p.sortOrder)) ? Math.round(Number(p.sortOrder)) : 0
+    };
+  }
+
+  // A category banner is live exactly when an active product uses it.
+  const categoryIsLive = (products, categoryEn) =>
+    (Array.isArray(products) ? products : []).some((p) =>
+      p && p.active !== false &&
+      (typeof p.category === "string" ? p.category : p.category && p.category.en) === categoryEn);
+
+  // Fetch active products from Supabase PostgREST with plain fetch
+  // (no CDN library, so the PWA keeps working offline). Throws on
+  // any problem so the caller can keep the static fallback.
+  async function fetchActiveProducts(fetchFn, timeoutMs) {
+    if (!isConfigured()) throw new Error("Supabase not configured");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("fetch unavailable");
+    const url = baseUrl() +
+      "/rest/v1/products?select=*&active=eq.true&order=sort_order.asc,created_at.asc";
+    const options = {
+      headers: {
+        apikey: config().anonKey,
+        Authorization: "Bearer " + config().anonKey,
+        Accept: "application/json"
+      }
+    };
+    let timer = null;
+    if (typeof AbortController !== "undefined") {
+      const controller = new AbortController();
+      options.signal = controller.signal;
+      timer = setTimeout(() => controller.abort(), timeoutMs || 4000);
+    }
+    try {
+      const res = await doFetch(url, options);
+      if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error("Bad Supabase response");
+      const products = rows.map(mapRow).filter((p) => p && p.active);
+      if (!products.length) throw new Error("No active products in database");
+      return products;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  return { CATEGORIES, isConfigured, baseUrl, slugify, localized, categoryOf,
+           mapRow, toRow, categoryIsLive, fetchActiveProducts };
+})();

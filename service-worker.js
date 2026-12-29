@@ -1,8 +1,11 @@
-const CACHE_NAME = "jaara-pwa-v19";
+const CACHE_NAME = "jaara-pwa-v20";
 const APP_FILES = [
   "./",
   "./index.html",
   "./policies.html",
+  "./admin.html",
+  "./admin.js",
+  "./supabase-config.js",
   "./style.css",
   "./app.js",
   "./products.js",
@@ -53,8 +56,9 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     // Cache each page under its own path so visiting policies.html
     // never overwrites the cached shop front page.
-    const isPolicies = url.pathname.endsWith("/policies.html");
-    const cacheKey = isPolicies ? "./policies.html" : "./index.html";
+    const cacheKey = url.pathname.endsWith("/policies.html") ? "./policies.html"
+      : url.pathname.endsWith("/admin.html") ? "./admin.html"
+      : "./index.html";
     event.respondWith(
       fetch(request)
         .then((response) => {
@@ -64,7 +68,10 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(cacheKey).then((hit) => hit || caches.match("./index.html")))
+        // Offline: serve that page's own cache; only the shop front
+        // page falls back to index.html (admin must not turn into shop).
+        .catch(() => caches.match(cacheKey).then((hit) =>
+          hit || (cacheKey === "./index.html" ? caches.match("./index.html") : Response.error())))
     );
     return;
   }

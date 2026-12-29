@@ -1,5 +1,10 @@
-// JAARA product catalogue.
-// To add a product: copy one block below, give it a unique id, set the
+// JAARA product catalogue — BUILT-IN FALLBACK list.
+// Normal way to add/edit products: the admin page (admin.html) once
+// Supabase is connected (see supabase-config.js + README). The shop
+// loads active products from the database and uses this list only
+// when the database is not configured, offline, or paused — so keep
+// this list roughly in step with the real catalogue.
+// To add a product here: copy one block below, give it a unique id, set the
 // name/category/description in English (en), Tamil (ta) and Sinhala (si),
 // set price in LKR (numbers only, no commas), and put its photo in assets/
 // with a simple lowercase filename, e.g. "assets/<product-name>.jpg".
@@ -28,11 +33,9 @@
 //   Groceries    : ta "மளிகை பொருட்கள்"    si "සිල්ලර භාණ්ඩ"
 // Only categories that have at least one product get a filter pill, so
 // adding the first Kids/Shoes/Electronics/Groceries product makes that
-// filter appear automatically. The "Shop by category" banner tiles for
-// Kids Wear, Electronics, Shoes and Groceries show "Coming soon" until
-// then; when the first product in one of those categories is added,
-// switch that tile in app.js (CATEGORY_BANNERS) from category: null to
-// the category name above so the tile starts filtering the grid.
+// filter appear automatically. The "Shop by category" banner tiles
+// also turn live automatically when an active product exists in that
+// category (admin page or this file) — no app.js edit needed.
 window.JAARA_PRODUCTS = [
   {
     id: "jaara-05",

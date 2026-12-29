@@ -21,9 +21,18 @@ are sent to JAARA on WhatsApp.
   visible without JavaScript or IntersectionObserver
 - English / Tamil / Sinhala interface (the chosen language is remembered)
 - Product catalogue with search, category filters and "Shop by category"
-  banners (Kids Wear, Electronics, Shoes and Groceries show "Coming soon"
-  until their first products are added), plus sort (featured / price /
+  banners (a banner turns live automatically when an active product
+  exists in that category; Kids Wear, Electronics, Shoes and Groceries
+  show "Coming soon" until then), plus sort (featured / price /
   name), a price filter, and a results count
+- Admin page (`admin.html`) + Supabase database (connected
+  2026-12-29, see "Admin page setup" below): products are
+  added/edited/hidden from the
+  phone — name, price, category, sizes, colours with per-colour
+  photos (auto-compressed before upload), badge, sort order. The shop
+  loads active products from the database and falls back to the
+  built-in `products.js` list if the database is not configured,
+  offline or paused, so customers never see an empty shop
 - Product detail view (tap a photo or name): larger photo with tap-to-zoom,
   size/colour choices, quantity, delivery/returns/tax details, and
   "You may also like" related products
@@ -56,7 +65,50 @@ are sent to JAARA on WhatsApp.
 - PWA manifest, app icons and a service worker, so the shop can be added
   to a phone home screen and opens offline after the first visit
 
-## Adding products (later, when you have real products)
+## Admin page setup (Supabase, free plan)
+Status (2026-12-29): CONNECTED to the Supabase project
+"jaara shopping app" — `supabase-config.js` holds the Project URL +
+anon public key, the setup SQL has been run (products table, admin
+allowlist, RLS, photo bucket, 5 seed products), public sign-ups are
+off, and an admin invite was sent to the owner's email. Still
+pending: the owner sets the admin password from that invite, and a
+one-time GRANT fix must be run in the SQL Editor
+(`grant select on public.products to anon; grant select, insert,
+update, delete on public.products to authenticated;`) — without it
+the Data API returns 401 "permission denied for table products"
+even though the RLS policies exist (verified 2026-12-29; the shop
+falls back to `products.js` until then, so customers are fine).
+Original setup steps, for reference:
+1. Create a free account + project at supabase.com (choose a strong
+   database password and keep it in a password manager, not chat).
+2. Dashboard → SQL Editor → paste the whole `supabase-setup.sql`
+   (kept with the project files, not published on the site) → Run.
+   It creates the `products` table, an admin-email allowlist,
+   row-level-security rules (public can read active products only;
+   only the allowlisted admin email can write), the public
+   `product-photos` storage bucket, and seeds the current 5 products.
+   First replace `REPLACE-WITH-ADMIN-EMAIL@example.com` in that file
+   with the admin login email. Note: re-running the SQL resets the
+   5 seed products, so do not re-run it after admin edits.
+3. Dashboard → Authentication → Users → Add user: create the admin
+   user with that same email + a strong password. Also turn OFF
+   public sign-ups (Authentication → Providers → Email → "Allow new
+   users to sign up" off) so nobody else can register.
+4. Dashboard → Project Settings → API: copy the **Project URL** and
+   the **anon public** key into `supabase-config.js`
+   (`window.JAARA_SUPABASE`). The anon key is safe to publish —
+   security comes from the row-level rules. NEVER put the
+   `service_role` key in this repo or the website.
+5. Publish, then open https://jaara.lk/admin.html on the phone, log
+   in, and add/edit products. Changes show in the shop on refresh.
+Free-plan note: a Supabase free project pauses after about a week
+with no activity. While paused, the shop automatically shows the
+built-in `products.js` products; opening the Supabase dashboard and
+restoring/unpausing the project brings database products back.
+Keep `products.js` roughly in step with the real catalogue so the
+fallback stays correct.
+
+## Adding products by hand (fallback list)
 1. Put the product photo in `assets/` with a simple lowercase filename,
    for example `assets/<product-name>.jpg`. A clean product photo works best —
    not a poster with text on it. Keep it under about 300 KB if you can.
@@ -66,10 +118,9 @@ are sent to JAARA on WhatsApp.
    the photo path as `image`.
 4. Ready-made category names are listed at the top of `products.js`
    (Women's Wear, Men's Wear, Kids Wear, Dresses, Shoes, Electronics,
-   Groceries). A category filter appears automatically once a product
-   uses it. For Kids/Electronics/Shoes/Groceries, also switch that
-   banner tile in `app.js` (`CATEGORY_BANNERS`) from `category: null`
-   to the category name so it stops saying "Coming soon".
+   Groceries). A category filter and its banner tile turn live
+   automatically once an active product uses that category — in the
+   admin page or in this file. No `app.js` edit needed.
 
 ## Before publishing an update
 - Check the WhatsApp number in `app.js` (`WHATSAPP_NUMBER`) and the footer
@@ -82,9 +133,10 @@ are sent to JAARA on WhatsApp.
 - Bank Transfer orders: send your bank details to the customer on WhatsApp
   after they order. Never put bank passwords, API keys or other secrets in
   this public repository.
-- If you change `index.html`, `app.js`, `products.js` or `style.css`,
-  increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v18` → `jaara-pwa-v19`) so returning customers get the update.
+- If you change `index.html`, `app.js`, `products.js`, `style.css`,
+  `admin.html`, `admin.js` or `supabase-config.js`, increase the cache
+  version in `service-worker.js` (for example `jaara-pwa-v19` →
+  `jaara-pwa-v20`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →
@@ -100,9 +152,10 @@ automatically within a few minutes.
 
 ## Important limitations
 - This is a PWA, not a Play Store / App Store app.
-- GitHub Pages is static hosting: there is no admin login, database,
-  automatic inventory, order dashboard or customer accounts. Products are
-  edited by hand in `products.js`.
+- GitHub Pages is static hosting: there is no automatic inventory,
+  order dashboard or customer accounts. Product editing is via the
+  admin page + Supabase (connected, above); `products.js` remains
+  the offline/paused-database fallback list.
 - There is no online card payment gateway. Cash on Delivery and Bank
   Transfer are arranged over WhatsApp. Adding card payments later needs a
   payment provider account (for example a Sri Lankan gateway) and a small
