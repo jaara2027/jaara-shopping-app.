@@ -20,6 +20,13 @@ are sent to JAARA on WhatsApp.
   "You may also like" related products
 - Wishlist (heart on products, saved on the customer's phone) and a
   "Recently viewed" row on the homepage
+- Automatic festival wishes: on a Sri Lanka / world festival day
+  (Asia/Colombo date) a greeting banner with confetti/lights
+  decoration appears under the header in English/Tamil/Sinhala;
+  customers can dismiss it for that festival. On other days nothing
+  shows. Preview any banner with `?festival=<id>`, for example
+  https://jaara.lk/?festival=vesak (also `new-year`, `thai-pongal`,
+  `eid-ul-fitr`, `sinhala-tamil-new-year`, `deepavali`, `christmas`)
 - Size/colour choices on products that have them; the chosen size/colour
   is saved with the cart line and sent in the WhatsApp order
 - Cart with quantity controls, subtotal, delivery fee and total (the cart
@@ -68,7 +75,7 @@ are sent to JAARA on WhatsApp.
   this public repository.
 - If you change `index.html`, `app.js`, `products.js` or `style.css`,
   increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v15` → `jaara-pwa-v16`) so returning customers get the update.
+  `jaara-pwa-v16` → `jaara-pwa-v17`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →
@@ -95,3 +102,23 @@ automatically within a few minutes.
   until the customer has pressed Send and you have confirmed it.
 - No external fonts or libraries are used, so the shop works offline
   after the first visit (except WhatsApp links, which need internet).
+
+## Festival calendar — yearly update needed
+Fixed-date festivals (New Year Jan 1, Independence Day Feb 4,
+Valentine's Feb 14, Women's Day Mar 8, Earth Day Apr 22, May Day
+May 1, Halloween Oct 31, Christmas Eve/Day Dec 24–25, New Year's
+Eve Dec 31) and Mother's Day (2nd Sunday of May) / Father's Day
+(3rd Sunday of June) repeat automatically every year.
+
+Movable festivals are listed per year in `app.js` (`DATED_FESTIVALS`).
+2027 is included: Thai Pongal Jan 15, Duruthu Poya Jan 22, Chinese
+New Year Feb 6, Navam Poya Feb 20, Maha Shivaratri Mar 6, Eid-ul-Fitr
+Mar 10, Medin Poya Mar 22, Good Friday Mar 26, Easter Mar 28,
+Sinhala & Tamil New Year Apr 13–14, Bak Poya Apr 20, Eid-ul-Adha
+May 17, Vesak May 19–20, Poson Jun 18, Esala Poya Jul 18,
+Milad-un-Nabi Aug 15, Nikini Poya Aug 16, Binara Poya Sep 15,
+Vap Poya Oct 15, Deepavali Oct 28, Il Poya Nov 13, Unduvap Poya
+Dec 13. **Each year, add the next year's movable dates** (Eid,
+Vesak/Poya, Deepavali, Easter, Chinese New Year, Pongal, Sinhala &
+Tamil New Year, Shivaratri, Milad-un-Nabi) from the Sri Lanka
+Gazette holiday list; Eid can shift ±1 day with moon sighting.

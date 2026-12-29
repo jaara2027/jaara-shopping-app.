@@ -438,3 +438,45 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
   .recent-card{flex-basis:158px}
   .heart-button{width:40px;height:40px}
 }
+
+
+/* ---------- Automatic festival wish banner + decoration ---------- */
+.festival-banner{position:relative;overflow:hidden;color:#fff}
+.festival-inner{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:20px 52px 20px 20px;display:flex;align-items:center;gap:16px}
+.fest-emoji{font-size:38px;line-height:1;flex:none;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));animation:fest-bob 2.6s ease-in-out infinite}
+.fest-wish{margin:0;font-family:var(--serif);font-size:clamp(20px,3.4vw,30px);font-weight:700;line-height:1.25;text-shadow:0 2px 12px rgba(0,0,0,.3)}
+.fest-from{margin:4px 0 0;font-size:13.5px;font-weight:600;opacity:.92}
+.fest-close{position:absolute;top:10px;right:12px;width:40px;height:40px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.fest-close:hover{background:rgba(255,255,255,.28)}
+.fest-decor{position:absolute;inset:0;pointer-events:none;z-index:1}
+.fest-lights{position:absolute;left:0;right:0;top:0;height:14px;background:radial-gradient(circle at 10px 7px,#ffe9a8 3px,transparent 4px),radial-gradient(circle at 42px 7px,#ffb3d1 3px,transparent 4px),radial-gradient(circle at 74px 7px,#b8f1cc 3px,transparent 4px),radial-gradient(circle at 106px 7px,#a8d8ff 3px,transparent 4px);background-size:128px 14px;animation:fest-twinkle 1.6s ease-in-out infinite alternate}
+.fest-confetti{position:absolute;top:-12px;width:8px;height:13px;border-radius:2px;opacity:.9;animation:fest-fall linear infinite}
+.fest-confetti:nth-child(4n+1){background:#f0d27a}
+.fest-confetti:nth-child(4n+2){background:#ff8fbf}
+.fest-confetti:nth-child(4n+3){background:#8fe3b0}
+.fest-confetti:nth-child(4n+4){background:#9fd0ff}
+@keyframes fest-fall{0%{transform:translateY(-16px) rotate(0)}100%{transform:translateY(150px) rotate(340deg);opacity:.15}}
+@keyframes fest-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes fest-twinkle{from{opacity:.45}to{opacity:1}}
+.fest-theme-gold{background:linear-gradient(120deg,#3d0a28,#7a4a00 55%,#b8860b)}
+.fest-theme-lanka{background:linear-gradient(120deg,#5e123d,#7a1f1f 45%,#14532d)}
+.fest-theme-rose{background:linear-gradient(120deg,#7a103f,#c2185b 60%,#e91e7f)}
+.fest-theme-green{background:linear-gradient(120deg,#0b3d2e,#147a4d 60%,#2e9e5b)}
+.fest-theme-red{background:linear-gradient(120deg,#5c0a0a,#a41623 60%,#d64541)}
+.fest-theme-halloween{background:linear-gradient(120deg,#1c1033,#4a1d6b 55%,#b3540a)}
+.fest-theme-christmas{background:linear-gradient(120deg,#0b3d2e,#14532d 45%,#8f1d2c)}
+.fest-theme-harvest{background:linear-gradient(120deg,#6b3410,#b8860b 55%,#d9a441)}
+.fest-theme-poya{background:linear-gradient(120deg,#2b2a5e,#4a3f8f 60%,#7a6fc0)}
+.fest-theme-night{background:linear-gradient(120deg,#12082e,#2d1b69 60%,#5e3a8c)}
+.fest-theme-eid{background:linear-gradient(120deg,#043b2e,#0b6e4f 55%,#c9a24b)}
+.fest-theme-calm{background:linear-gradient(120deg,#333a45,#5a6b7a 60%,#8a9ba8)}
+.fest-theme-spring{background:linear-gradient(120deg,#7a5c00,#c9a24b 40%,#7fb069)}
+.fest-theme-newyear{background:linear-gradient(120deg,#8f1d5c,#c2185b 45%,#e08a00)}
+.fest-theme-vesak{background:linear-gradient(120deg,#7a4a00,#c9862b 50%,#e8b84b)}
+.fest-theme-deepavali{background:linear-gradient(120deg,#2b0a3d,#7a103f 50%,#e08a00)}
+.fest-theme-blue{background:linear-gradient(120deg,#12325e,#1d5c8f 60%,#3a8ac2)}
+@media(max-width:640px){.festival-inner{padding:16px 50px 16px 16px;gap:12px}.fest-emoji{font-size:30px}}
+@media(prefers-reduced-motion:reduce){
+  .fest-confetti,.fest-emoji,.fest-lights{animation:none!important}
+  .fest-confetti{display:none}
+}
