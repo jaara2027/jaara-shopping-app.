@@ -29,6 +29,11 @@
           <option value="ta">தமிழ்</option>
           <option value="si">සිංහල</option>
         </select>
+        <button class="wishlist-button" id="wishlist-open" type="button" aria-label="Open wishlist">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          <span class="cart-label" data-i18n="wishlist">Wishlist</span>
+          <b id="wishlist-count">0</b>
+        </button>
         <button class="cart-button" id="cart-open" type="button" aria-label="Open cart">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.8 1.8 0 0 0 1.8 1.5h8.9a1.8 1.8 0 0 0 1.8-1.4L21.5 8H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="21" r="1.4" fill="currentColor"/><circle cx="17.5" cy="21" r="1.4" fill="currentColor"/></svg>
           <span class="cart-label" data-i18n="cart">Cart</span>
@@ -98,8 +103,37 @@
         <p class="section-note" data-i18n="sectionNote">Choose your colour and size, add to cart, and send your order on WhatsApp.</p>
       </div>
       <div class="category-row" id="categories" aria-label="Product categories"></div>
+      <div class="catalogue-tools">
+        <label class="tool-field"><span data-i18n="sortBy">Sort by</span>
+          <select id="sort-select">
+            <option value="featured" data-i18n="sortFeatured">Featured</option>
+            <option value="price-low" data-i18n="sortPriceLow">Price: low to high</option>
+            <option value="price-high" data-i18n="sortPriceHigh">Price: high to low</option>
+            <option value="name" data-i18n="sortName">Name A–Z</option>
+          </select>
+        </label>
+        <label class="tool-field"><span data-i18n="priceFilter">Price</span>
+          <select id="price-filter">
+            <option value="all" data-i18n="priceAll">All prices</option>
+            <option value="under-1000" data-i18n="priceUnder1000">Under LKR 1,000</option>
+            <option value="1000-3000" data-i18n="price1000to3000">LKR 1,000 – 3,000</option>
+            <option value="over-3000" data-i18n="priceOver3000">Over LKR 3,000</option>
+          </select>
+        </label>
+        <p class="results-count" id="results-count" role="status" aria-live="polite"></p>
+      </div>
       <div class="product-grid" id="product-grid"></div>
       <p class="catalogue-note" data-i18n="newNote">New products are added regularly — message us on WhatsApp if you are looking for something specific.</p>
+    </section>
+
+    <section class="recently-viewed" id="recently-viewed" aria-labelledby="recent-title" hidden>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow eyebrow-dark" data-i18n="recentlyEyebrow">JUST FOR YOU</p>
+          <h2 id="recent-title" data-i18n="recentlyViewed">Recently viewed</h2>
+        </div>
+      </div>
+      <div class="recent-row" id="recent-grid"></div>
     </section>
 
     <section class="trust-strip" aria-label="Why shop with JAARA">
@@ -204,6 +238,20 @@
       <p class="tiny" data-i18n="deliveryNote">Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.</p>
     </div>
   </aside>
+
+  <aside class="cart-drawer wishlist-drawer" id="wishlist-drawer" aria-label="Wishlist" aria-hidden="true">
+    <div class="drawer-head"><div><p class="eyebrow eyebrow-dark" data-i18n="yourBag">YOUR BAG</p><h2 data-i18n="wishlist">Wishlist</h2></div><button class="icon-button" id="wishlist-close" aria-label="Close wishlist">×</button></div>
+    <div id="wishlist-items" class="cart-items"></div>
+  </aside>
+
+  <section class="product-detail" id="product-detail" role="dialog" aria-modal="true" aria-labelledby="detail-title" hidden>
+    <div class="detail-inner" id="detail-content"></div>
+  </section>
+
+  <div class="photo-lightbox" id="photo-lightbox" role="dialog" aria-modal="true" aria-label="Product photo" hidden>
+    <button class="icon-button lightbox-close" id="lightbox-close" aria-label="Close">×</button>
+    <img id="lightbox-image" src="" alt="">
+  </div>
 
   <section class="checkout-modal" id="checkout-modal" role="dialog" aria-modal="true" aria-labelledby="checkout-title" hidden>
     <div class="modal-head"><div><p class="eyebrow eyebrow-dark" data-i18n="almostThere">ALMOST THERE</p><h2 id="checkout-title" data-i18n="checkout">Checkout</h2></div><button class="icon-button" id="checkout-close" aria-label="Close">×</button></div>

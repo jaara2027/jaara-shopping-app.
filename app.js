@@ -4,9 +4,9 @@
   const MINIMUM_ORDER = 1500; // LKR, products subtotal before delivery fee
   const FREE_DELIVERY_THRESHOLD = 5000; // LKR, products subtotal at/above this = free delivery
   const translations = {
-    en:{welcome:"WELCOME TO JAARA",heroTitle:"Find something<br>you’ll love.",heroText:"Discover our collection and order simply through WhatsApp.",shopNow:"Shop now",curated:"CURATED FOR YOU",ourProducts:"Our products",search:"Search products",cart:"Cart",newNote:"New products are added regularly — message us on WhatsApp if you are looking for something specific.",easyOrder:"Easy WhatsApp ordering",localCurrency:"Prices in Sri Lankan Rupees",support:"Friendly customer support",footerText:"Thank you for shopping with us.",contactUs:"Contact us on WhatsApp",yourBag:"YOUR BAG",subtotal:"Subtotal",checkout:"Continue to checkout",deliveryNote:"Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.",almostThere:"ALMOST THERE",fullName:"Full name",phone:"Phone number",address:"Delivery address",payment:"Preferred payment",cod:"Cash on delivery",bank:"Bank transfer",notes:"Order notes (optional)",sendOrder:"Send order on WhatsApp",whatsappNotice:"Your order details will open in WhatsApp. Please press Send there to place your order.",all:"All",empty:"Your cart is empty.",noProducts:"No products found.",added:"Added to cart.",remove:"Remove",qty:"Quantity",size:"Size",colour:"Colour",add:"Add to cart",orderSummary:"Order summary",order:"JAARA ORDER",customer:"Customer",customerPhone:"Phone",delivery:"Delivery address",payMethod:"Payment method",items:"Items",total:"Total",extraNotes:"Notes",missing:"Please complete all required fields.",invalidPhone:"Please enter a valid Sri Lankan mobile number, e.g. 077 123 4567.",cartEmpty:"Please add a product first.",announce:"FREE delivery on orders of LKR 5,000 or more • Islandwide delivery in 4–7 days • Cash on delivery & bank transfer",heroBadge:"New styles in store",sectionNote:"Choose your colour and size, add to cart, and send your order on WhatsApp.",codText:"Pay when your order arrives.",bankText:"Or pay by bank transfer — your choice at checkout.",whatsappText:"Your order opens ready to send in WhatsApp.",languages:"English • Tamil • Sinhala",languagesText:"Shop in the language you prefer.",newBadge:"NEW",categoriesEyebrow:"CATEGORIES",shopByCategory:"Shop by category",categoryBannerNote:"Tap a category to see its products. More categories are on the way.",comingSoon:"Coming soon",comingSoonMsg:"{category} is coming soon — new products will be added here. Message us on WhatsApp if you are looking for something specific.",productOne:"1 product",productMany:"{count} products",catWomens:"Women's Wear",catMens:"Men's Wear",catKids:"Kids Wear",catElectronics:"Electronics",catShoes:"Shoes",catGroceries:"Groceries",deliveryFee:"Delivery fee",islandwide:"Islandwide delivery",deliveryChip:"Islandwide delivery • 4–7 days",deliveryCardText:"Delivery across Sri Lanka in 4–7 days. Fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.",minimumOrder:"Minimum order is LKR 1,500. Add {amount} more to continue.",deliveryEstimate:"Delivery: 4–7 days, islandwide (full Sri Lanka)",helpEyebrow:"HELP & SHOP INFO",helpTitle:"Ordering & shop info",helpNote:"Everything you need to know before you order.",howToOrderTitle:"How to order",orderStep1:"Choose your product, colour and size.",orderStep2:"Add it to your cart and continue to checkout.",orderStep3:"Confirm your order by pressing Send in WhatsApp.",deliveryPaymentTitle:"Delivery & payment",deliveryPaymentText:"Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500. Pay by Cash on Delivery or Bank Transfer.",returnsTitle:"Returns & exchange",returnsText:"Returns are accepted within 8 days only. Message us on WhatsApp to arrange your return.",contactTitle:"Contact us",contactText:"Questions about a product or your order? Message us on WhatsApp.",visitShopTitle:"Visit our shop",shopAddress:"Kinniya, Trincomalee, Sri Lanka",shopHours:"Open 24 hours",footerShop:"Kinniya, Trincomalee, Sri Lanka • Open 24 hours",taxNote:"Prices include taxes.",termsLink:"Terms & Conditions",privacyLink:"Privacy Policy",refundsLink:"Refund & Return Policy",offerEyebrow:"SPECIAL OFFER",offerTitle:"FREE delivery on orders of LKR 5,000 or more!",offerText:"When your products total LKR 5,000 or more, delivery is free. Below that, the delivery fee is LKR 450.",offerChip:"FREE delivery on LKR 5,000+ orders",freeDelivery:"FREE",freeDeliveryHint:"Add {amount} more for FREE delivery.",freeDeliveryReached:"Congratulations! Your order gets FREE delivery."},
-    ta:{welcome:"JAARA-விற்கு வரவேற்கிறோம்",heroTitle:"உங்களுக்குப் பிடித்த<br>பொருளைக் கண்டறியுங்கள்.",heroText:"எங்கள் பொருட்களைப் பார்த்து WhatsApp மூலம் எளிதாக ஆர்டர் செய்யுங்கள்.",shopNow:"இப்போது வாங்குங்கள்",curated:"உங்களுக்காகத் தேர்ந்தெடுக்கப்பட்டது",ourProducts:"எங்கள் பொருட்கள்",search:"பொருட்களைத் தேடுங்கள்",cart:"கூடை",newNote:"புதிய பொருட்கள் தொடர்ந்து சேர்க்கப்படுகின்றன — குறிப்பிட்ட பொருள் தேவைப்பட்டால் WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",easyOrder:"WhatsApp மூலம் எளிய ஆர்டர்",localCurrency:"இலங்கை ரூபாயில் விலைகள்",support:"வாடிக்கையாளர் ஆதரவு",footerText:"எங்களிடம் வாங்கியதற்கு நன்றி.",contactUs:"WhatsApp-ல் தொடர்புகொள்ளுங்கள்",yourBag:"உங்கள் கூடை",subtotal:"மொத்த இடைநிலை",checkout:"செக்அவுட் தொடரவும்",deliveryNote:"இலங்கை முழுவதும் டெலிவரி, 4–7 நாட்கள். டெலிவரி கட்டணம் LKR 450, LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவசம். குறைந்தபட்ச ஆர்டர் LKR 1,500.",almostThere:"இன்னும் ஒரு படி",fullName:"முழுப் பெயர்",phone:"தொலைபேசி எண்",address:"டெலிவரி முகவரி",payment:"விரும்பும் கட்டணம்",cod:"பொருள் கிடைத்ததும் பணம்",bank:"வங்கி பரிமாற்றம்",notes:"குறிப்புகள் (விருப்பம்)",sendOrder:"WhatsApp மூலம் ஆர்டர் அனுப்பவும்",whatsappNotice:"உங்கள் ஆர்டர் விவரங்கள் WhatsApp-ல் திறக்கும். ஆர்டர் செய்ய அங்கே Send அழுத்தவும்.",all:"அனைத்தும்",empty:"உங்கள் கூடை காலியாக உள்ளது.",noProducts:"பொருட்கள் கிடைக்கவில்லை.",added:"கூடையில் சேர்க்கப்பட்டது.",remove:"நீக்கு",qty:"அளவு",size:"அளவு",colour:"நிறம்",add:"கூடையில் சேர்",orderSummary:"ஆர்டர் சுருக்கம்",order:"JAARA ஆர்டர்",customer:"வாடிக்கையாளர்",customerPhone:"தொலைபேசி",delivery:"டெலிவரி முகவரி",payMethod:"கட்டண முறை",items:"பொருட்கள்",total:"மொத்தம்",extraNotes:"குறிப்புகள்",missing:"தேவையான விவரங்களை நிரப்பவும்.",invalidPhone:"சரியான இலங்கை மொபைல் எண்ணை உள்ளிடவும், எ.கா. 077 123 4567.",cartEmpty:"முதலில் ஒரு பொருளைச் சேர்க்கவும்.",announce:"LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவச டெலிவரி • இலங்கை முழுவதும் 4–7 நாட்களில் டெலிவரி • பொருள் கிடைத்ததும் பணம் மற்றும் வங்கி பரிமாற்றம்",heroBadge:"புதிய ஸ்டைல்கள் வந்துள்ளன",sectionNote:"நிறம் மற்றும் அளவைத் தேர்ந்தெடுத்து, கூடையில் சேர்த்து, WhatsApp-ல் ஆர்டர் அனுப்புங்கள்.",codText:"பொருள் வந்ததும் பணம் செலுத்துங்கள்.",bankText:"அல்லது வங்கி பரிமாற்றம் மூலம் செலுத்துங்கள் — செக்அவுட்டில் உங்கள் விருப்பம்.",whatsappText:"உங்கள் ஆர்டர் WhatsApp-ல் அனுப்பத் தயாராகத் திறக்கும்.",languages:"English • தமிழ் • සිංහල",languagesText:"உங்களுக்கு விருப்பமான மொழியில் வாங்குங்கள்.",newBadge:"புதியது",categoriesEyebrow:"பிரிவுகள்",shopByCategory:"பிரிவு வாரியாக வாங்குங்கள்",categoryBannerNote:"பொருட்களைப் பார்க்க ஒரு பிரிவைத் தட்டுங்கள். மேலும் பிரிவுகள் விரைவில் வருகின்றன.",comingSoon:"விரைவில் வருகிறது",comingSoonMsg:"{category} விரைவில் வருகிறது — புதிய பொருட்கள் இங்கே சேர்க்கப்படும். குறிப்பிட்ட பொருள் தேவைப்பட்டால் WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",productOne:"1 பொருள்",productMany:"{count} பொருட்கள்",catWomens:"பெண்கள் ஆடை",catMens:"ஆண்கள் ஆடை",catKids:"குழந்தைகள் ஆடை",catElectronics:"மின்னணு பொருட்கள்",catShoes:"காலணிகள்",catGroceries:"மளிகை பொருட்கள்",deliveryFee:"டெலிவரி கட்டணம்",islandwide:"இலங்கை முழுவதும் டெலிவரி",deliveryChip:"இலங்கை முழுவதும் டெலிவரி • 4–7 நாட்கள்",deliveryCardText:"இலங்கை முழுவதும் 4–7 நாட்களில் டெலிவரி. கட்டணம் LKR 450, LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவசம். குறைந்தபட்ச ஆர்டர் LKR 1,500.",minimumOrder:"குறைந்தபட்ச ஆர்டர் LKR 1,500. தொடர மேலும் {amount} சேர்க்கவும்.",deliveryEstimate:"டெலிவரி: 4–7 நாட்கள், இலங்கை முழுவதும்",helpEyebrow:"உதவி மற்றும் கடை தகவல்",helpTitle:"ஆர்டர் மற்றும் கடை தகவல்",helpNote:"ஆர்டர் செய்வதற்கு முன் தெரிந்துகொள்ள வேண்டியவை.",howToOrderTitle:"எப்படி ஆர்டர் செய்வது",orderStep1:"உங்கள் பொருள், நிறம் மற்றும் அளவைத் தேர்ந்தெடுங்கள்.",orderStep2:"அதை கூடையில் சேர்த்து செக்அவுட்டிற்குச் செல்லுங்கள்.",orderStep3:"WhatsApp-ல் Send அழுத்தி உங்கள் ஆர்டரை உறுதிப்படுத்துங்கள்.",deliveryPaymentTitle:"டெலிவரி மற்றும் கட்டணம்",deliveryPaymentText:"இலங்கை முழுவதும் 4–7 நாட்களில் டெலிவரி. டெலிவரி கட்டணம் LKR 450, LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவசம். குறைந்தபட்ச ஆர்டர் LKR 1,500. பொருள் கிடைத்ததும் பணம் அல்லது வங்கி பரிமாற்றம் மூலம் செலுத்துங்கள்.",returnsTitle:"திருப்பி அனுப்புதல் மற்றும் மாற்றம்",returnsText:"8 நாட்களுக்குள் மட்டுமே திருப்பி அனுப்புதல் ஏற்கப்படும். உங்கள் திருப்பி அனுப்புதலை ஏற்பாடு செய்ய WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",contactTitle:"எங்களைத் தொடர்புகொள்ளுங்கள்",contactText:"பொருள் அல்லது உங்கள் ஆர்டர் பற்றி கேள்விகளா? WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",visitShopTitle:"எங்கள் கடைக்கு வாருங்கள்",shopAddress:"கிண்ணியா, திருகோணமலை, இலங்கை",shopHours:"24 மணி நேரமும் திறந்திருக்கும்",footerShop:"கிண்ணியா, திருகோணமலை, இலங்கை • 24 மணி நேரமும் திறந்திருக்கும்",taxNote:"விலைகளில் வரிகள் அடங்கும்.",termsLink:"விதிமுறைகள்",privacyLink:"தனியுரிமைக் கொள்கை",refundsLink:"பணம் திரும்ப & திருப்பி அனுப்பும் கொள்கை",offerEyebrow:"சிறப்பு சலுகை",offerTitle:"LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவச டெலிவரி!",offerText:"உங்கள் பொருட்களின் மொத்தம் LKR 5,000 அல்லது அதற்கு மேல் இருந்தால் டெலிவரி இலவசம். அதற்குக் கீழ் டெலிவரி கட்டணம் LKR 450.",offerChip:"LKR 5,000+ ஆர்டர்களுக்கு இலவச டெலிவரி",freeDelivery:"இலவசம்",freeDeliveryHint:"இலவச டெலிவரிக்கு மேலும் {amount} சேர்க்கவும்.",freeDeliveryReached:"வாழ்த்துகள்! உங்கள் ஆர்டருக்கு இலவச டெலிவரி கிடைத்துள்ளது."},
-    si:{welcome:"JAARA වෙත සාදරයෙන් පිළිගනිමු",heroTitle:"ඔබ කැමති දෙයක්<br>සොයා ගන්න.",heroText:"අපගේ භාණ්ඩ බලන්න. WhatsApp හරහා පහසුවෙන් ඇණවුම් කරන්න.",shopNow:"දැන් මිලදී ගන්න",curated:"ඔබ වෙනුවෙන් තෝරාගත්",ourProducts:"අපගේ භාණ්ඩ",search:"භාණ්ඩ සොයන්න",cart:"කරත්තය",newNote:"නව භාණ්ඩ නිතර එක් කරනු ලැබේ — ඔබට අවශ්‍ය විශේෂ භාණ්ඩයක් ඇත්නම් WhatsApp හරහා අප අමතන්න.",easyOrder:"WhatsApp හරහා පහසු ඇණවුම්",localCurrency:"ශ්‍රී ලංකා රුපියල් වලින් මිල",support:"හිතවත් පාරිභෝගික සහාය",footerText:"අප සමඟ මිලදී ගැනීම ගැන ස්තුතියි.",contactUs:"WhatsApp හරහා අමතන්න",yourBag:"ඔබේ කරත්තය",subtotal:"උප එකතුව",checkout:"ගෙවීම වෙත යන්න",deliveryNote:"දිවයින පුරා (මුළු ශ්‍රී ලංකාවම) බෙදාහැරීම, දින 4–7. බෙදාහැරීමේ ගාස්තුව LKR 450, LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ. අවම ඇණවුම LKR 1,500.",almostThere:"තව එක් පියවරක්",fullName:"සම්පූර්ණ නම",phone:"දුරකථන අංකය",address:"බෙදාහැරීමේ ලිපිනය",payment:"කැමති ගෙවීම",cod:"භාණ්ඩ ලැබුණු පසු ගෙවීම",bank:"බැංකු මාරු කිරීම",notes:"සටහන් (විකල්ප)",sendOrder:"WhatsApp හරහා ඇණවුම යවන්න",whatsappNotice:"ඔබේ ඇණවුම් විස්තර WhatsApp තුළ විවෘත වේ. ඇණවුම යැවීමට එහි Send ඔබන්න.",all:"සියල්ල",empty:"ඔබේ කරත්තය හිස්ය.",noProducts:"භාණ්ඩ හමු නොවීය.",added:"කරත්තයට එක් කරන ලදී.",remove:"ඉවත් කරන්න",qty:"ප්‍රමාණය",size:"ප්‍රමාණය",colour:"වර්ණය",add:"කරත්තයට එක් කරන්න",orderSummary:"ඇණවුම් සාරාංශය",order:"JAARA ඇණවුම",customer:"පාරිභෝගිකයා",customerPhone:"දුරකථනය",delivery:"බෙදාහැරීමේ ලිපිනය",payMethod:"ගෙවීමේ ක්‍රමය",items:"භාණ්ඩ",total:"එකතුව",extraNotes:"සටහන්",missing:"අවශ්‍ය සියලු විස්තර පුරවන්න.",invalidPhone:"කරුණාකර නිවැරදි ශ්‍රී ලංකා ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න, උදා. 077 123 4567.",cartEmpty:"පළමුව භාණ්ඩයක් එක් කරන්න.",announce:"LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ බෙදාහැරීම • දිවයින පුරා දින 4–7 කින් බෙදාහැරීම • භාණ්ඩ ලැබුණු පසු ගෙවීම සහ බැංකු මාරු කිරීම",heroBadge:"නව විලාසිතා පැමිණ ඇත",sectionNote:"වර්ණය සහ ප්‍රමාණය තෝරා, කරත්තයට එක් කර, WhatsApp හරහා ඇණවුම යවන්න.",codText:"භාණ්ඩ ලැබුණු පසු ගෙවන්න.",bankText:"නැතහොත් බැංකු මාරු කිරීමෙන් ගෙවන්න — ගෙවීමේදී ඔබේ කැමැත්ත.",whatsappText:"ඔබේ ඇණවුම WhatsApp තුළ යැවීමට සූදානම්ව විවෘත වේ.",languages:"English • தமிழ் • සිංහල",languagesText:"ඔබ කැමති භාෂාවෙන් මිලදී ගන්න.",newBadge:"අලුත්",categoriesEyebrow:"කාණ්ඩ",shopByCategory:"කාණ්ඩය අනුව මිලදී ගන්න",categoryBannerNote:"භාණ්ඩ බැලීමට කාණ්ඩයක් ඔබන්න. තවත් කාණ්ඩ ඉක්මනින් එනවා.",comingSoon:"ඉක්මනින් එනවා",comingSoonMsg:"{category} ඉක්මනින් එනවා — නව භාණ්ඩ මෙහි එක් කරනු ලැබේ. ඔබට අවශ්‍ය විශේෂ භාණ්ඩයක් ඇත්නම් WhatsApp හරහා අප අමතන්න.",productOne:"භාණ්ඩ 1",productMany:"භාණ්ඩ {count}",catWomens:"කාන්තා ඇඳුම්",catMens:"පිරිමි ඇඳුම්",catKids:"ළමා ඇඳුම්",catElectronics:"ඉලෙක්ට්‍රොනික භාණ්ඩ",catShoes:"සපත්තු",catGroceries:"සිල්ලර භාණ්ඩ",deliveryFee:"බෙදාහැරීමේ ගාස්තුව",islandwide:"දිවයින පුරා බෙදාහැරීම",deliveryChip:"දිවයින පුරා බෙදාහැරීම • දින 4–7",deliveryCardText:"මුළු ශ්‍රී ලංකාවටම දින 4–7 කින් බෙදාහැරීම. ගාස්තුව LKR 450, LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ. අවම ඇණවුම LKR 1,500.",minimumOrder:"අවම ඇණවුම LKR 1,500. ඉදිරියට යාමට තවත් {amount} එක් කරන්න.",deliveryEstimate:"බෙදාහැරීම: දින 4–7, දිවයින පුරා",helpEyebrow:"උපකාර සහ සාප්පු තොරතුරු",helpTitle:"ඇණවුම් සහ සාප්පු තොරතුරු",helpNote:"ඇණවුම් කිරීමට පෙර ඔබ දැනගත යුතු සියල්ල.",howToOrderTitle:"ඇණවුම් කරන්නේ කෙසේද",orderStep1:"ඔබේ භාණ්ඩය, වර්ණය සහ ප්‍රමාණය තෝරන්න.",orderStep2:"එය කරත්තයට එක් කර ගෙවීම වෙත යන්න.",orderStep3:"WhatsApp තුළ Send ඔබා ඔබේ ඇණවුම තහවුරු කරන්න.",deliveryPaymentTitle:"බෙදාහැරීම සහ ගෙවීම",deliveryPaymentText:"දිවයින පුරා (මුළු ශ්‍රී ලංකාවම) දින 4–7 කින් බෙදාහැරීම. බෙදාහැරීමේ ගාස්තුව LKR 450, LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ. අවම ඇණවුම LKR 1,500. භාණ්ඩ ලැබුණු පසු ගෙවීමෙන් හෝ බැංකු මාරු කිරීමෙන් ගෙවන්න.",returnsTitle:"ආපසු එවීම සහ හුවමාරුව",returnsText:"ආපසු එවීම් පිළිගනු ලබන්නේ දින 8ක් ඇතුළත පමණි. ඔබේ ආපසු එවීම සූදානම් කිරීමට WhatsApp හරහා අප අමතන්න.",contactTitle:"අප අමතන්න",contactText:"භාණ්ඩයක් හෝ ඔබේ ඇණවුම ගැන ප්‍රශ්න තිබේද? WhatsApp හරහා අප අමතන්න.",visitShopTitle:"අපගේ සාප්පුවට එන්න",shopAddress:"කින්නියා, ත්‍රිකුණාමලය, ශ්‍රී ලංකාව",shopHours:"පැය 24ම විවෘතයි",footerShop:"කින්නියා, ත්‍රිකුණාමලය, ශ්‍රී ලංකාව • පැය 24ම විවෘතයි",taxNote:"මිල ගණන්වලට බදු ඇතුළත් වේ.",termsLink:"නියම සහ කොන්දේසි",privacyLink:"රහස්‍යතා ප්‍රතිපත්තිය",refundsLink:"මුදල් ආපසු ගෙවීම සහ ආපසු එවීමේ ප්‍රතිපත්තිය",offerEyebrow:"විශේෂ දීමනාව",offerTitle:"LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ බෙදාහැරීම!",offerText:"ඔබේ භාණ්ඩ එකතුව LKR 5,000 හෝ ඊට වැඩි නම් බෙදාහැරීම නොමිලේය. ඊට අඩු නම් බෙදාහැරීමේ ගාස්තුව LKR 450 කි.",offerChip:"LKR 5,000+ ඇණවුම් සඳහා නොමිලේ බෙදාහැරීම",freeDelivery:"නොමිලේ",freeDeliveryHint:"නොමිලේ බෙදාහැරීම සඳහා තවත් {amount} එක් කරන්න.",freeDeliveryReached:"සුබ පැතුම්! ඔබේ ඇණවුමට නොමිලේ බෙදාහැරීම ලැබී ඇත."}
+    en:{welcome:"WELCOME TO JAARA",heroTitle:"Find something<br>you’ll love.",heroText:"Discover our collection and order simply through WhatsApp.",shopNow:"Shop now",curated:"CURATED FOR YOU",ourProducts:"Our products",search:"Search products",cart:"Cart",newNote:"New products are added regularly — message us on WhatsApp if you are looking for something specific.",easyOrder:"Easy WhatsApp ordering",localCurrency:"Prices in Sri Lankan Rupees",support:"Friendly customer support",footerText:"Thank you for shopping with us.",contactUs:"Contact us on WhatsApp",yourBag:"YOUR BAG",subtotal:"Subtotal",checkout:"Continue to checkout",deliveryNote:"Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.",almostThere:"ALMOST THERE",fullName:"Full name",phone:"Phone number",address:"Delivery address",payment:"Preferred payment",cod:"Cash on delivery",bank:"Bank transfer",notes:"Order notes (optional)",sendOrder:"Send order on WhatsApp",whatsappNotice:"Your order details will open in WhatsApp. Please press Send there to place your order.",all:"All",empty:"Your cart is empty.",noProducts:"No products found.",added:"Added to cart.",remove:"Remove",qty:"Quantity",size:"Size",colour:"Colour",add:"Add to cart",orderSummary:"Order summary",order:"JAARA ORDER",customer:"Customer",customerPhone:"Phone",delivery:"Delivery address",payMethod:"Payment method",items:"Items",total:"Total",extraNotes:"Notes",missing:"Please complete all required fields.",invalidPhone:"Please enter a valid Sri Lankan mobile number, e.g. 077 123 4567.",cartEmpty:"Please add a product first.",announce:"FREE delivery on orders of LKR 5,000 or more • Islandwide delivery in 4–7 days • Cash on delivery & bank transfer",heroBadge:"New styles in store",sectionNote:"Choose your colour and size, add to cart, and send your order on WhatsApp.",codText:"Pay when your order arrives.",bankText:"Or pay by bank transfer — your choice at checkout.",whatsappText:"Your order opens ready to send in WhatsApp.",languages:"English • Tamil • Sinhala",languagesText:"Shop in the language you prefer.",newBadge:"NEW",categoriesEyebrow:"CATEGORIES",shopByCategory:"Shop by category",categoryBannerNote:"Tap a category to see its products. More categories are on the way.",comingSoon:"Coming soon",comingSoonMsg:"{category} is coming soon — new products will be added here. Message us on WhatsApp if you are looking for something specific.",productOne:"1 product",productMany:"{count} products",catWomens:"Women's Wear",catMens:"Men's Wear",catKids:"Kids Wear",catElectronics:"Electronics",catShoes:"Shoes",catGroceries:"Groceries",deliveryFee:"Delivery fee",islandwide:"Islandwide delivery",deliveryChip:"Islandwide delivery • 4–7 days",deliveryCardText:"Delivery across Sri Lanka in 4–7 days. Fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.",minimumOrder:"Minimum order is LKR 1,500. Add {amount} more to continue.",deliveryEstimate:"Delivery: 4–7 days, islandwide (full Sri Lanka)",helpEyebrow:"HELP & SHOP INFO",helpTitle:"Ordering & shop info",helpNote:"Everything you need to know before you order.",howToOrderTitle:"How to order",orderStep1:"Choose your product, colour and size.",orderStep2:"Add it to your cart and continue to checkout.",orderStep3:"Confirm your order by pressing Send in WhatsApp.",deliveryPaymentTitle:"Delivery & payment",deliveryPaymentText:"Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500. Pay by Cash on Delivery or Bank Transfer.",returnsTitle:"Returns & exchange",returnsText:"Returns are accepted within 8 days only. Message us on WhatsApp to arrange your return.",contactTitle:"Contact us",contactText:"Questions about a product or your order? Message us on WhatsApp.",visitShopTitle:"Visit our shop",shopAddress:"Kinniya, Trincomalee, Sri Lanka",shopHours:"Open 24 hours",footerShop:"Kinniya, Trincomalee, Sri Lanka • Open 24 hours",taxNote:"Prices include taxes.",termsLink:"Terms & Conditions",privacyLink:"Privacy Policy",refundsLink:"Refund & Return Policy",offerEyebrow:"SPECIAL OFFER",offerTitle:"FREE delivery on orders of LKR 5,000 or more!",offerText:"When your products total LKR 5,000 or more, delivery is free. Below that, the delivery fee is LKR 450.",offerChip:"FREE delivery on LKR 5,000+ orders",freeDelivery:"FREE",freeDeliveryHint:"Add {amount} more for FREE delivery.",freeDeliveryReached:"Congratulations! Your order gets FREE delivery.",wishlist:"Wishlist",addToWishlist:"Add to wishlist",removeFromWishlist:"Remove from wishlist",wishlistEmpty:"Your wishlist is empty. Tap the heart on a product to save it here.",wishlistSaved:"Saved to wishlist.",wishlistRemoved:"Removed from wishlist.",viewDetails:"View details",close:"Close",back:"Back",relatedTitle:"You may also like",recentlyViewed:"Recently viewed",recentlyEyebrow:"JUST FOR YOU",sortBy:"Sort by",sortFeatured:"Featured",sortPriceLow:"Price: low to high",sortPriceHigh:"Price: high to low",sortName:"Name A–Z",priceFilter:"Price",priceAll:"All prices",priceUnder1000:"Under LKR 1,000",price1000to3000:"LKR 1,000 – 3,000",priceOver3000:"Over LKR 3,000",tapToZoom:"Tap photo to zoom",detailDelivery:"Islandwide delivery in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more.",decreaseQty:"Decrease quantity",increaseQty:"Increase quantity"},
+    ta:{welcome:"JAARA-விற்கு வரவேற்கிறோம்",heroTitle:"உங்களுக்குப் பிடித்த<br>பொருளைக் கண்டறியுங்கள்.",heroText:"எங்கள் பொருட்களைப் பார்த்து WhatsApp மூலம் எளிதாக ஆர்டர் செய்யுங்கள்.",shopNow:"இப்போது வாங்குங்கள்",curated:"உங்களுக்காகத் தேர்ந்தெடுக்கப்பட்டது",ourProducts:"எங்கள் பொருட்கள்",search:"பொருட்களைத் தேடுங்கள்",cart:"கூடை",newNote:"புதிய பொருட்கள் தொடர்ந்து சேர்க்கப்படுகின்றன — குறிப்பிட்ட பொருள் தேவைப்பட்டால் WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",easyOrder:"WhatsApp மூலம் எளிய ஆர்டர்",localCurrency:"இலங்கை ரூபாயில் விலைகள்",support:"வாடிக்கையாளர் ஆதரவு",footerText:"எங்களிடம் வாங்கியதற்கு நன்றி.",contactUs:"WhatsApp-ல் தொடர்புகொள்ளுங்கள்",yourBag:"உங்கள் கூடை",subtotal:"மொத்த இடைநிலை",checkout:"செக்அவுட் தொடரவும்",deliveryNote:"இலங்கை முழுவதும் டெலிவரி, 4–7 நாட்கள். டெலிவரி கட்டணம் LKR 450, LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவசம். குறைந்தபட்ச ஆர்டர் LKR 1,500.",almostThere:"இன்னும் ஒரு படி",fullName:"முழுப் பெயர்",phone:"தொலைபேசி எண்",address:"டெலிவரி முகவரி",payment:"விரும்பும் கட்டணம்",cod:"பொருள் கிடைத்ததும் பணம்",bank:"வங்கி பரிமாற்றம்",notes:"குறிப்புகள் (விருப்பம்)",sendOrder:"WhatsApp மூலம் ஆர்டர் அனுப்பவும்",whatsappNotice:"உங்கள் ஆர்டர் விவரங்கள் WhatsApp-ல் திறக்கும். ஆர்டர் செய்ய அங்கே Send அழுத்தவும்.",all:"அனைத்தும்",empty:"உங்கள் கூடை காலியாக உள்ளது.",noProducts:"பொருட்கள் கிடைக்கவில்லை.",added:"கூடையில் சேர்க்கப்பட்டது.",remove:"நீக்கு",qty:"அளவு",size:"அளவு",colour:"நிறம்",add:"கூடையில் சேர்",orderSummary:"ஆர்டர் சுருக்கம்",order:"JAARA ஆர்டர்",customer:"வாடிக்கையாளர்",customerPhone:"தொலைபேசி",delivery:"டெலிவரி முகவரி",payMethod:"கட்டண முறை",items:"பொருட்கள்",total:"மொத்தம்",extraNotes:"குறிப்புகள்",missing:"தேவையான விவரங்களை நிரப்பவும்.",invalidPhone:"சரியான இலங்கை மொபைல் எண்ணை உள்ளிடவும், எ.கா. 077 123 4567.",cartEmpty:"முதலில் ஒரு பொருளைச் சேர்க்கவும்.",announce:"LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவச டெலிவரி • இலங்கை முழுவதும் 4–7 நாட்களில் டெலிவரி • பொருள் கிடைத்ததும் பணம் மற்றும் வங்கி பரிமாற்றம்",heroBadge:"புதிய ஸ்டைல்கள் வந்துள்ளன",sectionNote:"நிறம் மற்றும் அளவைத் தேர்ந்தெடுத்து, கூடையில் சேர்த்து, WhatsApp-ல் ஆர்டர் அனுப்புங்கள்.",codText:"பொருள் வந்ததும் பணம் செலுத்துங்கள்.",bankText:"அல்லது வங்கி பரிமாற்றம் மூலம் செலுத்துங்கள் — செக்அவுட்டில் உங்கள் விருப்பம்.",whatsappText:"உங்கள் ஆர்டர் WhatsApp-ல் அனுப்பத் தயாராகத் திறக்கும்.",languages:"English • தமிழ் • සිංහල",languagesText:"உங்களுக்கு விருப்பமான மொழியில் வாங்குங்கள்.",newBadge:"புதியது",categoriesEyebrow:"பிரிவுகள்",shopByCategory:"பிரிவு வாரியாக வாங்குங்கள்",categoryBannerNote:"பொருட்களைப் பார்க்க ஒரு பிரிவைத் தட்டுங்கள். மேலும் பிரிவுகள் விரைவில் வருகின்றன.",comingSoon:"விரைவில் வருகிறது",comingSoonMsg:"{category} விரைவில் வருகிறது — புதிய பொருட்கள் இங்கே சேர்க்கப்படும். குறிப்பிட்ட பொருள் தேவைப்பட்டால் WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",productOne:"1 பொருள்",productMany:"{count} பொருட்கள்",catWomens:"பெண்கள் ஆடை",catMens:"ஆண்கள் ஆடை",catKids:"குழந்தைகள் ஆடை",catElectronics:"மின்னணு பொருட்கள்",catShoes:"காலணிகள்",catGroceries:"மளிகை பொருட்கள்",deliveryFee:"டெலிவரி கட்டணம்",islandwide:"இலங்கை முழுவதும் டெலிவரி",deliveryChip:"இலங்கை முழுவதும் டெலிவரி • 4–7 நாட்கள்",deliveryCardText:"இலங்கை முழுவதும் 4–7 நாட்களில் டெலிவரி. கட்டணம் LKR 450, LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவசம். குறைந்தபட்ச ஆர்டர் LKR 1,500.",minimumOrder:"குறைந்தபட்ச ஆர்டர் LKR 1,500. தொடர மேலும் {amount} சேர்க்கவும்.",deliveryEstimate:"டெலிவரி: 4–7 நாட்கள், இலங்கை முழுவதும்",helpEyebrow:"உதவி மற்றும் கடை தகவல்",helpTitle:"ஆர்டர் மற்றும் கடை தகவல்",helpNote:"ஆர்டர் செய்வதற்கு முன் தெரிந்துகொள்ள வேண்டியவை.",howToOrderTitle:"எப்படி ஆர்டர் செய்வது",orderStep1:"உங்கள் பொருள், நிறம் மற்றும் அளவைத் தேர்ந்தெடுங்கள்.",orderStep2:"அதை கூடையில் சேர்த்து செக்அவுட்டிற்குச் செல்லுங்கள்.",orderStep3:"WhatsApp-ல் Send அழுத்தி உங்கள் ஆர்டரை உறுதிப்படுத்துங்கள்.",deliveryPaymentTitle:"டெலிவரி மற்றும் கட்டணம்",deliveryPaymentText:"இலங்கை முழுவதும் 4–7 நாட்களில் டெலிவரி. டெலிவரி கட்டணம் LKR 450, LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவசம். குறைந்தபட்ச ஆர்டர் LKR 1,500. பொருள் கிடைத்ததும் பணம் அல்லது வங்கி பரிமாற்றம் மூலம் செலுத்துங்கள்.",returnsTitle:"திருப்பி அனுப்புதல் மற்றும் மாற்றம்",returnsText:"8 நாட்களுக்குள் மட்டுமே திருப்பி அனுப்புதல் ஏற்கப்படும். உங்கள் திருப்பி அனுப்புதலை ஏற்பாடு செய்ய WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",contactTitle:"எங்களைத் தொடர்புகொள்ளுங்கள்",contactText:"பொருள் அல்லது உங்கள் ஆர்டர் பற்றி கேள்விகளா? WhatsApp-ல் எங்களைத் தொடர்புகொள்ளுங்கள்.",visitShopTitle:"எங்கள் கடைக்கு வாருங்கள்",shopAddress:"கிண்ணியா, திருகோணமலை, இலங்கை",shopHours:"24 மணி நேரமும் திறந்திருக்கும்",footerShop:"கிண்ணியா, திருகோணமலை, இலங்கை • 24 மணி நேரமும் திறந்திருக்கும்",taxNote:"விலைகளில் வரிகள் அடங்கும்.",termsLink:"விதிமுறைகள்",privacyLink:"தனியுரிமைக் கொள்கை",refundsLink:"பணம் திரும்ப & திருப்பி அனுப்பும் கொள்கை",offerEyebrow:"சிறப்பு சலுகை",offerTitle:"LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவச டெலிவரி!",offerText:"உங்கள் பொருட்களின் மொத்தம் LKR 5,000 அல்லது அதற்கு மேல் இருந்தால் டெலிவரி இலவசம். அதற்குக் கீழ் டெலிவரி கட்டணம் LKR 450.",offerChip:"LKR 5,000+ ஆர்டர்களுக்கு இலவச டெலிவரி",freeDelivery:"இலவசம்",freeDeliveryHint:"இலவச டெலிவரிக்கு மேலும் {amount} சேர்க்கவும்.",freeDeliveryReached:"வாழ்த்துகள்! உங்கள் ஆர்டருக்கு இலவச டெலிவரி கிடைத்துள்ளது.",wishlist:"விருப்பப் பட்டியல்",addToWishlist:"விருப்பப் பட்டியலில் சேர்",removeFromWishlist:"விருப்பப் பட்டியலில் இருந்து நீக்கு",wishlistEmpty:"உங்கள் விருப்பப் பட்டியல் காலியாக உள்ளது. ஒரு பொருளின் இதயக் குறியைத் தட்டி இங்கே சேமிக்கவும்.",wishlistSaved:"விருப்பப் பட்டியலில் சேமிக்கப்பட்டது.",wishlistRemoved:"விருப்பப் பட்டியலில் இருந்து நீக்கப்பட்டது.",viewDetails:"விவரங்களைப் பார்க்கவும்",close:"மூடு",back:"பின்செல்",relatedTitle:"உங்களுக்கு இவையும் பிடிக்கலாம்",recentlyViewed:"சமீபத்தில் பார்த்தவை",recentlyEyebrow:"உங்களுக்காக",sortBy:"வரிசைப்படுத்து",sortFeatured:"சிறப்பு",sortPriceLow:"விலை: குறைவில் இருந்து அதிகம்",sortPriceHigh:"விலை: அதிகத்தில் இருந்து குறைவு",sortName:"பெயர் A–Z",priceFilter:"விலை",priceAll:"எல்லா விலைகளும்",priceUnder1000:"LKR 1,000-க்குக் கீழ்",price1000to3000:"LKR 1,000 – 3,000",priceOver3000:"LKR 3,000-க்கு மேல்",tapToZoom:"பெரிதாக்க புகைப்படத்தைத் தட்டவும்",detailDelivery:"இலங்கை முழுவதும் 4–7 நாட்களில் டெலிவரி. டெலிவரி கட்டணம் LKR 450, LKR 5,000 அல்லது அதற்கு மேல் ஆர்டர்களுக்கு இலவசம்.",decreaseQty:"அளவைக் குறைக்கவும்",increaseQty:"அளவை அதிகரிக்கவும்"},
+    si:{welcome:"JAARA වෙත සාදරයෙන් පිළිගනිමු",heroTitle:"ඔබ කැමති දෙයක්<br>සොයා ගන්න.",heroText:"අපගේ භාණ්ඩ බලන්න. WhatsApp හරහා පහසුවෙන් ඇණවුම් කරන්න.",shopNow:"දැන් මිලදී ගන්න",curated:"ඔබ වෙනුවෙන් තෝරාගත්",ourProducts:"අපගේ භාණ්ඩ",search:"භාණ්ඩ සොයන්න",cart:"කරත්තය",newNote:"නව භාණ්ඩ නිතර එක් කරනු ලැබේ — ඔබට අවශ්‍ය විශේෂ භාණ්ඩයක් ඇත්නම් WhatsApp හරහා අප අමතන්න.",easyOrder:"WhatsApp හරහා පහසු ඇණවුම්",localCurrency:"ශ්‍රී ලංකා රුපියල් වලින් මිල",support:"හිතවත් පාරිභෝගික සහාය",footerText:"අප සමඟ මිලදී ගැනීම ගැන ස්තුතියි.",contactUs:"WhatsApp හරහා අමතන්න",yourBag:"ඔබේ කරත්තය",subtotal:"උප එකතුව",checkout:"ගෙවීම වෙත යන්න",deliveryNote:"දිවයින පුරා (මුළු ශ්‍රී ලංකාවම) බෙදාහැරීම, දින 4–7. බෙදාහැරීමේ ගාස්තුව LKR 450, LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ. අවම ඇණවුම LKR 1,500.",almostThere:"තව එක් පියවරක්",fullName:"සම්පූර්ණ නම",phone:"දුරකථන අංකය",address:"බෙදාහැරීමේ ලිපිනය",payment:"කැමති ගෙවීම",cod:"භාණ්ඩ ලැබුණු පසු ගෙවීම",bank:"බැංකු මාරු කිරීම",notes:"සටහන් (විකල්ප)",sendOrder:"WhatsApp හරහා ඇණවුම යවන්න",whatsappNotice:"ඔබේ ඇණවුම් විස්තර WhatsApp තුළ විවෘත වේ. ඇණවුම යැවීමට එහි Send ඔබන්න.",all:"සියල්ල",empty:"ඔබේ කරත්තය හිස්ය.",noProducts:"භාණ්ඩ හමු නොවීය.",added:"කරත්තයට එක් කරන ලදී.",remove:"ඉවත් කරන්න",qty:"ප්‍රමාණය",size:"ප්‍රමාණය",colour:"වර්ණය",add:"කරත්තයට එක් කරන්න",orderSummary:"ඇණවුම් සාරාංශය",order:"JAARA ඇණවුම",customer:"පාරිභෝගිකයා",customerPhone:"දුරකථනය",delivery:"බෙදාහැරීමේ ලිපිනය",payMethod:"ගෙවීමේ ක්‍රමය",items:"භාණ්ඩ",total:"එකතුව",extraNotes:"සටහන්",missing:"අවශ්‍ය සියලු විස්තර පුරවන්න.",invalidPhone:"කරුණාකර නිවැරදි ශ්‍රී ලංකා ජංගම දුරකථන අංකයක් ඇතුළත් කරන්න, උදා. 077 123 4567.",cartEmpty:"පළමුව භාණ්ඩයක් එක් කරන්න.",announce:"LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ බෙදාහැරීම • දිවයින පුරා දින 4–7 කින් බෙදාහැරීම • භාණ්ඩ ලැබුණු පසු ගෙවීම සහ බැංකු මාරු කිරීම",heroBadge:"නව විලාසිතා පැමිණ ඇත",sectionNote:"වර්ණය සහ ප්‍රමාණය තෝරා, කරත්තයට එක් කර, WhatsApp හරහා ඇණවුම යවන්න.",codText:"භාණ්ඩ ලැබුණු පසු ගෙවන්න.",bankText:"නැතහොත් බැංකු මාරු කිරීමෙන් ගෙවන්න — ගෙවීමේදී ඔබේ කැමැත්ත.",whatsappText:"ඔබේ ඇණවුම WhatsApp තුළ යැවීමට සූදානම්ව විවෘත වේ.",languages:"English • தமிழ் • සිංහල",languagesText:"ඔබ කැමති භාෂාවෙන් මිලදී ගන්න.",newBadge:"අලුත්",categoriesEyebrow:"කාණ්ඩ",shopByCategory:"කාණ්ඩය අනුව මිලදී ගන්න",categoryBannerNote:"භාණ්ඩ බැලීමට කාණ්ඩයක් ඔබන්න. තවත් කාණ්ඩ ඉක්මනින් එනවා.",comingSoon:"ඉක්මනින් එනවා",comingSoonMsg:"{category} ඉක්මනින් එනවා — නව භාණ්ඩ මෙහි එක් කරනු ලැබේ. ඔබට අවශ්‍ය විශේෂ භාණ්ඩයක් ඇත්නම් WhatsApp හරහා අප අමතන්න.",productOne:"භාණ්ඩ 1",productMany:"භාණ්ඩ {count}",catWomens:"කාන්තා ඇඳුම්",catMens:"පිරිමි ඇඳුම්",catKids:"ළමා ඇඳුම්",catElectronics:"ඉලෙක්ට්‍රොනික භාණ්ඩ",catShoes:"සපත්තු",catGroceries:"සිල්ලර භාණ්ඩ",deliveryFee:"බෙදාහැරීමේ ගාස්තුව",islandwide:"දිවයින පුරා බෙදාහැරීම",deliveryChip:"දිවයින පුරා බෙදාහැරීම • දින 4–7",deliveryCardText:"මුළු ශ්‍රී ලංකාවටම දින 4–7 කින් බෙදාහැරීම. ගාස්තුව LKR 450, LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ. අවම ඇණවුම LKR 1,500.",minimumOrder:"අවම ඇණවුම LKR 1,500. ඉදිරියට යාමට තවත් {amount} එක් කරන්න.",deliveryEstimate:"බෙදාහැරීම: දින 4–7, දිවයින පුරා",helpEyebrow:"උපකාර සහ සාප්පු තොරතුරු",helpTitle:"ඇණවුම් සහ සාප්පු තොරතුරු",helpNote:"ඇණවුම් කිරීමට පෙර ඔබ දැනගත යුතු සියල්ල.",howToOrderTitle:"ඇණවුම් කරන්නේ කෙසේද",orderStep1:"ඔබේ භාණ්ඩය, වර්ණය සහ ප්‍රමාණය තෝරන්න.",orderStep2:"එය කරත්තයට එක් කර ගෙවීම වෙත යන්න.",orderStep3:"WhatsApp තුළ Send ඔබා ඔබේ ඇණවුම තහවුරු කරන්න.",deliveryPaymentTitle:"බෙදාහැරීම සහ ගෙවීම",deliveryPaymentText:"දිවයින පුරා (මුළු ශ්‍රී ලංකාවම) දින 4–7 කින් බෙදාහැරීම. බෙදාහැරීමේ ගාස්තුව LKR 450, LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ. අවම ඇණවුම LKR 1,500. භාණ්ඩ ලැබුණු පසු ගෙවීමෙන් හෝ බැංකු මාරු කිරීමෙන් ගෙවන්න.",returnsTitle:"ආපසු එවීම සහ හුවමාරුව",returnsText:"ආපසු එවීම් පිළිගනු ලබන්නේ දින 8ක් ඇතුළත පමණි. ඔබේ ආපසු එවීම සූදානම් කිරීමට WhatsApp හරහා අප අමතන්න.",contactTitle:"අප අමතන්න",contactText:"භාණ්ඩයක් හෝ ඔබේ ඇණවුම ගැන ප්‍රශ්න තිබේද? WhatsApp හරහා අප අමතන්න.",visitShopTitle:"අපගේ සාප්පුවට එන්න",shopAddress:"කින්නියා, ත්‍රිකුණාමලය, ශ්‍රී ලංකාව",shopHours:"පැය 24ම විවෘතයි",footerShop:"කින්නියා, ත්‍රිකුණාමලය, ශ්‍රී ලංකාව • පැය 24ම විවෘතයි",taxNote:"මිල ගණන්වලට බදු ඇතුළත් වේ.",termsLink:"නියම සහ කොන්දේසි",privacyLink:"රහස්‍යතා ප්‍රතිපත්තිය",refundsLink:"මුදල් ආපසු ගෙවීම සහ ආපසු එවීමේ ප්‍රතිපත්තිය",offerEyebrow:"විශේෂ දීමනාව",offerTitle:"LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ බෙදාහැරීම!",offerText:"ඔබේ භාණ්ඩ එකතුව LKR 5,000 හෝ ඊට වැඩි නම් බෙදාහැරීම නොමිලේය. ඊට අඩු නම් බෙදාහැරීමේ ගාස්තුව LKR 450 කි.",offerChip:"LKR 5,000+ ඇණවුම් සඳහා නොමිලේ බෙදාහැරීම",freeDelivery:"නොමිලේ",freeDeliveryHint:"නොමිලේ බෙදාහැරීම සඳහා තවත් {amount} එක් කරන්න.",freeDeliveryReached:"සුබ පැතුම්! ඔබේ ඇණවුමට නොමිලේ බෙදාහැරීම ලැබී ඇත.",wishlist:"අවශ්‍ය ලැයිස්තුව",addToWishlist:"අවශ්‍ය ලැයිස්තුවට එක් කරන්න",removeFromWishlist:"අවශ්‍ය ලැයිස්තුවෙන් ඉවත් කරන්න",wishlistEmpty:"ඔබේ අවශ්‍ය ලැයිස්තුව හිස්ය. භාණ්ඩයක හදවත ඔබා මෙහි සුරකින්න.",wishlistSaved:"අවශ්‍ය ලැයිස්තුවට සුරකින ලදී.",wishlistRemoved:"අවශ්‍ය ලැයිස්තුවෙන් ඉවත් කරන ලදී.",viewDetails:"විස්තර බලන්න",close:"වසන්න",back:"ආපසු",relatedTitle:"ඔබ මේවාටත් කැමති විය හැක",recentlyViewed:"මෑතකදී බැලූ භාණ්ඩ",recentlyEyebrow:"ඔබ වෙනුවෙන්",sortBy:"වර්ග කරන්න",sortFeatured:"විශේෂ",sortPriceLow:"මිල: අඩු සිට වැඩි දක්වා",sortPriceHigh:"මිල: වැඩි සිට අඩු දක්වා",sortName:"නම A–Z",priceFilter:"මිල",priceAll:"සියලු මිල ගණන්",priceUnder1000:"LKR 1,000 ට අඩු",price1000to3000:"LKR 1,000 – 3,000",priceOver3000:"LKR 3,000 ට වැඩි",tapToZoom:"විශාල කිරීමට ඡායාරූපය ඔබන්න",detailDelivery:"දිවයින පුරා දින 4–7 කින් බෙදාහැරීම. බෙදාහැරීමේ ගාස්තුව LKR 450, LKR 5,000 හෝ ඊට වැඩි ඇණවුම් සඳහා නොමිලේ.",decreaseQty:"ප්‍රමාණය අඩු කරන්න",increaseQty:"ප්‍රමාණය වැඩි කරන්න"}
   };
   const products = Array.isArray(window.JAARA_PRODUCTS) ? window.JAARA_PRODUCTS : [];
   const $ = (s) => document.querySelector(s);
@@ -19,12 +19,30 @@
   let lang = store.get("jaara-lang");
   if (!translations[lang]) lang = "en";
   let activeCategory = "all";
+  let sortMode = "featured";
+  let priceRange = "all";
+  let detailId = null;
+  let detailQty = 1;
+  let lastOpener = null;
   // Cart lines keyed by product + size + colour, so the same product in
   // different sizes/colours stays on separate lines:
   // { "jaara-07|M|navy-blue": { id, size, colour, qty } }
   let cart = {};
   // Size/colour currently chosen on each product card.
   const selections = {};
+  // Wishlist + recently viewed: product ids only, saved on this phone.
+  function loadIdList(key) {
+    try {
+      const v = JSON.parse(store.get(key) || "[]");
+      if (!Array.isArray(v)) return [];
+      return [...new Set(v.filter((id) => products.some((p) => p.id === id)))];
+    } catch (e) { return []; }
+  }
+  let wishlist = loadIdList("jaara-wishlist");
+  let recentlyViewed = loadIdList("jaara-recent").slice(0, 8);
+  const inWishlist = (id) => wishlist.includes(id);
+  function saveWishlist() { store.set("jaara-wishlist", JSON.stringify(wishlist)); }
+  function saveRecent() { store.set("jaara-recent", JSON.stringify(recentlyViewed)); }
 
   const tr = (k) => translations[lang][k] || translations.en[k] || k;
   const localized = (v) => (typeof v === "string" ? v : (v && (v[lang] || v.en)) || "");
@@ -97,6 +115,13 @@
     renderProducts();
     renderCart();
     renderSummary();
+    renderWishlist();
+    renderRecent();
+    if (detailId) renderDetail();
+    const sortSel = $("#sort-select"); if (sortSel) sortSel.value = sortMode;
+    const priceSel = $("#price-filter"); if (priceSel) priceSel.value = priceRange;
+    const wishBtn = $("#wishlist-open");
+    if (wishBtn) wishBtn.setAttribute("aria-label", tr("wishlist"));
   }
 
   function categories() {
@@ -253,14 +278,208 @@
     // are listed in each product's keywords.
     return words.every((w) => haystack.some((h) => h.startsWith(w)));
   }
+  const HEART_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.6A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.5 2.9c0 5.8-8.5 10.9-8.5 10.9Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  function heartButton(p, extraClass) {
+    const saved = inWishlist(p.id);
+    return `<button type="button" class="heart-button${extraClass ? " " + extraClass : ""}${saved ? " saved" : ""}" data-wishlist="${escapeHtml(p.id)}" aria-pressed="${saved}" aria-label="${escapeHtml(saved ? tr("removeFromWishlist") : tr("addToWishlist"))}: ${escapeHtml(localized(p.name))}">${HEART_SVG}</button>`;
+  }
+  function priceMatches(p) {
+    if (priceRange === "under-1000") return p.price < 1000;
+    if (priceRange === "1000-3000") return p.price >= 1000 && p.price <= 3000;
+    if (priceRange === "over-3000") return p.price > 3000;
+    return true;
+  }
+  function sortedProducts(list) {
+    const out = [...list];
+    if (sortMode === "price-low") out.sort((x, y) => x.price - y.price || localized(x.name).localeCompare(localized(y.name)));
+    else if (sortMode === "price-high") out.sort((x, y) => y.price - x.price || localized(x.name).localeCompare(localized(y.name)));
+    else if (sortMode === "name") out.sort((x, y) => localized(x.name).localeCompare(localized(y.name)));
+    return out; // featured = catalogue order
+  }
+  function relatedProducts(p) {
+    const others = products.filter((x) => x.id !== p.id);
+    return [...others.filter((x) => categoryKey(x) === categoryKey(p)),
+            ...others.filter((x) => categoryKey(x) !== categoryKey(p))];
+  }
+  function toggleWishlist(id) {
+    if (!productById(id)) return;
+    if (inWishlist(id)) { wishlist = wishlist.filter((x) => x !== id); toast(tr("wishlistRemoved")); }
+    else { wishlist = [...wishlist, id]; toast(tr("wishlistSaved")); }
+    saveWishlist();
+    renderProducts(); renderWishlist(); renderRecent();
+    if (detailId) renderDetail();
+  }
+  function renderWishlist() {
+    const count = $("#wishlist-count");
+    if (count) count.textContent = wishlist.length;
+    const box = $("#wishlist-items");
+    if (!box) return;
+    const items = wishlist.map(productById).filter(Boolean);
+    box.innerHTML = items.length ? items.map((p) => `
+      <div class="cart-row wishlist-row">
+        <button type="button" class="wishlist-thumb-button" data-wishlist-detail="${escapeHtml(p.id)}" aria-label="${escapeHtml(tr("viewDetails"))}: ${escapeHtml(localized(p.name))}">${p.image ? `<img class="cart-thumb" src="${escapeHtml(p.image)}" alt="" loading="lazy" decoding="async" style="object-position:${escapeHtml(p.imagePosition || "50% 20%")}">` : `<span class="cart-thumb product-symbol">${escapeHtml(p.symbol || "J")}</span>`}</button>
+        <div><strong>${escapeHtml(localized(p.name))}</strong>
+          <small>${escapeHtml(localized(p.category))}</small>
+          <small class="cart-line-total">${money(p.price)}</small>
+          <div class="wishlist-actions">
+            <button type="button" class="wishlist-add" data-wishlist-add="${escapeHtml(p.id)}">${escapeHtml(tr("add"))}</button>
+            <button type="button" class="wishlist-remove" data-wishlist-remove="${escapeHtml(p.id)}">${escapeHtml(tr("remove"))}</button>
+          </div></div>
+        <span></span>
+      </div>`).join("")
+      : `<div class="empty-state wishlist-empty">${escapeHtml(tr("wishlistEmpty"))}</div>`;
+    box.querySelectorAll("[data-wishlist-add]").forEach((b) =>
+      b.addEventListener("click", () => addToCart(b.dataset.wishlistAdd)));
+    box.querySelectorAll("[data-wishlist-remove]").forEach((b) =>
+      b.addEventListener("click", () => toggleWishlist(b.dataset.wishlistRemove)));
+    box.querySelectorAll("[data-wishlist-detail]").forEach((b) =>
+      b.addEventListener("click", () => { closeWishlist(); openDetail(b.dataset.wishlistDetail, b); }));
+  }
+  function addRecent(id) {
+    recentlyViewed = [id, ...recentlyViewed.filter((x) => x !== id)].slice(0, 8);
+    saveRecent();
+  }
+  function renderRecent() {
+    const section = $("#recently-viewed");
+    const grid = $("#recent-grid");
+    if (!section || !grid) return;
+    const items = recentlyViewed.map(productById).filter(Boolean);
+    section.hidden = !items.length;
+    grid.innerHTML = items.map((p) => `
+      <article class="recent-card" data-recent-card="${escapeHtml(p.id)}">
+        <button type="button" class="recent-open" data-recent="${escapeHtml(p.id)}" aria-label="${escapeHtml(tr("viewDetails"))}: ${escapeHtml(localized(p.name))}">
+          ${p.image ? `<img src="${escapeHtml(p.image)}" alt="" loading="lazy" decoding="async" style="object-position:${escapeHtml(p.imagePosition || "50% 20%")}">` : `<span class="product-symbol">${escapeHtml(p.symbol || "J")}</span>`}
+          <span class="recent-name">${escapeHtml(localized(p.name))}</span>
+          <span class="recent-price">${money(p.price)}</span>
+        </button>
+        ${heartButton(p, "heart-small")}
+      </article>`).join("");
+    grid.querySelectorAll("[data-recent]").forEach((b) =>
+      b.addEventListener("click", () => openDetail(b.dataset.recent, b)));
+    grid.querySelectorAll("[data-wishlist]").forEach((b) =>
+      b.addEventListener("click", () => toggleWishlist(b.dataset.wishlist)));
+  }
+  function setScrollLock(on) {
+    if (document.body && document.body.classList) document.body.classList.toggle("no-scroll", !!on);
+  }
+  function openDetail(id, opener) {
+    const p = productById(id);
+    if (!p) return;
+    detailId = id; detailQty = 1;
+    if (opener) lastOpener = opener;
+    addRecent(id);
+    renderDetail(); renderRecent();
+    $("#product-detail").hidden = false;
+    setScrollLock(true);
+    const closeBtn = $("#detail-content").querySelector("[data-detail-close]");
+    if (closeBtn && closeBtn.focus) closeBtn.focus();
+    const panel = $("#product-detail");
+    if (panel) panel.scrollTop = 0;
+  }
+  function closeDetail() {
+    detailId = null;
+    $("#product-detail").hidden = true;
+    setScrollLock(false);
+    if (lastOpener && lastOpener.focus) lastOpener.focus();
+  }
+  function renderDetail() {
+    const box = $("#detail-content");
+    const p = productById(detailId);
+    if (!box || !p) return;
+    const sel = selectionFor(p);
+    const colours = productColours(p);
+    const sizes = productSizes(p);
+    const selectedColour = colourOf(p, sel.colour);
+    const image = (selectedColour && selectedColour.image) || p.image;
+    const related = relatedProducts(p);
+    box.innerHTML = `
+      <div class="detail-top">
+        <button type="button" class="detail-back" data-detail-close="1" aria-label="${escapeHtml(tr("close"))}">← ${escapeHtml(tr("back"))}</button>
+        ${heartButton(p, "heart-detail")}
+      </div>
+      <div class="detail-layout">
+        <div class="detail-media">
+          ${p.isNew ? `<span class="new-badge">${escapeHtml(tr("newBadge"))}</span>` : ""}
+          <button type="button" class="detail-photo-button" data-detail-zoom="1" aria-label="${escapeHtml(tr("tapToZoom"))}: ${escapeHtml(localized(p.name))}">
+            ${image ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized(p.name))}" style="object-position:${escapeHtml(p.imagePosition || "50% 20%")}">` : `<span class="product-symbol">${escapeHtml(p.symbol || "J")}</span>`}
+          </button>
+          <p class="detail-zoom-hint">${escapeHtml(tr("tapToZoom"))}</p>
+        </div>
+        <div class="detail-info">
+          <div class="product-category">${escapeHtml(localized(p.category))}</div>
+          <h2 id="detail-title" class="detail-name">${escapeHtml(localized(p.name))}</h2>
+          <div class="detail-price">${money(p.price)}</div>
+          <p class="tax-note">${escapeHtml(tr("taxNote"))}</p>
+          <p class="detail-desc">${escapeHtml(localized(p.description))}</p>
+          ${colours.length ? `<div class="variant-row"><span class="variant-label">${escapeHtml(tr("colour"))}</span>
+            <div class="variant-options">${colours.map((c) =>
+              `<button type="button" class="variant-chip ${sel.colour === c.id ? "active" : ""}" data-detail-colour="${escapeHtml(c.id)}" aria-pressed="${sel.colour === c.id}">${swatchDot(c.id)}${escapeHtml(localized(c.name))}</button>`).join("")}</div></div>` : ""}
+          ${sizes.length ? `<div class="variant-row"><span class="variant-label">${escapeHtml(tr("size"))}</span>
+            <div class="variant-options">${sizes.map((s) =>
+              `<button type="button" class="variant-chip variant-size ${sel.size === s ? "active" : ""}" data-detail-size="${escapeHtml(s)}" aria-pressed="${sel.size === s}">${escapeHtml(s)}</button>`).join("")}</div></div>` : ""}
+          <div class="variant-row"><span class="variant-label">${escapeHtml(tr("qty"))}</span>
+            <div class="qty-controls detail-qty">
+              <button type="button" data-detail-qty="-1" aria-label="${escapeHtml(tr("decreaseQty"))}">−</button>
+              <span aria-label="${escapeHtml(tr("qty"))}">${detailQty}</span>
+              <button type="button" data-detail-qty="1" aria-label="${escapeHtml(tr("increaseQty"))}">+</button>
+            </div></div>
+          <button type="button" class="add-button detail-add" data-detail-add="${escapeHtml(p.id)}">${escapeHtml(tr("add"))} • ${money(p.price * detailQty)}</button>
+          <div class="detail-facts">
+            <p>${escapeHtml(tr("detailDelivery"))}</p>
+            <p>${escapeHtml(tr("deliveryEstimate"))}</p>
+            <p>${escapeHtml(tr("returnsText"))}</p>
+            <p>${escapeHtml(tr("taxNote"))}</p>
+          </div>
+        </div>
+      </div>
+      ${related.length ? `<div class="related-section">
+        <h3>${escapeHtml(tr("relatedTitle"))}</h3>
+        <div class="recent-row related-row">${related.map((r) => `
+          <article class="recent-card" data-related-card="${escapeHtml(r.id)}">
+            <button type="button" class="recent-open" data-related="${escapeHtml(r.id)}" aria-label="${escapeHtml(tr("viewDetails"))}: ${escapeHtml(localized(r.name))}">
+              ${r.image ? `<img src="${escapeHtml(r.image)}" alt="" loading="lazy" decoding="async" style="object-position:${escapeHtml(r.imagePosition || "50% 20%")}">` : `<span class="product-symbol">${escapeHtml(r.symbol || "J")}</span>`}
+              <span class="recent-name">${escapeHtml(localized(r.name))}</span>
+              <span class="recent-price">${money(r.price)}</span>
+            </button>
+            ${heartButton(r, "heart-small")}
+          </article>`).join("")}</div>
+      </div>` : ""}`;
+    box.querySelectorAll("[data-detail-close]").forEach((b) =>
+      b.addEventListener("click", closeDetail));
+    box.querySelectorAll("[data-detail-colour]").forEach((b) =>
+      b.addEventListener("click", () => { selectionFor(p).colour = b.dataset.detailColour; renderDetail(); renderProducts(); }));
+    box.querySelectorAll("[data-detail-size]").forEach((b) =>
+      b.addEventListener("click", () => { selectionFor(p).size = b.dataset.detailSize; renderDetail(); renderProducts(); }));
+    box.querySelectorAll("[data-detail-qty]").forEach((b) =>
+      b.addEventListener("click", () => {
+        detailQty = Math.min(99, Math.max(1, detailQty + Number(b.dataset.detailQty)));
+        renderDetail();
+      }));
+    box.querySelectorAll("[data-detail-add]").forEach((b) =>
+      b.addEventListener("click", () => { addToCart(p.id, detailQty); closeDetail(); openCart(); }));
+    box.querySelectorAll("[data-detail-zoom]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const img = $("#lightbox-image");
+        if (img) { img.src = image || ""; img.alt = localized(p.name); }
+        $("#photo-lightbox").hidden = false;
+        const cb = $("#lightbox-close"); if (cb && cb.focus) cb.focus();
+      }));
+    box.querySelectorAll("[data-related]").forEach((b) =>
+      b.addEventListener("click", () => openDetail(b.dataset.related, b)));
+    box.querySelectorAll("[data-wishlist]").forEach((b) =>
+      b.addEventListener("click", () => toggleWishlist(b.dataset.wishlist)));
+  }
   function renderProducts() {
     const q = $("#search").value;
     // A non-empty search always searches ALL categories: an active
     // category filter (e.g. Women's Wear) must never hide a searched
     // product like "Track pant". Typing also resets the filter/pills.
     const effectiveCategory = q.trim() ? "all" : activeCategory;
-    const filtered = products.filter((p) =>
-      (effectiveCategory === "all" || categoryKey(p) === effectiveCategory) && matchesSearch(p, q));
+    const filtered = sortedProducts(products.filter((p) =>
+      (effectiveCategory === "all" || categoryKey(p) === effectiveCategory) &&
+      matchesSearch(p, q) && priceMatches(p)));
+    const countEl = $("#results-count");
+    if (countEl) countEl.textContent = productCountText(filtered.length);
     $("#product-grid").innerHTML = filtered.length ? filtered.map((p) => {
       const sel = selectionFor(p);
       const colours = productColours(p);
@@ -269,12 +488,13 @@
       const image = (selectedColour && selectedColour.image) || p.image;
       return `
       <article class="product-card" data-card="${escapeHtml(p.id)}">
-        <div class="product-art">${p.isNew ? `<span class="new-badge">${escapeHtml(tr("newBadge"))}</span>` : ""}${image
+        <div class="product-art">${p.isNew ? `<span class="new-badge">${escapeHtml(tr("newBadge"))}</span>` : ""}${heartButton(p)}
+          <button type="button" class="product-art-button" data-detail="${escapeHtml(p.id)}" aria-label="${escapeHtml(tr("viewDetails"))}: ${escapeHtml(localized(p.name))}">${image
           ? `<img src="${escapeHtml(image)}" alt="${escapeHtml(localized(p.name))}" loading="lazy" decoding="async" style="object-position:${escapeHtml(p.imagePosition || "50% 20%")}">`
-          : `<span class="product-symbol">${escapeHtml(p.symbol || "J")}</span>`}</div>
+          : `<span class="product-symbol">${escapeHtml(p.symbol || "J")}</span>`}</button></div>
         <div class="product-info">
           <div class="product-category">${escapeHtml(localized(p.category))}</div>
-          <div class="product-name">${escapeHtml(localized(p.name))}</div>
+          <button type="button" class="product-name product-name-button" data-detail="${escapeHtml(p.id)}">${escapeHtml(localized(p.name))}</button>
           <div class="product-desc">${escapeHtml(localized(p.description))}</div>
           ${colours.length ? `
           <div class="variant-row">
@@ -301,6 +521,10 @@
     const grid = $("#product-grid");
     grid.querySelectorAll("[data-add]").forEach((b) =>
       b.addEventListener("click", () => addToCart(b.dataset.add)));
+    grid.querySelectorAll("[data-detail]").forEach((b) =>
+      b.addEventListener("click", () => openDetail(b.dataset.detail, b)));
+    grid.querySelectorAll("[data-wishlist]").forEach((b) =>
+      b.addEventListener("click", () => toggleWishlist(b.dataset.wishlist)));
     grid.querySelectorAll("[data-colour]").forEach((b) =>
       b.addEventListener("click", () => {
         const p = productById(b.dataset.product);
@@ -329,13 +553,14 @@
       }));
   }
 
-  function addToCart(id) {
+  function addToCart(id, qty) {
     const p = productById(id);
     if (!p) return;
+    const amount = Math.min(99, Math.max(1, Math.floor(Number(qty) || 1)));
     const sel = selectionFor(p);
     const key = cartKey(p.id, sel.size, sel.colour);
     const existing = cart[key] ? cart[key].qty : 0;
-    cart[key] = { id: p.id, size: sel.size, colour: sel.colour, qty: Math.min(existing + 1, 99) };
+    cart[key] = { id: p.id, size: sel.size, colour: sel.colour, qty: Math.min(existing + amount, 99) };
     saveCart(); renderCart(); renderSummary(); toast(tr("added"));
   }
   function changeQty(key, delta) {
@@ -433,6 +658,7 @@
   }
 
   function openCart() {
+    closeWishlist(true);
     $("#overlay").hidden = false;
     $("#cart-drawer").classList.add("open");
     $("#cart-drawer").setAttribute("aria-hidden", "false");
@@ -442,6 +668,22 @@
     $("#overlay").hidden = true;
     $("#cart-drawer").classList.remove("open");
     $("#cart-drawer").setAttribute("aria-hidden", "true");
+  }
+  function openWishlist() {
+    closeCart();
+    renderWishlist();
+    $("#overlay").hidden = false;
+    $("#wishlist-drawer").classList.add("open");
+    $("#wishlist-drawer").setAttribute("aria-hidden", "false");
+    $("#wishlist-close").focus();
+  }
+  function closeWishlist(keepOverlay) {
+    const drawer = $("#wishlist-drawer");
+    if (drawer) {
+      drawer.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+    if (!keepOverlay) $("#overlay").hidden = true;
   }
   let toastTimer;
   function toast(msg) {
@@ -498,9 +740,21 @@
   });
   $("#cart-open").addEventListener("click", openCart);
   $("#cart-close").addEventListener("click", closeCart);
-  $("#overlay").addEventListener("click", closeCart);
+  $("#wishlist-open").addEventListener("click", openWishlist);
+  $("#wishlist-close").addEventListener("click", () => closeWishlist());
+  $("#lightbox-close").addEventListener("click", () => { $("#photo-lightbox").hidden = true; });
+  $("#photo-lightbox").addEventListener("click", (e) => {
+    if (e.target === e.currentTarget) $("#photo-lightbox").hidden = true;
+  });
+  $("#sort-select").addEventListener("change", (e) => { sortMode = e.target.value; renderProducts(); });
+  $("#price-filter").addEventListener("change", (e) => { priceRange = e.target.value; renderProducts(); });
+  $("#overlay").addEventListener("click", () => { closeCart(); closeWishlist(); });
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") { closeCart(); $("#checkout-modal").hidden = true; }
+    if (e.key === "Escape") {
+      if (!$("#photo-lightbox").hidden) { $("#photo-lightbox").hidden = true; return; }
+      if (detailId) { closeDetail(); return; }
+      closeCart(); closeWishlist(); $("#checkout-modal").hidden = true;
+    }
   });
   $("#checkout-open").addEventListener("click", () => {
     const lines = cartLines();

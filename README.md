@@ -13,7 +13,13 @@ are sent to JAARA on WhatsApp.
 - English / Tamil / Sinhala interface (the chosen language is remembered)
 - Product catalogue with search, category filters and "Shop by category"
   banners (Kids Wear, Electronics, Shoes and Groceries show "Coming soon"
-  until their first products are added)
+  until their first products are added), plus sort (featured / price /
+  name), a price filter, and a results count
+- Product detail view (tap a photo or name): larger photo with tap-to-zoom,
+  size/colour choices, quantity, delivery/returns/tax details, and
+  "You may also like" related products
+- Wishlist (heart on products, saved on the customer's phone) and a
+  "Recently viewed" row on the homepage
 - Size/colour choices on products that have them; the chosen size/colour
   is saved with the cart line and sent in the WhatsApp order
 - Cart with quantity controls, subtotal, delivery fee and total (the cart
@@ -62,7 +68,7 @@ are sent to JAARA on WhatsApp.
   this public repository.
 - If you change `index.html`, `app.js`, `products.js` or `style.css`,
   increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v14` → `jaara-pwa-v15`) so returning customers get the update.
+  `jaara-pwa-v15` → `jaara-pwa-v16`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →
