@@ -208,6 +208,19 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
 .total-line{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 16px;font-size:15px;color:var(--muted)}
 .breakdown-line{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted);padding:3px 0}
 .breakdown-line span:last-child{font-weight:600;color:var(--plum-dark)}
+.coupon-line span:last-child{color:#1c7c4d}
+.coupon-box{margin:10px 0 4px}
+.coupon-label{display:block;font-size:13px;font-weight:700;color:var(--plum-dark);margin:0 0 6px}
+.coupon-controls{display:flex;gap:8px}
+.coupon-controls input{flex:1;min-width:0;border:1.5px solid var(--rose-line);border-radius:12px;padding:11px 12px;font-size:16px;text-transform:uppercase;background:#fff;color:var(--ink)}
+.coupon-controls input:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px rgba(233,30,127,.13)}
+.coupon-apply{border:0;background:var(--plum);color:#fff;font-weight:700;padding:11px 18px;border-radius:12px;cursor:pointer}
+.coupon-applied{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#e5f4ec;border:1px solid #b7dcb7;color:#1e5c1e;border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+.coupon-remove{border:1.5px solid #1c7c4d;background:#fff;color:#1c7c4d;font-weight:700;padding:7px 12px;border-radius:10px;cursor:pointer}
+.coupon-msg{font-size:13px;font-weight:600;line-height:1.5;border-radius:12px;padding:10px 12px;margin:8px 0 0;text-align:center}
+.coupon-msg.ok{background:#e5f4ec;color:#1e5c1e}
+.coupon-msg.bad{background:#fdecea;color:#b3261e}
+.summary-row.coupon-row>span:last-child{color:#1c7c4d}
 .minimum-notice{background:#fff4e0;border:1px solid #f0cf9a;color:#7a4d00;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:600;line-height:1.5;text-align:center;margin:0 0 14px}
 .summary .minimum-notice,.order-summary .minimum-notice{margin:12px 0 0;text-align:left}
 .delivery-estimate{font-size:13px;color:var(--muted);margin:10px 0 0}

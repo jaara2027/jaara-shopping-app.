@@ -303,6 +303,93 @@ window.JAARA_DB = (() => {
     return payload;
   }
 
+  // ---------- coupon codes ----------
+  // Raji creates coupons in admin.html; customers type the code in
+  // the cart. Public can read ACTIVE coupons only (RLS). Discount
+  // comes off the products subtotal. Threshold rules (documented in
+  // README + admin hint): minimum order LKR 1,500 is checked on the
+  // subtotal BEFORE the coupon, so a coupon never blocks checkout;
+  // free delivery LKR 5,000 is checked AFTER the coupon discount.
+  const COUPON_CODE_RE = /^[A-Z0-9]{3,20}$/;
+  const normalizeCouponCode = (code) =>
+    String(code || "").trim().toUpperCase().replace(/[\s-]/g, "");
+  // Validate admin form input -> database row, or null when invalid.
+  // Percent must be 1-90, fixed at least LKR 1, code 3-20 letters/
+  // numbers (stored uppercase), min_subtotal 0 or more.
+  function cleanCouponInput(input) {
+    const v = input || {};
+    const code = normalizeCouponCode(v.code);
+    const type = v.discount_type || v.discountType || v.type;
+    const value = Math.round(Number(v.discount_value !== undefined ? v.discount_value
+      : v.discountValue !== undefined ? v.discountValue : v.value));
+    const minRaw = v.min_subtotal !== undefined ? v.min_subtotal
+      : v.minSubtotal !== undefined ? v.minSubtotal : v.min;
+    const min = minRaw === "" || minRaw === null || minRaw === undefined
+      ? 0 : Math.round(Number(minRaw));
+    if (!COUPON_CODE_RE.test(code)) return null;
+    if (type !== "percent" && type !== "fixed") return null;
+    if (!Number.isFinite(value)) return null;
+    if (type === "percent" && (value < 1 || value > 90)) return null;
+    if (type === "fixed" && value < 1) return null;
+    if (!Number.isFinite(min) || min < 0) return null;
+    return { code, discount_type: type, discount_value: value,
+             min_subtotal: min, active: v.active !== false };
+  }
+  function mapCoupon(row) {
+    if (!row || typeof row !== "object") return null;
+    const clean = cleanCouponInput(row);
+    if (!clean) return null;
+    return { id: String(row.id || ""), code: clean.code,
+             discountType: clean.discount_type, discountValue: clean.discount_value,
+             minSubtotal: clean.min_subtotal, active: row.active !== false,
+             createdAt: String(row.created_at || "") };
+  }
+  const findCoupon = (coupons, code) => {
+    const wanted = normalizeCouponCode(code);
+    return (Array.isArray(coupons) ? coupons : [])
+      .map(mapCoupon).find((c) => c && c.code === wanted) || null;
+  };
+  // { ok, discount, reason } — reason: invalid | inactive | min | "".
+  // Discount is whole LKR, never more than the subtotal.
+  function validateCoupon(coupon, subtotal) {
+    const c = mapCoupon(coupon && coupon.discountType
+      ? { code: coupon.code, discount_type: coupon.discountType,
+          discount_value: coupon.discountValue, min_subtotal: coupon.minSubtotal,
+          active: coupon.active }
+      : coupon);
+    const sub = Math.max(0, Math.round(Number(subtotal) || 0));
+    if (!c) return { ok: false, discount: 0, reason: "invalid" };
+    if (!c.active) return { ok: false, discount: 0, reason: "inactive" };
+    if (sub < c.minSubtotal) return { ok: false, discount: 0, reason: "min" };
+    const raw = c.discountType === "percent"
+      ? Math.round(sub * c.discountValue / 100) : c.discountValue;
+    return { ok: true, discount: Math.min(raw, sub), reason: "" };
+  }
+  const couponDiscount = (coupon, subtotal) => validateCoupon(coupon, subtotal).discount;
+  async function fetchActiveCoupons(fetchFn, timeoutMs) {
+    if (!isConfigured()) throw new Error("Supabase not configured");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("fetch unavailable");
+    const url = baseUrl() +
+      "/rest/v1/coupons?select=*&active=eq.true&order=created_at.asc";
+    const options = { headers: reviewHeaders({ Accept: "application/json" }) };
+    let timer = null;
+    if (typeof AbortController !== "undefined") {
+      const controller = new AbortController();
+      options.signal = controller.signal;
+      timer = setTimeout(() => controller.abort(), timeoutMs || 4000);
+    }
+    try {
+      const res = await doFetch(url, options);
+      if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error("Bad Supabase response");
+      return rows.map(mapCoupon).filter((c) => c && c.active);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
   // Fetch active products from Supabase PostgREST with plain fetch
   // (no CDN library, so the PWA keeps working offline). Throws on
   // any problem so the caller can keep the static fallback.
@@ -343,5 +430,7 @@ window.JAARA_DB = (() => {
            MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos,
            cleanStock, cleanOldPrice, discountPercent, isOutOfStock,
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
-           starText, cleanReviewInput, fetchApprovedReviews, submitReview };
+           starText, cleanReviewInput, fetchApprovedReviews, submitReview,
+           normalizeCouponCode, cleanCouponInput, mapCoupon, findCoupon,
+           validateCoupon, couponDiscount, fetchActiveCoupons };
 })();

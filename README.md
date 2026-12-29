@@ -104,6 +104,71 @@ Original setup steps, for reference:
    `service_role` key in this repo or the website.
 5. Publish, then open https://jaara.lk/admin.html on the phone, log
    in, and add/edit products. Changes show in the shop on refresh.
+Photo gallery (2026-12-29): each product can have the main photo
+plus up to 3 extra gallery photos (4 total — front/back/close-up).
+In the admin form use "Extra photos — gallery" → "+ Add extra
+photo" (max 3); photos are compressed and uploaded to the
+`product-photos` bucket on save, existing gallery photos are kept
+on edit, and each can be replaced or removed. The shop detail
+page shows a swipeable photo carousel with thumbnails and a
+1/4 counter; the selected colour photo comes first, then the
+main photo and gallery extras (duplicates removed, capped at 4),
+and tap-to-zoom opens the photo currently shown. Cards keep the
+main/colour photo. This needs the `gallery` jsonb column: run
+`supabase-gallery-migration.sql` once in the Supabase SQL Editor
+(idempotent, touches no rows). Until it runs the shop/admin work
+as before with an empty gallery, but admin saves with extra
+photos need the column, so run the migration first.
+
+Customer reviews + star ratings (2026-12-29): customers write a
+review (name, 1-5 stars, text) on the product page in English,
+Tamil or Sinhala. Every review starts unapproved; it appears in
+the shop (average stars + count on the card and product page, plus
+the review list) only after Raji approves it in the admin page
+"Customer reviews" section (Approve / Hide / Delete, pending
+first). No fake reviews are seeded. Spam guards: name max 60 and
+text max 500 characters (enforced in the database too), and one
+submission per product per browser per day. This needs the
+`reviews` table: run `supabase-reviews-migration.sql` once in the
+Supabase SQL Editor (idempotent, touches no existing rows). Until
+it runs the shop shows no reviews and works as before, but review
+submissions and the admin Reviews list need the table, so run the
+migration first.
+
+Stock count + discount price (2026-12-29): each product may have
+a `stock` count and an `old_price`, set in the admin form. Stock
+empty = not tracked / unlimited (original behaviour); stock 0 =
+"Out of stock" (trilingual badge, Add to Cart disabled), stock
+1-5 shows "Only X left" on the product page, and quantity/cart
+are capped at the stock total. Old price empty = no discount;
+when it is higher than price, cards/detail show it struck
+through with a "-X%" badge. Stock is NOT decremented
+automatically — orders arrive on WhatsApp, so Raji adjusts the
+count manually in admin after each sale. This needs the two
+columns: run `supabase-stock-discount-migration.sql` once in the
+Supabase SQL Editor (idempotent, touches no existing rows).
+Until it runs the shop works as before, but admin saves that
+include stock/old price need the columns, so run it first.
+Coupon codes (2026-12-29): Raji creates codes in the admin page
+"Coupon codes" section (code 3-20 letters/numbers, percent 1-90
+or fixed LKR off, optional minimum products subtotal, on/off
+switch, delete). No coupon is seeded. Customers type the code in
+the cart (Apply / Remove, trilingual messages); the discount
+comes off the products subtotal and shows in the cart, checkout
+summary and WhatsApp order message. Threshold rules: the
+minimum order LKR 1,500 is checked on the subtotal BEFORE the
+coupon, so a coupon never blocks checkout; free delivery at
+LKR 5,000 is checked AFTER the coupon discount, so e.g. LKR 5,000
+with a 10% coupon becomes LKR 4,500 + LKR 450 delivery. A fixed
+discount never exceeds the subtotal. If the cart drops below a
+coupon's own minimum, the coupon is removed with a message.
+Public read is active coupons only (RLS); switching a code off in
+admin stops it working. This needs the `coupons` table: run
+`supabase-coupons-migration.sql` once in the Supabase SQL Editor
+(idempotent, touches no existing rows). Until it runs the shop
+works as before with no coupons, but applying a code and the
+admin Coupons list need the table, so run it first.
+
 Free-plan note: a Supabase free project pauses after about a week
 with no activity. While paused, the shop automatically shows the
 built-in `products.js` products; opening the Supabase dashboard and

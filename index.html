@@ -270,7 +270,22 @@
     <div id="cart-items" class="cart-items"></div>
     <div class="cart-bottom">
       <div class="breakdown-line"><span data-i18n="subtotal">Subtotal</span><span id="cart-subtotal">LKR 0</span></div>
+      <div class="breakdown-line coupon-line" id="cart-coupon-row" hidden><span id="cart-coupon-label">Coupon</span><span id="cart-coupon">−LKR 0</span></div>
       <div class="breakdown-line"><span data-i18n="deliveryFee">Delivery fee</span><span id="cart-delivery">LKR 0</span></div>
+      <div class="coupon-box" id="coupon-box" hidden>
+        <form class="coupon-form" id="coupon-form">
+          <label class="coupon-label" for="coupon-input" data-i18n="couponCode">Coupon code</label>
+          <div class="coupon-controls">
+            <input id="coupon-input" type="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JAARA10">
+            <button type="submit" class="coupon-apply" id="coupon-apply" data-i18n="applyCoupon">Apply</button>
+          </div>
+        </form>
+        <div class="coupon-applied" id="coupon-applied" hidden>
+          <span id="coupon-applied-text"></span>
+          <button type="button" class="coupon-remove" id="coupon-remove" data-i18n="removeCoupon">Remove</button>
+        </div>
+        <p class="coupon-msg" id="coupon-msg" role="status" aria-live="polite" hidden></p>
+      </div>
       <div class="total-line"><span data-i18n="total">Total</span><strong id="cart-total">LKR 0</strong></div>
       <p class="tax-note" data-i18n="taxNote">Prices include taxes.</p>
       <p class="free-delivery-hint" id="free-delivery-hint" role="status" aria-live="polite" hidden></p>

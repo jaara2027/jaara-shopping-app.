@@ -53,6 +53,8 @@
   .review{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
   .review .stars{color:var(--gold);letter-spacing:2px;font-size:17px}
   .review p{margin:8px 0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+  .coupon{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+  .coupon code{font-size:17px;font-weight:800;letter-spacing:1px;color:var(--plum)}
   .pill.pending{background:#fff3d6;color:#8a6100}
   .pill.live{background:#e5f4ec;color:var(--ok)}
   [hidden]{display:none!important}
@@ -129,6 +131,45 @@
         <button type="button" class="small" id="refresh-reviews-btn">Refresh reviews</button>
       </div>
       <div id="review-list"><p class="hint">Reviews load aagitu irukku…</p></div>
+    </section>
+
+    <section class="card" id="coupons-card">
+      <h2>Coupon codes <span class="pill live" id="coupon-count"></span></h2>
+      <p class="hint">Customer cart-la code potta discount varum. <strong>Minimum order LKR 1,500</strong> coupon-ku munnaadi check aagum; <strong>FREE delivery LKR 5,000</strong> coupon discount-ku apram check aagum. Off panna code udane work aagaadhu.</p>
+      <form id="coupon-form">
+        <div class="row">
+          <div>
+            <label for="c-code">Coupon code *</label>
+            <input type="text" id="c-code" maxlength="20" placeholder="e.g. JAARA10" autocapitalize="characters" spellcheck="false" required>
+            <p class="hint">3–20 letters / numbers. e.g. JAARA10, WELCOME200.</p>
+          </div>
+          <div>
+            <label for="c-type">Discount type *</label>
+            <select id="c-type">
+              <option value="percent">Percent % (e.g. 10%)</option>
+              <option value="fixed">Fixed LKR (e.g. LKR 200 off)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="c-value">Discount value *</label>
+            <input type="number" id="c-value" min="1" step="1" placeholder="e.g. 10" required>
+            <p class="hint">Percent-na 1–90. Fixed-na LKR amount.</p>
+          </div>
+          <div>
+            <label for="c-min">Minimum order (LKR, optional)</label>
+            <input type="number" id="c-min" min="0" step="1" placeholder="e.g. 3000">
+            <p class="hint">Empty / 0 = minimum illa. Products total indha amount irundha dhaan code work aagum.</p>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="c-active" checked> Code ON (shop-la work aagum)</label>
+        <button type="submit" class="primary" id="coupon-save-btn">Create coupon</button>
+      </form>
+      <div class="top-actions">
+        <button type="button" class="small" id="refresh-coupons-btn">Refresh coupons</button>
+      </div>
+      <div id="coupon-list"><p class="hint">Coupons load aagitu irukku…</p></div>
     </section>
 
     <section class="card" id="form-card" hidden>

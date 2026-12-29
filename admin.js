@@ -11,6 +11,7 @@
   let session = null;      // { access_token, refresh_token, expires_at, email }
   let products = [];       // raw database rows
   let reviews = [];        // raw review rows (pending first)
+  let coupons = [];        // raw coupon rows
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -235,6 +236,7 @@
     products = await fetchProducts();
     renderList();
     await refreshReviews();
+    await refreshCoupons();
   }
 
 
@@ -311,6 +313,120 @@
       await api("/rest/v1/reviews?id=eq." + encodeURIComponent(id), { method: "DELETE" });
       await refreshReviews();
       showMsg("Review delete panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+
+  // ---------- coupon codes ----------
+  // Raji creates codes here; customers apply them in the cart.
+  // Minimum order LKR 1,500 is checked before the coupon, free
+  // delivery LKR 5,000 after the coupon discount (see app.js).
+  const couponLabel = (c) => c.discount_type === "percent"
+    ? c.discount_value + "% off" : money(c.discount_value) + " off";
+  const couponPatch = (active) => ({ active: active === true });
+  // Tanglish validation message, or "" when the input is fine.
+  function couponError(input) {
+    const v = input || {};
+    const code = DB.normalizeCouponCode(v.code);
+    if (!/^[A-Z0-9]{3,20}$/.test(code))
+      return "Coupon code 3–20 letters / numbers irukkanum. e.g. JAARA10.";
+    const value = Math.round(Number(v.discount_value));
+    if (v.discount_type === "percent" && !(value >= 1 && value <= 90))
+      return "Percent discount 1–90 irukkanum.";
+    if (v.discount_type === "fixed" && !(value >= 1))
+      return "Fixed discount kurainjadhu LKR 1 irukkanum.";
+    if (v.discount_type !== "percent" && v.discount_type !== "fixed")
+      return "Discount type select pannunga.";
+    const min = v.min_subtotal === "" || v.min_subtotal == null
+      ? 0 : Math.round(Number(v.min_subtotal));
+    if (!Number.isFinite(min) || min < 0)
+      return "Minimum order 0 illa adhuku mela irukkanum.";
+    return "";
+  }
+  window.JAARA_ADMIN_COUPONS = { couponLabel, couponPatch, couponError };
+  function renderCoupons() {
+    const on = coupons.filter((c) => c.active).length;
+    $("#coupon-count").textContent = coupons.length
+      ? on + " ON / " + coupons.length + " codes" : "code illa";
+    $("#coupon-list").innerHTML = coupons.length ? coupons.map((c) => `
+      <div class="coupon">
+        <code>${esc(c.code)}</code>
+        <span class="pill ${c.active ? "live" : "off"}">${c.active ? "ON — shop-la work aagum" : "OFF"}</span><br>
+        <small>${esc(couponLabel(c))}${Number(c.min_subtotal) > 0
+          ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}</small>
+        <div class="top-actions">
+          <button type="button" class="small" data-coupon-toggle="${esc(c.id)}">${c.active ? "Off pannunga" : "On pannunga"}</button>
+          <button type="button" class="small danger" data-coupon-delete="${esc(c.id)}">Delete</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum coupon code illa. Mela form-la first code create pannunga, e.g. JAARA10 = 10% off.</p>';
+    $("#coupon-list").querySelectorAll("[data-coupon-toggle]").forEach((b) =>
+      b.addEventListener("click", () => toggleCoupon(b.dataset.couponToggle)));
+    $("#coupon-list").querySelectorAll("[data-coupon-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteCoupon(b.dataset.couponDelete)));
+  }
+  async function refreshCoupons() {
+    try {
+      coupons = await api("/rest/v1/coupons?select=*&order=created_at.asc");
+      renderCoupons();
+    } catch (e) {
+      // Table not created yet (migration not run): products still work.
+      coupons = [];
+      $("#coupon-count").textContent = "";
+      $("#coupon-list").innerHTML =
+        '<p class="hint">Coupons innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+    }
+  }
+  async function createCoupon() {
+    const input = {
+      code: $("#c-code").value,
+      discount_type: $("#c-type").value,
+      discount_value: $("#c-value").value,
+      min_subtotal: $("#c-min").value,
+      active: $("#c-active").checked
+    };
+    const error = couponError(input);
+    if (error) { showMsg(error, false); return; }
+    const row = DB.cleanCouponInput(input);
+    if (!row) { showMsg("Coupon details check pannunga.", false); return; }
+    if (coupons.some((c) => DB.normalizeCouponCode(c.code) === row.code)) {
+      showMsg(row.code + " code already irukku. Vera code podunga.", false); return;
+    }
+    try {
+      await api("/rest/v1/coupons", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(row)
+      });
+      $("#c-code").value = ""; $("#c-value").value = ""; $("#c-min").value = "";
+      $("#c-active").checked = true;
+      await refreshCoupons();
+      showMsg("Coupon " + row.code + " create aayiduchu! Customer cart-la use pannalam.", true);
+    } catch (e) {
+      showMsg(/duplicate|unique/i.test(e.message)
+        ? row.code + " code already irukku. Vera code podunga." : e.message, false);
+    }
+  }
+  async function toggleCoupon(id) {
+    const c = coupons.find((x) => String(x.id) === String(id));
+    if (!c) return;
+    try {
+      await api("/rest/v1/coupons?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(couponPatch(!c.active))
+      });
+      await refreshCoupons();
+      showMsg(c.active ? c.code + " OFF panniyachu. Shop-la work aagaadhu."
+                       : c.code + " ON panniyachu! Shop-la work aagum.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function deleteCoupon(id) {
+    const c = coupons.find((x) => String(x.id) === String(id));
+    if (!window.confirm((c ? c.code + " " : "") + "coupon delete pannalama? Marubadiyum varaadhu.")) return;
+    try {
+      await api("/rest/v1/coupons?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      await refreshCoupons();
+      showMsg("Coupon delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
   }
 
@@ -520,6 +636,14 @@
     $("#refresh-reviews-btn").addEventListener("click", async () => {
       await refreshReviews();
       showMsg("Reviews refresh aayiduchu.", true);
+    });
+    $("#coupon-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      createCoupon();
+    });
+    $("#refresh-coupons-btn").addEventListener("click", async () => {
+      await refreshCoupons();
+      showMsg("Coupons refresh aayiduchu.", true);
     });
     $("#cancel-btn").addEventListener("click", closeForm);
     $("#refresh-btn").addEventListener("click", async () => {
