@@ -10,6 +10,7 @@
   const SESSION_KEY = "jaara-admin-session";
   let session = null;      // { access_token, refresh_token, expires_at, email }
   let products = [];       // raw database rows
+  let reviews = [];        // raw review rows (pending first)
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -230,6 +231,84 @@
   async function refreshList() {
     products = await fetchProducts();
     renderList();
+    await refreshReviews();
+  }
+
+
+  // ---------- customer reviews ----------
+  // Pending first (oldest waiting first), then approved newest first.
+  function sortReviews(list) {
+    return [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+      if (!!a.approved !== !!b.approved) return a.approved ? 1 : -1;
+      const ta = String(a.created_at || ""), tb = String(b.created_at || "");
+      return a.approved ? tb.localeCompare(ta) : ta.localeCompare(tb);
+    });
+  }
+  const reviewPatch = (approved) => ({ approved: approved === true });
+  window.JAARA_ADMIN_REVIEWS = { sortReviews, reviewPatch };
+  const reviewStars = (n) => {
+    const full = Math.min(5, Math.max(0, Math.round(Number(n) || 0)));
+    return "★".repeat(full) + "☆".repeat(5 - full);
+  };
+  function productNameFor(id) {
+    const row = products.find((r) => r.id === id);
+    return row ? DB.localized(row.name).en : id;
+  }
+  function renderReviews() {
+    const pending = reviews.filter((r) => !r.approved).length;
+    $("#review-pending-count").textContent = pending ? pending + " approve pannanum" : "pending illa";
+    $("#review-list").innerHTML = reviews.length ? sortReviews(reviews).map((r) => `
+      <div class="review">
+        <strong>${esc(r.customer_name)}</strong>
+        <span class="stars" aria-label="${esc(r.rating)} / 5">${reviewStars(r.rating)}</span>
+        <span class="pill ${r.approved ? "live" : "pending"}">${r.approved ? "Shop-la theriyudhu" : "Approve pannanum"}</span><br>
+        <small>${esc(productNameFor(r.product_id))} • ${esc(String(r.created_at || "").slice(0, 10))}</small>
+        <p>${esc(r.review_text)}</p>
+        <div class="top-actions">
+          ${r.approved
+            ? `<button type="button" class="small" data-review-hide="${esc(r.id)}">Hide</button>`
+            : `<button type="button" class="small" data-review-approve="${esc(r.id)}">Approve ✓</button>`}
+          <button type="button" class="small danger" data-review-delete="${esc(r.id)}">Delete</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum review varala. Customer product page-la review ezhudina inga varum.</p>';
+    $("#review-list").querySelectorAll("[data-review-approve]").forEach((b) =>
+      b.addEventListener("click", () => setReviewApproved(b.dataset.reviewApprove, true)));
+    $("#review-list").querySelectorAll("[data-review-hide]").forEach((b) =>
+      b.addEventListener("click", () => setReviewApproved(b.dataset.reviewHide, false)));
+    $("#review-list").querySelectorAll("[data-review-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteReview(b.dataset.reviewDelete)));
+  }
+  async function refreshReviews() {
+    try {
+      reviews = await api("/rest/v1/reviews?select=*&order=created_at.desc&limit=500");
+      renderReviews();
+    } catch (e) {
+      // Table not created yet (migration not run): products still work.
+      reviews = [];
+      $("#review-pending-count").textContent = "";
+      $("#review-list").innerHTML =
+        '<p class="hint">Reviews innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+    }
+  }
+  async function setReviewApproved(id, approved) {
+    try {
+      await api("/rest/v1/reviews?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(reviewPatch(approved))
+      });
+      await refreshReviews();
+      showMsg(approved ? "Review approve aayiduchu! Shop-la theriyum." : "Review hide panniyachu. Shop-la theriyaadhu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function deleteReview(id) {
+    if (!window.confirm("Indha review delete pannalama? Marubadiyum varaadhu.")) return;
+    try {
+      await api("/rest/v1/reviews?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      await refreshReviews();
+      showMsg("Review delete panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
   }
 
   // ---------- product form ----------
@@ -423,6 +502,10 @@
     $("#add-colour-btn").addEventListener("click", () =>
       $("#colour-rows").appendChild(colourRow()));
     $("#new-btn").addEventListener("click", () => openForm(null));
+    $("#refresh-reviews-btn").addEventListener("click", async () => {
+      await refreshReviews();
+      showMsg("Reviews refresh aayiduchu.", true);
+    });
     $("#cancel-btn").addEventListener("click", closeForm);
     $("#refresh-btn").addEventListener("click", async () => {
       try { await refreshList(); showMsg("List refresh aayiduchu.", true); }

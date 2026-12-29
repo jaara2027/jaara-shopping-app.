@@ -181,6 +181,95 @@ window.JAARA_DB = (() => {
       p && p.active !== false &&
       (typeof p.category === "string" ? p.category : p.category && p.category.en) === categoryEn);
 
+
+  // ---------- customer reviews + star ratings ----------
+  // Reviews are real customer submissions only. They start
+  // unapproved in the database and show in the shop only after the
+  // admin approves them (RLS enforces this; see
+  // supabase-reviews-migration.sql). No fake reviews anywhere.
+  const REVIEW_NAME_MAX = 60;
+  const REVIEW_TEXT_MAX = 500;
+  function mapReview(row) {
+    if (!row || typeof row !== "object") return null;
+    const productId = String(row.product_id || row.productId || "").trim();
+    const rating = Math.round(Number(row.rating));
+    const name = String(row.customer_name || row.customerName || row.name || "").trim().slice(0, REVIEW_NAME_MAX);
+    const text = String(row.review_text || row.reviewText || row.text || "").trim().slice(0, REVIEW_TEXT_MAX);
+    if (!productId || !name || !text || !(rating >= 1 && rating <= 5)) return null;
+    return {
+      id: String(row.id || ""),
+      productId, name, rating, text,
+      approved: row.approved === true,
+      createdAt: String(row.created_at || row.createdAt || "")
+    };
+  }
+  // { count, average } for one product from approved reviews only.
+  function reviewSummary(reviews, productId) {
+    const list = (Array.isArray(reviews) ? reviews : [])
+      .map(mapReview).filter((r) => r && r.approved && r.productId === productId);
+    if (!list.length) return { count: 0, average: 0 };
+    const average = list.reduce((sum, r) => sum + r.rating, 0) / list.length;
+    return { count: list.length, average: Math.round(average * 10) / 10 };
+  }
+  const starText = (rating) => {
+    const full = Math.min(5, Math.max(0, Math.round(Number(rating) || 0)));
+    return "★".repeat(full) + "☆".repeat(5 - full);
+  };
+  // Validate + trim a submission. Returns null when invalid.
+  // approved is ALWAYS false here — only the admin can approve.
+  function cleanReviewInput(input) {
+    const v = input || {};
+    const productId = String(v.productId || v.product_id || "").trim();
+    const name = String(v.name || v.customer_name || "").trim().replace(/\s+/g, " ");
+    const text = String(v.text || v.review_text || "").trim();
+    const rating = Math.round(Number(v.rating));
+    if (!productId || name.length < 1 || name.length > REVIEW_NAME_MAX ||
+        text.length < 1 || text.length > REVIEW_TEXT_MAX ||
+        !(rating >= 1 && rating <= 5)) return null;
+    return { product_id: productId, customer_name: name, rating, review_text: text, approved: false };
+  }
+  function reviewHeaders(extra) {
+    return { apikey: config().anonKey, Authorization: "Bearer " + config().anonKey, ...(extra || {}) };
+  }
+  async function fetchApprovedReviews(fetchFn, timeoutMs) {
+    if (!isConfigured()) throw new Error("Supabase not configured");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("fetch unavailable");
+    const url = baseUrl() +
+      "/rest/v1/reviews?select=*&approved=eq.true&order=created_at.desc&limit=500";
+    const options = { headers: reviewHeaders({ Accept: "application/json" }) };
+    let timer = null;
+    if (typeof AbortController !== "undefined") {
+      const controller = new AbortController();
+      options.signal = controller.signal;
+      timer = setTimeout(() => controller.abort(), timeoutMs || 4000);
+    }
+    try {
+      const res = await doFetch(url, options);
+      if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw new Error("Bad Supabase response");
+      return rows.map(mapReview).filter((r) => r && r.approved);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+  async function submitReview(input, fetchFn) {
+    const payload = cleanReviewInput(input);
+    if (!payload) throw new Error("Invalid review");
+    if (!isConfigured()) throw new Error("Supabase not configured");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("fetch unavailable");
+    // return=minimal: anon cannot read the unapproved row back (RLS).
+    const res = await doFetch(baseUrl() + "/rest/v1/reviews", {
+      method: "POST",
+      headers: reviewHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+      body: JSON.stringify(payload)
+    });
+    if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
+    return payload;
+  }
+
   // Fetch active products from Supabase PostgREST with plain fetch
   // (no CDN library, so the PWA keeps working offline). Throws on
   // any problem so the caller can keep the static fallback.
@@ -218,5 +307,7 @@ window.JAARA_DB = (() => {
 
   return { CATEGORIES, isConfigured, baseUrl, slugify, localized, categoryOf,
            mapRow, toRow, categoryIsLive, fetchActiveProducts,
-           MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos };
+           MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos,
+           REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
+           starText, cleanReviewInput, fetchApprovedReviews, submitReview };
 })();
