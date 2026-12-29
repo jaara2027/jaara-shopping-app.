@@ -374,6 +374,7 @@
     if (msg) msg.hidden = true;
     renderCategories();
     renderProducts();
+    observeReveals();
     if (scrollToProducts) {
       const section = $("#products");
       if (section && section.scrollIntoView) {
@@ -521,6 +522,23 @@
     return [...others.filter((x) => categoryKey(x) === categoryKey(p)),
             ...others.filter((x) => categoryKey(x) !== categoryKey(p))];
   }
+  // Keep every heart in the DOM in sync with wishlist state (cards,
+  // detail, related, recent), even if a re-render is skipped/partial.
+  function syncWishlistHearts() {
+    if (!document.querySelectorAll) return;
+    document.querySelectorAll("[data-wishlist]").forEach((b) => {
+      const id = b.dataset && b.dataset.wishlist;
+      const p = productById(id);
+      if (!p) return;
+      const saved = inWishlist(id);
+      if (b.classList && b.classList.toggle) b.classList.toggle("saved", saved);
+      if (b.setAttribute) {
+        b.setAttribute("aria-pressed", saved);
+        b.setAttribute("aria-label",
+          `${saved ? tr("removeFromWishlist") : tr("addToWishlist")}: ${localized(p.name)}`);
+      }
+    });
+  }
   function toggleWishlist(id) {
     if (!productById(id)) return;
     if (inWishlist(id)) { wishlist = wishlist.filter((x) => x !== id); toast(tr("wishlistRemoved")); }
@@ -528,6 +546,8 @@
     saveWishlist();
     renderProducts(); renderWishlist(); renderRecent();
     if (detailId) renderDetail();
+    syncWishlistHearts();
+    observeReveals();
   }
   function renderWishlist() {
     const count = $("#wishlist-count");
@@ -945,6 +965,7 @@
       renderCategories();
     }
     renderProducts();
+    observeReveals();
     if (e.target.value.trim() && !searchScrolled) {
       searchScrolled = true;
       scrollToProductsIfNeeded();
@@ -966,8 +987,8 @@
   $("#photo-lightbox").addEventListener("click", (e) => {
     if (e.target === e.currentTarget) $("#photo-lightbox").hidden = true;
   });
-  $("#sort-select").addEventListener("change", (e) => { sortMode = e.target.value; renderProducts(); });
-  $("#price-filter").addEventListener("change", (e) => { priceRange = e.target.value; renderProducts(); });
+  $("#sort-select").addEventListener("change", (e) => { sortMode = e.target.value; renderProducts(); observeReveals(); });
+  $("#price-filter").addEventListener("change", (e) => { priceRange = e.target.value; renderProducts(); observeReveals(); });
   $("#overlay").addEventListener("click", () => { closeCart(); closeWishlist(); });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {

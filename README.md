@@ -11,8 +11,12 @@ are sent to JAARA on WhatsApp.
 
 ## What's included
 - Full cinematic animation design: full-height hero with a slow-zoom
-  (Ken Burns) dress photo, large JAARA headline, parallax, scroll-
-  reveal sections/cards and card zoom. Animations use transform/
+  (Ken Burns) dress photo that stays visible (light gradient at the
+  top, stronger only behind the copy), large JAARA headline,
+  parallax, scroll-reveal sections/cards and card zoom. On phones
+  the hero fits the first screen under the header with the Shop now
+  button and scroll cue in view, and the outlined JAARA word is
+  hidden so the trust chips stay legible. Animations use transform/
   opacity only, respect `prefers-reduced-motion`, and content stays
   visible without JavaScript or IntersectionObserver
 - English / Tamil / Sinhala interface (the chosen language is remembered)
@@ -80,7 +84,7 @@ are sent to JAARA on WhatsApp.
   this public repository.
 - If you change `index.html`, `app.js`, `products.js` or `style.css`,
   increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v17` → `jaara-pwa-v18`) so returning customers get the update.
+  `jaara-pwa-v18` → `jaara-pwa-v19`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →
