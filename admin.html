@@ -42,6 +42,9 @@
   .product small{color:var(--muted)}
   .pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:#f3e3ec;color:var(--plum)}
   .pill.off{background:#eee;color:#888}
+  .pill.stock{background:#e5f4ec;color:var(--ok)}
+  .pill.out{background:#fdecea;color:var(--bad)}
+  .pill.discount{background:#1c7c4d;color:#fff}
   .colour-row{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}
   .colour-row img{width:52px;height:66px;object-fit:cover;border-radius:8px;background:#f3e3ec}
   .gallery-row{border:1px dashed var(--line);border-radius:12px;padding:10px;margin:10px 0}
@@ -151,6 +154,18 @@
           <div>
             <label for="f-category">Category *</label>
             <select id="f-category"></select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="f-old-price">Old price — discount (LKR, optional)</label>
+            <input type="number" id="f-old-price" min="0" step="1" placeholder="e.g. 1000">
+            <p class="hint">Pazhaya vilai podunga — shop-la <s>strike</s> panni "-40%" badge varum. Discount illana <strong>empty</strong> vidunga. Old price, price vida adhigama irukkanum.</p>
+          </div>
+          <div>
+            <label for="f-stock">Stock count (optional)</label>
+            <input type="number" id="f-stock" min="0" step="1" placeholder="e.g. 10">
+            <p class="hint">Ethana piece irukku-nu podunga. <strong>Empty = unlimited.</strong> 0 potta "Out of stock" varum, customer add panna mudiyaadhu. Order vandha stock <strong>neenga dhaan</strong> inga kurakkanum — automatic-a kuraiyaadhu.</p>
           </div>
         </div>
         <label for="f-desc">Description (English)</label>

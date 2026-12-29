@@ -213,6 +213,9 @@
           <small>${esc(p.category.en)} • ${money(p.price)} • sort ${esc(row.sort_order)}</small><br>
           <span class="pill${row.active ? "" : " off"}">${row.active ? "Shop-la irukku" : "Hidden"}</span>
           ${row.is_new ? '<span class="pill">NEW</span>' : ""}
+          ${p.stock === 0 ? '<span class="pill out">Out of stock</span>'
+            : p.stock !== null && p.stock !== undefined ? `<span class="pill stock">Stock: ${esc(p.stock)}</span>` : ""}
+          ${DB.discountPercent && DB.discountPercent(p) ? `<span class="pill discount">-${DB.discountPercent(p)}% (${money(p.oldPrice)})</span>` : ""}
         </div>
         <div>
           <button type="button" class="small" data-edit="${esc(row.id)}">Edit</button>
@@ -382,6 +385,8 @@
     $("#f-name-ta").value = p && p.name.ta !== p.name.en ? p.name.ta : "";
     $("#f-name-si").value = p && p.name.si !== p.name.en ? p.name.si : "";
     $("#f-price").value = p ? p.price : "";
+    $("#f-old-price").value = p && p.oldPrice ? p.oldPrice : "";
+    $("#f-stock").value = p && p.stock !== null && p.stock !== undefined ? p.stock : "";
     $("#f-category").value = p ? p.category.en : "Women's Wear";
     $("#f-desc").value = p ? p.description.en : "";
     $("#f-desc-ta").value = p && p.description.ta !== p.description.en ? p.description.ta : "";
@@ -412,6 +417,14 @@
     const price = Number($("#f-price").value);
     if (!nameEn) throw new Error("Product name podunga.");
     if (!Number.isFinite(price) || price < 0) throw new Error("Price sariya podunga (LKR).");
+    const stockRaw = $("#f-stock").value.trim();
+    const stock = stockRaw === "" ? null : Number(stockRaw);
+    if (stock !== null && (!Number.isFinite(stock) || stock < 0 || Math.floor(stock) !== stock))
+      throw new Error("Stock count sariya podunga (0, 1, 2... illa empty = unlimited).");
+    const oldRaw = $("#f-old-price").value.trim();
+    const oldPrice = oldRaw === "" ? null : Number(oldRaw);
+    if (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice <= price))
+      throw new Error("Old price, price vida adhigama irukkanum (discount illana empty vidunga).");
     let image = $("#f-image").value.trim();
     const mainFile = $("#f-image-file").files[0];
     if (mainFile) image = await uploadPhoto(mainFile, nameEn);
@@ -448,6 +461,8 @@
         si: $("#f-desc-si").value.trim() || $("#f-desc").value.trim()
       },
       price,
+      stock,
+      oldPrice,
       sizes: $("#f-sizes").value.split(",").map((s) => s.trim()).filter(Boolean),
       image,
       gallery,

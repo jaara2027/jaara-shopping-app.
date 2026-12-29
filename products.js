@@ -14,6 +14,10 @@
 // The colour selector switches the photo, and the chosen size/colour is
 // saved with the cart line and sent in the WhatsApp order.
 //
+// Optional stock/discount: stock: 10 (omit or null = unlimited,
+// 0 = out of stock), oldPrice: 1000 shows a struck-through old price
+// + "-X%" badge when it is higher than price.
+//
 // Optional gallery: gallery: ["assets/a.jpg", ...] up to 3 extra
 // photos (main + 3 = 4 total) shown as thumbnails on the detail page.
 //
@@ -58,6 +62,8 @@ window.JAARA_PRODUCTS = [
       si: "දෛනික සහ උත්සව අවස්ථා සඳහා සුන්දර මල් ඇඳුමක්. ප්‍රමාණ S, M, L, XL, XXL."
     },
     price: 2500,
+    stock: null,
+    oldPrice: null,
     keywords: "dress frock gown aadai udai floral women woman ladies pen pengal ஆடை உடை பெண்கள் ඇඳුම ගවුම කාන්තා",
     symbol: "J",
     image: "assets/floral-dress.jpg",
@@ -83,6 +89,8 @@ window.JAARA_PRODUCTS = [
       si: "ඇදෙන ලණු ඉණ සහිත පහසු ප්‍රිමියම් ට්‍රැක් කලිසමකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    stock: null,
+    oldPrice: null,
     keywords: "pant pants trouser trousers trackpant track kaalsattai kalisam men man gents aan aangal கால்சட்டை ஆண்கள் කලිසම පිරිමි",
     symbol: "J",
     isNew: true,
@@ -121,6 +129,8 @@ window.JAARA_PRODUCTS = [
       si: "වෙනස් වර්ණ කොලරයක් සහිත විලාසිතාමය දිග අත් පෝලෝ කමිසයකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    stock: null,
+    oldPrice: null,
     keywords: "shirt sattai polo collar men man gents aan aangal சட்டை ஆண்கள் කමිසය පිරිමි",
     symbol: "J",
     isNew: true,
@@ -174,6 +184,8 @@ window.JAARA_PRODUCTS = [
       si: "අර්ධ සිප් කොලරයක් සහිත රටා දිග අත් කමිසයකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    stock: null,
+    oldPrice: null,
     keywords: "shirt sattai zip halfzip half-zip pattern men man gents aan aangal சட்டை ஆண்கள் කමිසය පිරිමි",
     symbol: "J",
     isNew: true,
@@ -222,6 +234,8 @@ window.JAARA_PRODUCTS = [
       si: "පහසු ගැලපීමක් සහිත ප්‍රිමියම් ටෙක්ස්චර් දිග අත් ටී-ෂර්ටයකි. ප්‍රමාණ S, M, L."
     },
     price: 549,
+    stock: null,
+    oldPrice: null,
     keywords: "tshirt t-shirt tee shirt sattai textured men man gents aan aangal டி-சட்டை சட்டை ஆண்கள் ටී-ෂර්ටය කමිසය පිරිමි",
     symbol: "J",
     isNew: true,

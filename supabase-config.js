@@ -101,6 +101,34 @@ window.JAARA_DB = (() => {
     return photos;
   }
 
+  // Stock + discount (old) price. Both nullable: stock null =
+  // not tracked / unlimited (the original behaviour); old_price
+  // null or <= price = no discount shown. Missing columns (before
+  // the stock/discount migration runs) clean to null, so the shop
+  // keeps working exactly as before.
+  function cleanStock(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? Math.floor(n) : null;
+  }
+  function cleanOldPrice(value, price) {
+    if (value === null || value === undefined || value === "") return null;
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return null;
+    const rounded = Math.round(n);
+    const p = Number(price);
+    return Number.isFinite(p) && rounded <= p ? null : rounded;
+  }
+  // Whole-percent saving, e.g. price 600 / old 1000 -> 40. 0 = none.
+  function discountPercent(product) {
+    const p = product || {};
+    const price = Number(p.price);
+    const old = cleanOldPrice(p.oldPrice !== undefined ? p.oldPrice : p.old_price, price);
+    if (!old || !(price >= 0)) return 0;
+    return Math.round((1 - price / old) * 100);
+  }
+  const isOutOfStock = (product) => cleanStock(product && product.stock) === 0;
+
   // One database row -> the product shape app.js already renders.
   // Returns null for rows too broken to sell (no id/name/price).
   function mapRow(row) {
@@ -131,6 +159,8 @@ window.JAARA_DB = (() => {
       category,
       description: localized(row.description),
       price,
+      stock: cleanStock(row.stock),
+      oldPrice: cleanOldPrice(row.old_price !== undefined ? row.old_price : row.oldPrice, price),
       keywords: [String(row.keywords || "").trim(), known ? known.keywords : ""]
         .filter(Boolean).join(" "),
       symbol: String(row.symbol || "J").slice(0, 2) || "J",
@@ -155,6 +185,9 @@ window.JAARA_DB = (() => {
       category: categoryOf(p.category),
       description: localized(p.description),
       price: Math.max(0, Math.round(Number(p.price) || 0)),
+      stock: cleanStock(p.stock),
+      old_price: cleanOldPrice(p.oldPrice !== undefined ? p.oldPrice : p.old_price,
+        Math.max(0, Math.round(Number(p.price) || 0))),
       keywords: String(p.keywords || "").trim(),
       symbol: String(p.symbol || "J").slice(0, 2) || "J",
       image: String(p.image || "").trim(),
@@ -308,6 +341,7 @@ window.JAARA_DB = (() => {
   return { CATEGORIES, isConfigured, baseUrl, slugify, localized, categoryOf,
            mapRow, toRow, categoryIsLive, fetchActiveProducts,
            MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos,
+           cleanStock, cleanOldPrice, discountPercent, isOutOfStock,
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview };
 })();
