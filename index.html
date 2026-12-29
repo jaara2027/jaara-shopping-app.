@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <div class="announce-bar"><span data-i18n="announce">Islandwide delivery in 4–7 days • Delivery fee LKR 450 • Cash on delivery &amp; bank transfer</span></div>
+  <div class="announce-bar"><span data-i18n="announce">FREE delivery on orders of LKR 5,000 or more • Islandwide delivery in 4–7 days • Cash on delivery &amp; bank transfer</span></div>
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="./" aria-label="JAARA home">
@@ -55,6 +55,7 @@
             <li data-i18n="easyOrder">Easy WhatsApp ordering</li>
             <li data-i18n="languages">English • Tamil • Sinhala</li>
             <li data-i18n="deliveryChip">Islandwide delivery • 4–7 days</li>
+            <li data-i18n="offerChip">FREE delivery on LKR 5,000+ orders</li>
           </ul>
         </div>
         <div class="hero-art" aria-hidden="true">
@@ -64,6 +65,15 @@
           <img class="hero-photo hero-photo-side hero-photo-right" src="./assets/polo-shirt-maroon.jpg" alt="" width="900" height="1120" loading="lazy" decoding="async">
           <div class="art-badge">JAARA<span data-i18n="heroBadge">New styles in store</span></div>
         </div>
+      </div>
+    </section>
+
+    <section class="offer-banner" aria-labelledby="offer-title">
+      <div class="offer-banner-inner">
+        <p class="eyebrow offer-eyebrow" data-i18n="offerEyebrow">SPECIAL OFFER</p>
+        <h2 id="offer-title" data-i18n="offerTitle">FREE delivery on orders of LKR 5,000 or more!</h2>
+        <p data-i18n="offerText">When your products total LKR 5,000 or more, delivery is free. Below that, the delivery fee is LKR 450.</p>
+        <a class="offer-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
       </div>
     </section>
 
@@ -107,7 +117,7 @@
       </div>
       <div class="trust-card">
         <span class="trust-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3.5 3.5v3h-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18.5" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
-        <div><h3 data-i18n="islandwide">Islandwide delivery</h3><p data-i18n="deliveryCardText">Delivery across Sri Lanka in 4–7 days. Fee LKR 450, minimum order LKR 1,500.</p></div>
+        <div><h3 data-i18n="islandwide">Islandwide delivery</h3><p data-i18n="deliveryCardText">Delivery across Sri Lanka in 4–7 days. Fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.</p></div>
       </div>
     </section>
 
@@ -134,7 +144,7 @@
         <div class="help-card">
           <span class="help-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 6.5h11v10h-11zM13.5 10h4l3.5 3.5v3h-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="18.5" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="18.5" r="1.8" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
           <h3 data-i18n="deliveryPaymentTitle">Delivery &amp; payment</h3>
-          <p data-i18n="deliveryPaymentText">Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450. Minimum order LKR 1,500. Pay by Cash on Delivery or Bank Transfer.</p>
+          <p data-i18n="deliveryPaymentText">Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500. Pay by Cash on Delivery or Bank Transfer.</p>
           <p class="tax-note" data-i18n="taxNote">Prices include taxes.</p>
         </div>
         <div class="help-card">
@@ -188,9 +198,10 @@
       <div class="breakdown-line"><span data-i18n="deliveryFee">Delivery fee</span><span id="cart-delivery">LKR 0</span></div>
       <div class="total-line"><span data-i18n="total">Total</span><strong id="cart-total">LKR 0</strong></div>
       <p class="tax-note" data-i18n="taxNote">Prices include taxes.</p>
+      <p class="free-delivery-hint" id="free-delivery-hint" role="status" aria-live="polite" hidden></p>
       <p class="minimum-notice" id="minimum-order-notice" role="status" aria-live="polite" hidden></p>
       <button class="checkout-button" id="checkout-open" type="button" data-i18n="checkout">Continue to checkout</button>
-      <p class="tiny" data-i18n="deliveryNote">Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450. Minimum order LKR 1,500.</p>
+      <p class="tiny" data-i18n="deliveryNote">Islandwide delivery (full Sri Lanka) in 4–7 days. Delivery fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.</p>
     </div>
   </aside>
 

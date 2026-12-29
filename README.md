@@ -18,8 +18,9 @@ are sent to JAARA on WhatsApp.
   is saved with the cart line and sent in the WhatsApp order
 - Cart with quantity controls, subtotal, delivery fee and total (the cart
   is saved on the customer's phone, so refreshing does not lose it)
-- Delivery across Sri Lanka in 4–7 days: fee LKR 450, minimum order
-  LKR 1,500 (checkout is blocked below the minimum)
+- Delivery across Sri Lanka in 4–7 days: fee LKR 450, FREE on orders
+  with a products total of LKR 5,000 or more, minimum order LKR 1,500
+  (checkout is blocked below the minimum)
 - Help / shop info section: how to order, delivery & payment, returns
   (accepted within 8 days only), WhatsApp contact, and the shop in
   Kinniya, Trincomalee, Sri Lanka (open 24 hours; also shown in the footer)
@@ -53,14 +54,15 @@ are sent to JAARA on WhatsApp.
   link in `index.html` — both must be the same number, in international
   format with digits only.
 - Delivery is set in `app.js` (`DELIVERY_FEE` LKR 450,
-  `MINIMUM_ORDER` LKR 1,500, islandwide 4–7 days). If these terms
+  `FREE_DELIVERY_THRESHOLD` LKR 5,000, `MINIMUM_ORDER` LKR 1,500,
+  islandwide 4–7 days). If these terms
   change, update the delivery wording in all three languages too.
 - Bank Transfer orders: send your bank details to the customer on WhatsApp
   after they order. Never put bank passwords, API keys or other secrets in
   this public repository.
 - If you change `index.html`, `app.js`, `products.js` or `style.css`,
   increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v13` → `jaara-pwa-v14`) so returning customers get the update.
+  `jaara-pwa-v14` → `jaara-pwa-v15`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →

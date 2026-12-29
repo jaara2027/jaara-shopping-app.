@@ -347,3 +347,14 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
   .policy-card{padding:21px 18px}
   .footer-policies{width:100%}
 }
+
+/* Free-delivery offer banner + cart hint */
+.offer-banner{max-width:1240px;margin:34px auto 0;padding:0 20px}
+.offer-banner-inner{background:linear-gradient(120deg,var(--plum-deep),var(--plum));color:#fff;border:1px solid rgba(212,175,55,.55);border-radius:22px;padding:30px 28px;text-align:center;box-shadow:0 18px 40px rgba(94,18,61,.25)}
+.offer-eyebrow{color:#f0d27a;justify-content:center}
+.offer-banner-inner h2{margin:8px 0 10px;font-size:clamp(24px,4vw,36px);line-height:1.2}
+.offer-banner-inner p{margin:0 auto;max-width:620px;color:#f6d7e6;line-height:1.6}
+.offer-link{display:inline-flex;gap:8px;align-items:center;margin-top:18px;background:#f0d27a;color:var(--plum-deep);font-weight:800;text-decoration:none;padding:12px 22px;border-radius:999px}
+.free-delivery-hint{background:#eef7ee;border:1px solid #b7dcb7;color:#1e5c1e;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:600;line-height:1.5;text-align:center;margin:0 0 14px}
+.free-delivery-hint.reached{background:#e2f4e2;border-color:#7fc47f}
+@media (max-width:640px){.offer-banner{padding:0 14px}.offer-banner-inner{padding:24px 18px}}
