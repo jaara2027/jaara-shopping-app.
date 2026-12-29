@@ -1,7 +1,8 @@
-const CACHE_NAME = "jaara-pwa-v13";
+const CACHE_NAME = "jaara-pwa-v14";
 const APP_FILES = [
   "./",
   "./index.html",
+  "./policies.html",
   "./style.css",
   "./app.js",
   "./products.js",
@@ -50,14 +51,20 @@ self.addEventListener("fetch", (event) => {
   // Pages: network-first so customers always get the latest shop,
   // falling back to the cached page when offline.
   if (request.mode === "navigate") {
+    // Cache each page under its own path so visiting policies.html
+    // never overwrites the cached shop front page.
+    const isPolicies = url.pathname.endsWith("/policies.html");
+    const cacheKey = isPolicies ? "./policies.html" : "./index.html";
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy));
+          }
           return response;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match(cacheKey).then((hit) => hit || caches.match("./index.html")))
     );
     return;
   }

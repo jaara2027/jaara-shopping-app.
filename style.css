@@ -322,3 +322,28 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
 .cart-bottom .tax-note{text-align:right;margin:2px 0 10px}
 .help-card .tax-note{margin-top:8px;font-weight:600}
 .order-summary .tax-note{text-align:right}
+
+/* ---------- Footer policy links + policies page ---------- */
+.footer-policies{display:flex;flex-direction:column;gap:10px;font-size:14px;font-weight:600}
+.footer-policies a{color:#f6d7e6;text-decoration:underline;text-underline-offset:3px}
+.footer-policies a:hover{color:#fff}
+.policy-back-link{font-weight:700;font-size:14px;color:var(--plum);border:1.5px solid var(--rose-line);background:#fff;padding:11px 18px;border-radius:999px}
+.policy-main{max-width:860px;margin:0 auto;padding:40px 20px 56px}
+.policy-title{font-family:var(--serif);font-size:38px;line-height:1.15;color:var(--plum);margin:8px 0 6px}
+.policy-updated{color:var(--muted);font-size:13.5px;margin:0 0 22px}
+.policy-nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:24px}
+.policy-nav a{background:#fff;border:1.5px solid var(--rose-line);color:var(--plum);font-weight:700;font-size:13.5px;padding:11px 16px;border-radius:999px;box-shadow:var(--shadow-card)}
+.policy-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:28px;margin-bottom:20px;scroll-margin-top:110px}
+.policy-card h2{font-family:var(--serif);font-size:27px;color:var(--plum);margin:0 0 6px}
+.policy-card h3{font-size:16px;color:var(--plum-dark);margin:22px 0 6px}
+.policy-card p,.policy-card li{font-size:15px;line-height:1.65;color:var(--ink)}
+.policy-card p{margin:0 0 10px}
+.policy-card ul{margin:0 0 10px;padding-left:22px}
+.policy-card li{margin-bottom:6px}
+.policy-card a:not(.help-whatsapp){color:var(--pink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:640px){
+  .policy-main{padding:28px 14px 44px}
+  .policy-title{font-size:31px}
+  .policy-card{padding:21px 18px}
+  .footer-policies{width:100%}
+}

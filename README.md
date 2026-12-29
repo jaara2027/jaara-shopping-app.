@@ -5,7 +5,7 @@ Prices are in LKR and include taxes (no separate tax is added at
 checkout), the shop works in English, Tamil and Sinhala, and orders
 are sent to JAARA on WhatsApp.
 
-**Live site:** https://jaara2027.github.io/jaara-shopping-app./
+**Live site:** https://jaara.lk/ (the old https://jaara2027.github.io/jaara-shopping-app./ address redirects there)
 **Repository:** https://github.com/jaara2027/jaara-shopping-app.
 (Note: the full stop at the end is part of the repository name and the URL.)
 
@@ -23,6 +23,10 @@ are sent to JAARA on WhatsApp.
 - Help / shop info section: how to order, delivery & payment, returns
   (accepted within 8 days only), WhatsApp contact, and the shop in
   Kinniya, Trincomalee, Sri Lanka (open 24 hours; also shown in the footer)
+- Policy page (`policies.html`, linked from the footer): Terms &
+  Conditions, Privacy Policy, and Refund & Return Policy, plus shop
+  contact details — added so the shop is ready for a payment-gateway
+  (PayHere) merchant application. Card payment is NOT live yet.
 - Checkout form with an order summary, Sri Lankan mobile-number check, and
   a payment choice: **Cash on Delivery** or **Bank Transfer**
 - Orders open as a pre-filled WhatsApp message; the customer presses Send
@@ -56,7 +60,7 @@ are sent to JAARA on WhatsApp.
   this public repository.
 - If you change `index.html`, `app.js`, `products.js` or `style.css`,
   increase the cache version in `service-worker.js` (for example
-  `jaara-pwa-v10` → `jaara-pwa-v13`) so returning customers get the update.
+  `jaara-pwa-v13` → `jaara-pwa-v14`) so returning customers get the update.
 
 ## Publishing with GitHub Pages
 The site is already published from the `main` branch (Settings → Pages →
