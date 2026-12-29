@@ -70,14 +70,17 @@ Status (2026-12-29): CONNECTED to the Supabase project
 "jaara shopping app" — `supabase-config.js` holds the Project URL +
 anon public key, the setup SQL has been run (products table, admin
 allowlist, RLS, photo bucket, 5 seed products), public sign-ups are
-off, and an admin invite was sent to the owner's email. Still
-pending: the owner sets the admin password from that invite, and a
-one-time GRANT fix must be run in the SQL Editor
-(`grant select on public.products to anon; grant select, insert,
-update, delete on public.products to authenticated;`) — without it
-the Data API returns 401 "permission denied for table products"
-even though the RLS policies exist (verified 2026-12-29; the shop
-falls back to `products.js` until then, so customers are fine).
+off, the Data API grants are in place (anon SELECT; authenticated
+CRUD under RLS), and the admin user exists. The invite link
+confirmed the user but the account has no password yet, so a
+password-recovery email is sent with redirect to
+`https://jaara.lk/admin.html` (Supabase Site URL set to that too):
+`admin.js` parses the `#access_token=...&type=recovery` hash and
+shows a "Set your admin password" form (PUT `/auth/v1/user`), then
+clears the hash and logs in. The login form also has a "Forgot
+password?" button (POST `/auth/v1/recover`, same redirect) for
+future resets. Expired links show a plain message to ask for a new
+email.
 Original setup steps, for reference:
 1. Create a free account + project at supabase.com (choose a strong
    database password and keep it in a password manager, not chat).

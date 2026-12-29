@@ -81,6 +81,21 @@
       <label for="login-password">Password</label>
       <input type="password" id="login-password" autocomplete="current-password" required>
       <button type="submit" class="primary" id="login-btn">Login</button>
+      <button type="button" id="forgot-btn" style="width:100%;margin-top:10px">Forgot password? Email anupunga</button>
+      <p class="hint">Password marandha, mela email type panni indha button tap pannunga. Password set panna link email-ku varum.</p>
+    </form>
+  </section>
+
+  <!-- Set password (from invite / recovery email link) -->
+  <section class="card" id="set-password-card" hidden>
+    <h2>Set your admin password</h2>
+    <p class="hint">Pudhu password podunga. Apram indha password vechu dhaan admin login pannanum. Yaar kitta-yum sollaadheenga.</p>
+    <form id="set-password-form">
+      <label for="new-password">New password (kurainjadhu 8 letters/numbers)</label>
+      <input type="password" id="new-password" autocomplete="new-password" minlength="8" required>
+      <label for="confirm-password">Marubadiyum adhe password</label>
+      <input type="password" id="confirm-password" autocomplete="new-password" minlength="8" required>
+      <button type="submit" class="primary" id="set-password-btn">Password set pannunga</button>
     </form>
   </section>
 

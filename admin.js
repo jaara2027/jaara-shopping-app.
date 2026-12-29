@@ -11,6 +11,53 @@
   let session = null;      // { access_token, refresh_token, expires_at, email }
   let products = [];       // raw database rows
   let editingId = null;    // null = new product
+  let pendingAuth = null;  // tokens from an invite/recovery email link
+
+  // ---------- email-link (invite / recovery) helpers ----------
+  // Supabase email links land here with tokens in the URL hash, e.g.
+  // #access_token=...&refresh_token=...&type=recovery. The account
+  // has no password yet, so we show a set-password form first.
+  const ADMIN_REDIRECT = "https://jaara.lk/admin.html";
+  const PASSWORD_CALLBACK_TYPES = ["recovery", "invite", "magiclink", "signup"];
+  function parseAuthHash(hash) {
+    const params = new URLSearchParams(String(hash || "").replace(/^#/, ""));
+    return {
+      access_token: params.get("access_token") || "",
+      refresh_token: params.get("refresh_token") || "",
+      expires_in: Number(params.get("expires_in")) || 3600,
+      type: params.get("type") || "",
+      error: params.get("error") || params.get("error_code") || "",
+      error_description: params.get("error_description") || ""
+    };
+  }
+  const isPasswordCallback = (p) =>
+    !!(p && p.access_token && PASSWORD_CALLBACK_TYPES.includes(p.type));
+  function setPasswordRequest(baseUrl, anonKey, accessToken, password) {
+    return {
+      url: baseUrl + "/auth/v1/user",
+      options: {
+        method: "PUT",
+        headers: {
+          apikey: anonKey,
+          Authorization: "Bearer " + accessToken,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ password })
+      }
+    };
+  }
+  function recoverRequest(baseUrl, anonKey, email) {
+    return {
+      url: baseUrl + "/auth/v1/recover?redirect_to=" + encodeURIComponent(ADMIN_REDIRECT),
+      options: {
+        method: "POST",
+        headers: { apikey: anonKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, redirect_to: ADMIN_REDIRECT })
+      }
+    };
+  }
+  // Exposed for logic tests (no secrets in here).
+  window.JAARA_ADMIN_AUTH = { parseAuthHash, isPasswordCallback, setPasswordRequest, recoverRequest, ADMIN_REDIRECT };
 
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -136,12 +183,23 @@
   // ---------- views ----------
   function showLogin() {
     $("#login-card").hidden = false;
+    $("#set-password-card").hidden = true;
+    $("#admin-area").hidden = true;
+  }
+  function showSetPassword() {
+    $("#login-card").hidden = true;
+    $("#set-password-card").hidden = false;
     $("#admin-area").hidden = true;
   }
   function showAdmin() {
     $("#login-card").hidden = true;
+    $("#set-password-card").hidden = true;
     $("#admin-area").hidden = false;
     $("#who").textContent = session && session.email ? "Login: " + session.email : "";
+  }
+  function clearHashFromUrl() {
+    try { history.replaceState(null, "", location.pathname + location.search); }
+    catch (e) { /* older browser: hash stays, harmless */ }
   }
   function renderList() {
     $("#product-count").textContent = products.length + " products";
@@ -342,6 +400,81 @@
         showMsg(err.message + " Email/password check pannunga.", false);
       } finally { $("#login-btn").disabled = false; }
     });
+    $("#forgot-btn").addEventListener("click", async () => {
+      clearMsg();
+      const email = $("#login-email").value.trim();
+      if (!email || !email.includes("@")) {
+        showMsg("Mudhal-la unga admin email type pannunga, apram Forgot password tap pannunga.", false);
+        return;
+      }
+      $("#forgot-btn").disabled = true;
+      try {
+        const req = recoverRequest(DB.baseUrl(), cfg.anonKey, email);
+        const res = await fetch(req.url, req.options);
+        if (!res.ok) throw new Error("Email anupa mudiyala (" + res.status + ").");
+        showMsg("Email anupiyachu! Gmail check pannunga — password set panna link varum. Spam folder-um paarunga.", true);
+      } catch (err) {
+        showMsg(err.message + " Konja neram kalichu marubadiyum try pannunga, illa Muse kitta sollunga.", false);
+      } finally { $("#forgot-btn").disabled = false; }
+    });
+    $("#set-password-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearMsg();
+      if (!pendingAuth || !pendingAuth.access_token) {
+        showLogin();
+        showMsg("Indha link work aagala. Muse kitta pudhu email anupa sollunga.", false);
+        return;
+      }
+      const password = $("#new-password").value;
+      if (password.length < 8) {
+        showMsg("Password kurainjadhu 8 letters/numbers irukkanum.", false);
+        return;
+      }
+      if (password !== $("#confirm-password").value) {
+        showMsg("Rendu password-um onnu illa. Marubadiyum check panni podunga.", false);
+        return;
+      }
+      $("#set-password-btn").disabled = true;
+      try {
+        const req = setPasswordRequest(DB.baseUrl(), cfg.anonKey, pendingAuth.access_token, password);
+        const res = await fetch(req.url, req.options);
+        const user = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            pendingAuth = null;
+            clearHashFromUrl();
+            showLogin();
+            showMsg("Indha link expired aayiduchu. Muse kitta pudhu email anupa sollunga.", false);
+            return;
+          }
+          throw new Error(user.msg || user.message || ("Password set panna mudiyala (" + res.status + ")"));
+        }
+        let email = user.email || "";
+        if (!email) {
+          try {
+            const me = await fetch(DB.baseUrl() + "/auth/v1/user", {
+              headers: { apikey: cfg.anonKey, Authorization: "Bearer " + pendingAuth.access_token }
+            });
+            if (me.ok) email = (await me.json().catch(() => ({}))).email || "";
+          } catch (err) { /* email label only; session still valid */ }
+        }
+        saveSession({
+          access_token: pendingAuth.access_token,
+          refresh_token: pendingAuth.refresh_token,
+          expires_at: Date.now() + (pendingAuth.expires_in || 3600) * 1000,
+          email
+        });
+        pendingAuth = null;
+        $("#new-password").value = "";
+        $("#confirm-password").value = "";
+        clearHashFromUrl();
+        showAdmin();
+        try { await refreshList(); } catch (err) { showMsg(err.message, false); return; }
+        showMsg("Password set aayiduchu! Login ok — products inga edit pannalam.", true);
+      } catch (err) {
+        showMsg(err.message + " Marubadiyum try pannunga, illa Muse kitta pudhu email anupa sollunga.", false);
+      } finally { $("#set-password-btn").disabled = false; }
+    });
     $("#product-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearMsg();
@@ -376,6 +509,21 @@
       $("#setup-card").hidden = false;
       return;
     }
+    // Email link? Invite/recovery links carry tokens in the hash and
+    // the account may have no password yet — set one before anything.
+    const callback = parseAuthHash(location.hash);
+    if (callback.error) {
+      clearHashFromUrl();
+      showLogin();
+      showMsg("Indha link expired aayiduchu. Muse kitta pudhu email anupa sollunga.", false);
+      return;
+    }
+    if (isPasswordCallback(callback)) {
+      pendingAuth = callback;
+      showSetPassword();
+      showMsg("Email link ok! Pudhu admin password set pannunga.", true);
+      return;
+    }
     session = loadSession();
     ensureFreshSession().then(async (ok) => {
       if (!ok) { showLogin(); return; }
@@ -384,5 +532,5 @@
       catch (e) { showMsg(e.message, false); }
     });
   }
-  init();
+  if (typeof document !== "undefined") init();
 })();
