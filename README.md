@@ -203,6 +203,15 @@ Supabase SQL Editor (idempotent; existing bills become "new").
 Until it runs, orders still list and sales still report, every
 order reads as New, and the status select is disabled with a hint.
 
+Admin tabs (2026-12-30): after login the admin page shows a sticky
+tab bar — Products | Reviews | Coupons | Bills | Orders | Help —
+and only the selected section is visible, so the page stays short
+on the phone. Badges on Reviews / Orders / Help show pending
+reviews, new orders and unread help messages. The last tab is
+remembered on that phone (localStorage `jaara-admin-tab`);
+Products is the default. All data still loads on login whichever
+tab is open. Opening the product form switches to Products;
+viewing a bill from Orders switches to Bills.
 
 Help / contact form (2026-12-30): the shop Help section has a
 trilingual message form (name, phone/WhatsApp number, topic

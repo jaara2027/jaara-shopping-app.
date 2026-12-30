@@ -199,6 +199,57 @@
     $("#set-password-card").hidden = true;
     $("#admin-area").hidden = false;
     $("#who").textContent = session && session.email ? "Login: " + session.email : "";
+    restoreAdminTab();
+    updateTabBadges();
+  }
+
+  // ---------- admin tabs ----------
+  // One section at a time so the phone page stays short. All data
+  // still loads on login regardless of the selected tab.
+  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help"];
+  const TAB_KEY = "jaara-admin-tab";
+  let currentTab = "products";
+  let formOpen = false;
+  const cleanAdminTab = (t) => ADMIN_TABS.includes(String(t || "")) ? String(t) : "products";
+  function tabBadges(reviewRows, helpRows, billRows) {
+    return {
+      reviews: (Array.isArray(reviewRows) ? reviewRows : []).filter((r) => r && !r.approved).length,
+      help: (Array.isArray(helpRows) ? helpRows : []).filter((m) => m && !m.is_read).length,
+      orders: (Array.isArray(billRows) ? billRows : []).filter((b) => b && cleanOrderStatus(b.status) === "new").length
+    };
+  }
+  window.JAARA_ADMIN_TABS = { ADMIN_TABS, cleanAdminTab, tabBadges, TAB_KEY };
+  function updateTabBadges() {
+    const counts = tabBadges(reviews, helpMessages, typeof bills !== "undefined" ? bills : []);
+    [["reviews", counts.reviews], ["orders", counts.orders], ["help", counts.help]].forEach(([name, n]) => {
+      const el = $("#tab-badge-" + name);
+      if (!el) return;
+      el.textContent = n ? String(n) : "";
+      el.classList.toggle("show", n > 0);
+    });
+  }
+  function selectAdminTab(tab, save) {
+    currentTab = cleanAdminTab(tab);
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      const active = btn.dataset.adminTab === currentTab;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+      if (panel.id === "form-card") {
+        panel.hidden = !(currentTab === "products" && formOpen);
+      } else {
+        panel.hidden = panel.dataset.tabPanel !== currentTab;
+      }
+    });
+    if (save !== false) {
+      try { localStorage.setItem(TAB_KEY, currentTab); } catch (e) { /* private mode */ }
+    }
+  }
+  function restoreAdminTab() {
+    let saved = null;
+    try { saved = localStorage.getItem(TAB_KEY); } catch (e) { /* private mode */ }
+    selectAdminTab(cleanAdminTab(saved), false);
   }
   function clearHashFromUrl() {
     try { history.replaceState(null, "", location.pathname + location.search); }
@@ -266,6 +317,7 @@
   function renderReviews() {
     const pending = reviews.filter((r) => !r.approved).length;
     $("#review-pending-count").textContent = pending ? pending + " approve pannanum" : "pending illa";
+    updateTabBadges();
     $("#review-list").innerHTML = reviews.length ? sortReviews(reviews).map((r) => `
       <div class="review">
         <strong>${esc(r.customer_name)}</strong>
@@ -295,6 +347,7 @@
     } catch (e) {
       // Table not created yet (migration not run): products still work.
       reviews = [];
+      updateTabBadges();
       $("#review-pending-count").textContent = "";
       $("#review-list").innerHTML =
         '<p class="hint">Reviews innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
@@ -451,6 +504,7 @@
   function renderHelp() {
     const unread = helpMessages.filter((m) => !m.is_read).length;
     $("#help-unread-count").textContent = unread ? unread + " padikkala" : "ellam padichachu";
+    updateTabBadges();
     $("#help-list").innerHTML = helpMessages.length ? sortHelp(helpMessages).map((m) => {
       const phone = normalizePhone(m.customer_phone);
       return `
@@ -480,6 +534,7 @@
       renderHelp();
     } catch (e) {
       helpMessages = [];
+      updateTabBadges();
       $("#help-unread-count").textContent = "";
       $("#help-list").innerHTML =
         '<p class="hint">Help messages innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
@@ -763,6 +818,7 @@
       } catch (e) { showMsg("Copy panna mudiyala. WhatsApp button use pannunga.", false); }
     });
     box.querySelector("#bill-print-btn").addEventListener("click", () => window.print());
+    selectAdminTab("bills");
     box.scrollIntoView({ behavior: "smooth" });
   }
   function syncBillProductOptions() {
@@ -818,6 +874,7 @@
     const filterEl = $("#order-filter");
     const rows = filterOrders(bills, filterEl ? filterEl.value : "all");
     countEl.textContent = bills.length ? bills.length + " orders" : "order illa";
+    updateTabBadges();
     listEl.innerHTML = rows.length ? rows.map((b) => `
       <div class="order-row">
         <strong>${esc(b.bill_no)}</strong>
@@ -1021,10 +1078,12 @@
     const box = $("#colour-rows");
     box.innerHTML = "";
     (p ? p.colours : []).forEach((c) => box.appendChild(colourRow(c)));
+    formOpen = true;
+    selectAdminTab("products");
     $("#form-card").hidden = false;
     $("#form-card").scrollIntoView({ behavior: "smooth" });
   }
-  const closeForm = () => { $("#form-card").hidden = true; editingId = null; };
+  const closeForm = () => { formOpen = false; $("#form-card").hidden = true; editingId = null; };
 
   async function collectRow() {
     const nameEn = $("#f-name").value.trim();
@@ -1117,6 +1176,12 @@
 
   // ---------- wiring ----------
   function init() {
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        selectAdminTab(btn.dataset.adminTab);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }));
+    restoreAdminTab();
     const select = $("#f-category");
     select.innerHTML = DB.CATEGORIES.map((c) =>
       `<option value="${esc(c.en)}">${esc(c.en)}</option>`).join("");
