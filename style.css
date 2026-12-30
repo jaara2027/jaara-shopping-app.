@@ -221,6 +221,12 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
 .coupon-msg.ok{background:#e5f4ec;color:#1e5c1e}
 .coupon-msg.bad{background:#fdecea;color:#b3261e}
 .summary-row.coupon-row>span:last-child{color:#1c7c4d}
+.staff-login{margin-top:10px;border-top:1px dashed var(--rose-line);padding-top:10px}
+.staff-login-toggle{border:0;background:none;color:var(--plum);font-weight:700;font-size:13px;padding:6px 2px;cursor:pointer;text-decoration:underline}
+.staff-login-form{display:grid;gap:8px;margin-top:6px}
+.staff-login-form input{border:1.5px solid var(--rose-line);border-radius:12px;padding:11px 12px;font-size:16px;background:#fff;color:var(--ink);min-width:0}
+.staff-login-form input:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px rgba(233,30,127,.13)}
+.staff-logged-in{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#fdf3e3;border:1px solid #ecd9ae;color:#6b4e00;border-radius:12px;padding:10px 12px;font-weight:700;font-size:13px;margin-top:6px}
 .minimum-notice{background:#fff4e0;border:1px solid #f0cf9a;color:#7a4d00;border-radius:12px;padding:11px 14px;font-size:13px;font-weight:600;line-height:1.5;text-align:center;margin:0 0 14px}
 .summary .minimum-notice,.order-summary .minimum-notice{margin:12px 0 0;text-align:left}
 .delivery-estimate{font-size:13px;color:var(--muted);margin:10px 0 0}

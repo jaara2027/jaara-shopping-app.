@@ -310,6 +310,21 @@
           <button type="button" class="coupon-remove" id="coupon-remove" data-i18n="removeCoupon">Remove</button>
         </div>
         <p class="coupon-msg" id="coupon-msg" role="status" aria-live="polite" hidden></p>
+        <div class="staff-login" id="staff-login">
+          <button type="button" class="staff-login-toggle" id="staff-login-toggle" data-i18n="employeeLogin">Employee? Login for discount</button>
+          <form class="staff-login-form" id="staff-login-form" hidden>
+            <label class="coupon-label" for="staff-email" data-i18n="employeeEmail">Employee email</label>
+            <input id="staff-email" type="email" autocomplete="username" placeholder="you@example.com">
+            <label class="coupon-label" for="staff-password" data-i18n="employeePassword">Password</label>
+            <input id="staff-password" type="password" autocomplete="current-password">
+            <button type="submit" class="coupon-apply" id="staff-login-btn" data-i18n="employeeLoginBtn">Login</button>
+          </form>
+          <div class="staff-logged-in" id="staff-logged-in" hidden>
+            <span id="staff-logged-in-text"></span>
+            <button type="button" class="coupon-remove" id="staff-logout-btn" data-i18n="employeeLogout">Logout</button>
+          </div>
+          <p class="coupon-msg" id="staff-login-msg" role="status" aria-live="polite" hidden></p>
+        </div>
       </div>
       <div class="total-line"><span data-i18n="total">Total</span><strong id="cart-total">LKR 0</strong></div>
       <p class="tax-note" data-i18n="taxNote">Prices include taxes.</p>

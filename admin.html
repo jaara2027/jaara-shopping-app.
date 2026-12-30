@@ -161,6 +161,11 @@
       </div>
       <p class="hint" id="my-work-today"></p>
     </section>
+    <section class="card" id="my-discount-card" hidden>
+      <h2>Employee discount 🎁</h2>
+      <p class="hint">Neenga shopping pannumbodhu: shop cart-la <strong>Employee? Login for discount</strong> tap panni indha login email + password podunga, apram keezha irukkura code apply pannunga. Code vera yaarukkum solladhinga — login illama andha code work aagaadhu.</p>
+      <div id="my-discount-list"><p class="hint">Discount load aagitu irukku…</p></div>
+    </section>
     <nav class="admin-tabs" id="admin-tabs" aria-label="Admin sections">
       <button type="button" class="admin-tab" data-admin-tab="products" aria-selected="true">Products</button>
       <button type="button" class="admin-tab" data-admin-tab="reviews" aria-selected="false">Reviews <span class="tab-badge" id="tab-badge-reviews"></span></button>
@@ -191,7 +196,7 @@
 
     <section class="card" id="coupons-card" data-tab-panel="coupons">
       <h2>Coupon codes <span class="pill live" id="coupon-count"></span></h2>
-      <p class="hint">Customer cart-la code potta discount varum. <strong>Minimum order LKR 1,500</strong> coupon-ku munnaadi check aagum; <strong>FREE delivery LKR 5,000</strong> coupon discount-ku apram check aagum. Off panna code udane work aagaadhu.</p>
+      <p class="hint">Customer cart-la code potta discount varum. <strong>Minimum order LKR 1,500</strong> coupon-ku munnaadi check aagum; <strong>FREE delivery LKR 5,000</strong> coupon discount-ku apram check aagum. Off panna code udane work aagaadhu. <strong>Employee only</strong> tick panna code employee login panna mattum work aagum (e.g. STAFF10 = 10% off) — customer-ku theriyaadhu, code leak aanaalum login illama use panna mudiyaadhu.</p>
       <form id="coupon-form">
         <div class="row">
           <div>
@@ -219,6 +224,7 @@
             <p class="hint">Empty / 0 = minimum illa. Products total indha amount irundha dhaan code work aagum.</p>
           </div>
         </div>
+        <label class="check"><input type="checkbox" id="c-staff-only"> Employee only 🎁 (employee login panna mattum discount; customer use panna mudiyaadhu)</label>
         <label class="check"><input type="checkbox" id="c-active" checked> Code ON (shop-la work aagum)</label>
         <button type="submit" class="primary" id="coupon-save-btn">Create coupon</button>
       </form>

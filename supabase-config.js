@@ -305,7 +305,10 @@ window.JAARA_DB = (() => {
 
   // ---------- coupon codes ----------
   // Raji creates coupons in admin.html; customers type the code in
-  // the cart. Public can read ACTIVE coupons only (RLS). Discount
+  // the cart. Public can read ACTIVE non-staff coupons only (RLS);
+  // staff-only (employee discount) coupons are invisible to anon
+  // and validate only via the validate_coupon RPC with a staff /
+  // admin login token. Discount
   // comes off the products subtotal. Threshold rules (documented in
   // README + admin hint): minimum order LKR 1,500 is checked on the
   // subtotal BEFORE the coupon, so a coupon never blocks checkout;
@@ -333,7 +336,8 @@ window.JAARA_DB = (() => {
     if (type === "fixed" && value < 1) return null;
     if (!Number.isFinite(min) || min < 0) return null;
     return { code, discount_type: type, discount_value: value,
-             min_subtotal: min, active: v.active !== false };
+             min_subtotal: min, active: v.active !== false,
+             staff_only: v.staff_only === true || v.staffOnly === true };
   }
   function mapCoupon(row) {
     if (!row || typeof row !== "object") return null;
@@ -342,6 +346,7 @@ window.JAARA_DB = (() => {
     return { id: String(row.id || ""), code: clean.code,
              discountType: clean.discount_type, discountValue: clean.discount_value,
              minSubtotal: clean.min_subtotal, active: row.active !== false,
+             staffOnly: clean.staff_only,
              createdAt: String(row.created_at || "") };
   }
   const findCoupon = (coupons, code) => {
@@ -355,7 +360,7 @@ window.JAARA_DB = (() => {
     const c = mapCoupon(coupon && coupon.discountType
       ? { code: coupon.code, discount_type: coupon.discountType,
           discount_value: coupon.discountValue, min_subtotal: coupon.minSubtotal,
-          active: coupon.active }
+          active: coupon.active, staff_only: coupon.staffOnly === true }
       : coupon);
     const sub = Math.max(0, Math.round(Number(subtotal) || 0));
     if (!c) return { ok: false, discount: 0, reason: "invalid" };
@@ -388,6 +393,31 @@ window.JAARA_DB = (() => {
     } finally {
       if (timer) clearTimeout(timer);
     }
+  }
+  // Validate ONE coupon code through the security-definer RPC.
+  // The database returns the coupon only when it is active AND
+  // (not staff-only OR the caller's token belongs to staff/admin),
+  // so a leaked employee code is useless without an employee
+  // login, and staff codes can never be listed by the public.
+  // Returns the mapped coupon, or null when invalid / not allowed.
+  // Throws on HTTP/network error (e.g. RPC not migrated yet) so
+  // the caller can fall back to the public coupon list.
+  async function validateCouponRpc(code, accessToken, fetchFn) {
+    if (!isConfigured()) throw new Error("Supabase not configured");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("fetch unavailable");
+    const res = await doFetch(baseUrl() + "/rest/v1/rpc/validate_coupon", {
+      method: "POST",
+      headers: { apikey: config().anonKey,
+                 Authorization: "Bearer " + (accessToken || config().anonKey),
+                 "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ p_code: normalizeCouponCode(code) })
+    });
+    if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
+    const row = await res.json();
+    if (!row || typeof row !== "object") return null;
+    const mapped = mapCoupon({ ...row, active: true });
+    return mapped && mapped.active ? mapped : null;
   }
 
 
@@ -467,6 +497,6 @@ window.JAARA_DB = (() => {
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview,
            normalizeCouponCode, cleanCouponInput, mapCoupon, findCoupon,
-           validateCoupon, couponDiscount, fetchActiveCoupons,
+           validateCoupon, couponDiscount, fetchActiveCoupons, validateCouponRpc,
            HELP_TOPICS, cleanHelpInput, submitHelpMessage };
 })();

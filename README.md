@@ -163,12 +163,29 @@ LKR 5,000 is checked AFTER the coupon discount, so e.g. LKR 5,000
 with a 10% coupon becomes LKR 4,500 + LKR 450 delivery. A fixed
 discount never exceeds the subtotal. If the cart drops below a
 coupon's own minimum, the coupon is removed with a message.
-Public read is active coupons only (RLS); switching a code off in
-admin stops it working. This needs the `coupons` table: run
-`supabase-coupons-migration.sql` once in the Supabase SQL Editor
-(idempotent, touches no existing rows). Until it runs the shop
-works as before with no coupons, but applying a code and the
-admin Coupons list need the table, so run it first.
+Public read is active non-staff coupons only (RLS); switching a
+code off in admin stops it working. This needs the `coupons`
+table: run `supabase-coupons-migration.sql` once in the Supabase
+SQL Editor (idempotent, touches no existing rows). Until it runs
+the shop works as before with no coupons, but applying a code and
+the admin Coupons list need the table, so run it first.
+
+Employee-only discount (2026-12-30): ticking "Employee only" when
+creating a coupon (e.g. STAFF10 = 10% off; Raji sets the %, no
+code is seeded) makes a staff-only coupon. It is invisible to
+customers/anon in the API and validates only through the
+security-definer `validate_coupon` RPC when the shopper is logged
+in as staff/admin — the cart has an "Employee? Login for
+discount" form using the same employee email/password as
+admin.html (session in localStorage `jaara-shop-staff-session`,
+separate from the admin session; logout removes an applied staff
+coupon). A leaked code without an employee login gets the same
+"not valid" answer as an unknown code. Employees see their code
+in the admin "Employee discount" card; staff can read active
+coupons but never create/edit/delete them. Needs
+`supabase-staff-coupon-migration.sql` run once BEFORE publishing
+(idempotent, no seed); until then public coupons work as before
+and staff codes simply do not exist. SW jaara-pwa-v38.
 
 Bills / invoices (2026-12-29): the admin page "Bills" section
 makes one bill per WhatsApp order in about a minute — customer

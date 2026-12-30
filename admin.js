@@ -21,6 +21,7 @@
   let myWorkSessions = []; // own work_sessions rows (employee view)
   let workTimer = null;    // elapsed-time ticker for open session
   let myWorktimeEnabled = false; // part-time only (hourly_rate set); permanent = card hidden
+  let myStaffCoupons = []; // active staff-only coupons (employee view)
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -314,6 +315,7 @@
     $("#no-access-card").hidden = allowed.length > 0;
     const employee = userRole === "employee";
     $("#my-work-card").hidden = !(employee && myWorktimeEnabled);
+    $("#my-discount-card").hidden = !employee;
     $("#sales-report").hidden = employee;
     $("#top-products").hidden = employee;
     $("#orders-title").textContent = employee ? "Orders 📦" : "Orders & sales 📊";
@@ -353,8 +355,10 @@
   }
   async function refreshList() {
     if (userRole === "employee") {
-      // Orders + Help + own work time only: never fetch the rest.
+      // Orders + Help + own work time + own discount only:
+      // never fetch the rest.
       await refreshMyWork();
+      await refreshMyDiscount();
       await refreshBills();
       await refreshHelp();
       return;
@@ -456,6 +460,7 @@
   const couponLabel = (c) => c.discount_type === "percent"
     ? c.discount_value + "% off" : money(c.discount_value) + " off";
   const couponPatch = (active) => ({ active: active === true });
+  const isStaffCoupon = (c) => !!(c && (c.staff_only === true || c.staffOnly === true));
   // Tanglish validation message, or "" when the input is fine.
   function couponError(input) {
     const v = input || {};
@@ -475,7 +480,7 @@
       return "Minimum order 0 illa adhuku mela irukkanum.";
     return "";
   }
-  window.JAARA_ADMIN_COUPONS = { couponLabel, couponPatch, couponError };
+  window.JAARA_ADMIN_COUPONS = { couponLabel, couponPatch, couponError, isStaffCoupon };
   function renderCoupons() {
     const on = coupons.filter((c) => c.active).length;
     $("#coupon-count").textContent = coupons.length
@@ -483,7 +488,7 @@
     $("#coupon-list").innerHTML = coupons.length ? coupons.map((c) => `
       <div class="coupon">
         <code>${esc(c.code)}</code>
-        <span class="pill ${c.active ? "live" : "off"}">${c.active ? "ON — shop-la work aagum" : "OFF"}</span><br>
+        <span class="pill ${c.active ? "live" : "off"}">${c.active ? "ON — shop-la work aagum" : "OFF"}</span>${isStaffCoupon(c) ? ' <span class="pill pending">Employee only 🎁</span>' : ""}<br>
         <small>${esc(couponLabel(c))}${Number(c.min_subtotal) > 0
           ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}</small>
         <div class="top-actions">
@@ -515,7 +520,8 @@
       discount_type: $("#c-type").value,
       discount_value: $("#c-value").value,
       min_subtotal: $("#c-min").value,
-      active: $("#c-active").checked
+      active: $("#c-active").checked,
+      staff_only: $("#c-staff-only").checked
     };
     const error = couponError(input);
     if (error) { showMsg(error, false); return; }
@@ -531,9 +537,11 @@
         body: JSON.stringify(row)
       });
       $("#c-code").value = ""; $("#c-value").value = ""; $("#c-min").value = "";
-      $("#c-active").checked = true;
+      $("#c-active").checked = true; $("#c-staff-only").checked = false;
       await refreshCoupons();
-      showMsg("Coupon " + row.code + " create aayiduchu! Customer cart-la use pannalam.", true);
+      showMsg(row.staff_only
+        ? "Employee coupon " + row.code + " create aayiduchu! Employee login panna mattum discount varum."
+        : "Coupon " + row.code + " create aayiduchu! Customer cart-la use pannalam.", true);
     } catch (e) {
       showMsg(/duplicate|unique/i.test(e.message)
         ? row.code + " code already irukku. Vera code podunga." : e.message, false);
@@ -563,6 +571,30 @@
     } catch (e) { showMsg(e.message, false); }
   }
 
+
+  // Employee view: own discount codes. RLS lets staff read active
+  // staff-only coupons; customers/anon never see them.
+  function renderMyDiscount() {
+    $("#my-discount-list").innerHTML = myStaffCoupons.length
+      ? myStaffCoupons.map((c) => `
+      <div class="coupon">
+        <code>${esc(c.code)}</code>
+        <span class="pill pending">Employee only 🎁</span><br>
+        <small>${esc(couponLabel(c))}${Number(c.min_subtotal) > 0
+          ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}</small>
+      </div>`).join("")
+      : '<p class="hint">Innum employee discount set pannala. Raji kitta kelunga.</p>';
+  }
+  async function refreshMyDiscount() {
+    try {
+      const rows = await api("/rest/v1/coupons?select=*&active=eq.true&staff_only=eq.true&order=created_at.asc");
+      myStaffCoupons = Array.isArray(rows) ? rows.filter(isStaffCoupon) : [];
+    } catch (e) {
+      // Migration not run yet: card shows the empty hint, rest works.
+      myStaffCoupons = [];
+    }
+    renderMyDiscount();
+  }
 
   // ---------- help messages inbox ----------
   // Customer help-form messages land here only; Raji's email is
@@ -1885,6 +1917,7 @@
       saveSession(null);
       userRole = null;
       myWorktimeEnabled = false;
+      myStaffCoupons = [];
       closeForm();
       showLogin();
       showMsg("Logout aayiduchu.", true);
