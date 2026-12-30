@@ -558,7 +558,47 @@ window.JAARA_DB = (() => {
   // Defaults = values live before the settings table existed.
   // Shop falls back to these if the table is missing / offline,
   // so checkout never breaks.
-  const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500 };
+  const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500, festivalDates: {} };
+  // Festival date overrides (admin Settings): { id: ["YYYY-MM-DD"] }.
+  // Also accepts admin textarea lines "eid-ul-fitr 2028-02-28".
+  // Returns {} for empty, null for a bad line/value (admin input),
+  // so the shop can fail safe to built-in dates.
+  function cleanFestivalDates(input) {
+    const out = {};
+    const add = (id, date) => {
+      id = String(id || "").trim().toLowerCase();
+      date = String(date || "").trim();
+      if (!/^[a-z0-9][a-z0-9-]{0,60}$/.test(id)) return false;
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+      if (!m) return false;
+      const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+      if (d.getUTCFullYear() !== +m[1] || d.getUTCMonth() !== +m[2] - 1 || d.getUTCDate() !== +m[3]) return false;
+      if (+m[1] < 2026 || +m[1] > 2100) return false;
+      out[id] = out[id] || [];
+      if (!out[id].includes(date)) out[id].push(date);
+      return true;
+    };
+    if (input === null || input === undefined || input === "") return {};
+    if (typeof input === "string") {
+      for (const line of input.split(/\r?\n/)) {
+        const t = line.trim();
+        if (!t) continue;
+        const parts = t.split(/[\s,=]+/).filter(Boolean);
+        if (parts.length !== 2 || !add(parts[0], parts[1])) return null;
+      }
+    } else if (typeof input === "object" && !Array.isArray(input)) {
+      for (const [id, dates] of Object.entries(input)) {
+        const list = Array.isArray(dates) ? dates : [dates];
+        for (const date of list) if (!add(id, date)) return null;
+      }
+    } else return null;
+    Object.values(out).forEach((list) => list.sort());
+    return Object.keys(out).length > 100 ? null : out;
+  }
+  const festivalDatesToText = (input) => {
+    const clean = cleanFestivalDates(input) || {};
+    return Object.entries(clean).flatMap(([id, dates]) => dates.map((d) => `${id} ${d}`)).join("\n");
+  };
   function cleanShopSettings(input) {
     const v = input && typeof input === "object" ? input : {};
     const pick = (camel, snake, dflt) => {
@@ -569,7 +609,9 @@ window.JAARA_DB = (() => {
     return {
       deliveryFee: pick("deliveryFee", "delivery_fee", DEFAULT_SHOP_SETTINGS.deliveryFee),
       freeDeliveryThreshold: pick("freeDeliveryThreshold", "free_delivery_threshold", DEFAULT_SHOP_SETTINGS.freeDeliveryThreshold),
-      minOrder: pick("minOrder", "min_order", DEFAULT_SHOP_SETTINGS.minOrder)
+      minOrder: pick("minOrder", "min_order", DEFAULT_SHOP_SETTINGS.minOrder),
+      festivalDates: cleanFestivalDates(
+        v.festivalDates !== undefined ? v.festivalDates : v.festival_dates) || {}
     };
   }
   // Admin form validation: all three whole numbers >= 0.
@@ -583,6 +625,10 @@ window.JAARA_DB = (() => {
       if (!Number.isInteger(n) || n < 0 || n > 10000000) return null;
       out[key] = n;
     }
+    const festivalDates = cleanFestivalDates(
+      v.festivalDates !== undefined ? v.festivalDates : v.festival_dates);
+    if (festivalDates === null) return null;
+    out.festivalDates = festivalDates;
     return out;
   }
   async function fetchShopSettings(fetchFn, timeoutMs) {
@@ -654,5 +700,5 @@ window.JAARA_DB = (() => {
            cleanCouponDate, colomboToday, couponDateStatus,
            validateCoupon, couponDiscount, fetchActiveCoupons, validateCouponRpc,
            HELP_TOPICS, cleanHelpInput, submitHelpMessage,
-           DEFAULT_SHOP_SETTINGS, cleanShopSettings, cleanShopSettingsInput, fetchShopSettings };
+           DEFAULT_SHOP_SETTINGS, cleanShopSettings, cleanShopSettingsInput, fetchShopSettings, cleanFestivalDates, festivalDatesToText };
 })();

@@ -438,7 +438,7 @@ automatically within a few minutes.
 - No external fonts or libraries are used, so the shop works offline
   after the first visit (except WhatsApp links, which need internet).
 
-## Festival calendar — yearly update needed
+## Festival calendar — automatic through 2035, admin-editable
 Fixed-date festivals (New Year Jan 1, Independence Day Feb 4,
 Valentine's Feb 14, Women's Day Mar 8, Earth Day Apr 22, May Day
 May 1, Halloween Oct 31, Christmas Eve/Day Dec 24–25, New Year's
@@ -453,10 +453,19 @@ Sinhala & Tamil New Year Apr 13–14, Bak Poya Apr 20, Eid-ul-Adha
 May 17, Vesak May 19–20, Poson Jun 18, Esala Poya Jul 18,
 Milad-un-Nabi Aug 15, Nikini Poya Aug 16, Binara Poya Sep 15,
 Vap Poya Oct 15, Deepavali Oct 28, Il Poya Nov 13, Unduvap Poya
-Dec 13. **Each year, add the next year's movable dates** (Eid,
-Vesak/Poya, Deepavali, Easter, Chinese New Year, Pongal, Sinhala &
-Tamil New Year, Shivaratri, Milad-un-Nabi) from the Sri Lanka
-Gazette holiday list; Eid can shift ±1 day with moon sighting.
+Dec 13. Movable dates for **2028–2035 are also built in**
+(`MOVABLE_FESTIVAL_DATES` in `app.js`, calendar estimates: Eid/
+Milad Umm al-Qura +1 day for Sri Lanka moon sighting, Poya from
+full moons, Deepavali/Shivaratri Hindu tables, Easter computed),
+so the banner runs for years with no coding and no Muse.
+Official Gazette / moon sighting can still shift Eid/Poya by
+±1 day: Raji corrects it in **Admin → Settings → Festival
+dates** with one line per date, e.g. `eid-ul-fitr 2028-02-28`
+(stored in `shop_settings.festival_dates` jsonb, migration
+`supabase-festival-dates-migration.sql`; small text, no storage
+issue). An override replaces that festival's built-in date that
+year only; empty = automatic. After 2035, add more years in
+`MOVABLE_FESTIVAL_DATES` or use the admin field.
 
 Photo search (2026-12-30): camera button beside search; customer
 picks a photo, similar-colour products rank first in the grid with
@@ -487,4 +496,4 @@ canvas, no AI/API/cost. It is NOT background removal: the
 background stays, only the light improves (hint says so in
 Tanglish). Before/after preview with "Azhagu photo use pannunga"
 or "Original use pannunga"; the chosen version is uploaded on
-save. Service worker jaara-pwa-v47.
+save. Service worker jaara-pwa-v48.

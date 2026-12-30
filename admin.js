@@ -532,10 +532,12 @@
   // ---------- shop settings (admin only) ----------
   let shopSettings = null;
   function renderSettings() {
-    const v = shopSettings || (DB.DEFAULT_SHOP_SETTINGS || { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500 });
+    const v = shopSettings || (DB.DEFAULT_SHOP_SETTINGS || { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500, festivalDates: {} });
     $("#s-delivery-fee").value = v.deliveryFee;
     $("#s-free-threshold").value = v.freeDeliveryThreshold;
     $("#s-min-order").value = v.minOrder;
+    const festBox = $("#s-festival-dates");
+    if (festBox) festBox.value = DB.festivalDatesToText ? DB.festivalDatesToText(v.festivalDates) : "";
     const billDelivery = $("#b-delivery");
     if (billDelivery && shopSettings) billDelivery.value = v.deliveryFee;
     $("#settings-status").textContent = shopSettings
@@ -556,15 +558,16 @@
     const clean = DB.cleanShopSettingsInput({
       deliveryFee: $("#s-delivery-fee").value,
       freeDeliveryThreshold: $("#s-free-threshold").value,
-      minOrder: $("#s-min-order").value
+      minOrder: $("#s-min-order").value,
+      festivalDates: $("#s-festival-dates") ? $("#s-festival-dates").value : ""
     });
-    if (!clean) { showMsg("Settings sariya podunga: ellaame 0 illa adhuku mela whole number venum.", false); return; }
+    if (!clean) { showMsg("Settings sariya podunga: number ellaame 0 illa adhuku mela whole number venum. Festival date line ipdi venum: eid-ul-fitr 2028-02-28", false); return; }
     const btn = $("#settings-save-btn"); btn.disabled = true;
     try {
       await api("/rest/v1/shop_settings?id=eq.1", {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ delivery_fee: clean.deliveryFee, free_delivery_threshold: clean.freeDeliveryThreshold, min_order: clean.minOrder })
+        body: JSON.stringify({ delivery_fee: clean.deliveryFee, free_delivery_threshold: clean.freeDeliveryThreshold, min_order: clean.minOrder, festival_dates: clean.festivalDates })
       });
       shopSettings = clean;
       renderSettings();

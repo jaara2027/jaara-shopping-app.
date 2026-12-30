@@ -437,6 +437,9 @@
         <label for="s-min-order">Minimum order (LKR)</label>
         <input type="number" id="s-min-order" min="0" step="1" placeholder="e.g. 1500" required>
         <p class="hint">Products total (coupon-ku munnaadi) indha amount-ku keela irundha checkout mudiyaadhu. 0 potta minimum illa.</p>
+        <label for="s-festival-dates">Festival dates 🎉 (date maarina mattum)</label>
+        <textarea id="s-festival-dates" rows="4" placeholder="eid-ul-fitr 2028-02-28"></textarea>
+        <p class="hint">Festival wish 2035 varaikkum automatic varum. Official date (Gazette / moon sighting) oru naal maarina, inga oru line podunga: <strong>festival-id YYYY-MM-DD</strong>. Example: eid-ul-fitr 2028-02-28. Ids: thai-pongal, chinese-new-year, maha-shivaratri, eid-ul-fitr, good-friday, easter, sinhala-tamil-new-year, eid-ul-adha, vesak, poson, milad-un-nabi, deepavali, duruthu-poya, navam-poya, medin-poya, bak-poya, esala-poya, nikini-poya, binara-poya, vap-poya, il-poya, unduvap-poya. Empty-na automatic date dhaan. Storage prachanai illa — chinna text dhaan.</p>
         <button type="submit" class="primary" id="settings-save-btn">Save settings</button>
       </form>
       <p class="hint" id="settings-status">Settings load aagitu irukku…</p>
