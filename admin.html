@@ -151,6 +151,16 @@
       <h2>Permission illa 🔒</h2>
       <p class="hint">Indha email-ku admin / employee permission set pannala. Raji kitta sollunga — Employees tab-la unga login email add pannanum.</p>
     </section>
+    <section class="card" id="my-work-card" hidden>
+      <h2>My work time ⏰</h2>
+      <p class="hint">Velai start pannumbodhu <strong>Work start</strong>, mudiyumbodhu <strong>Work stop</strong> tap pannunga. Hours automatic-a save aagum.</p>
+      <p class="hint" id="my-work-status" style="font-size:17px;color:var(--plum);font-weight:700">Work time load aagitu irukku…</p>
+      <div class="top-actions">
+        <button type="button" class="primary" id="work-start-btn" style="flex:1">▶ Work start</button>
+        <button type="button" class="primary" id="work-stop-btn" style="flex:1" hidden>⏹ Work stop</button>
+      </div>
+      <p class="hint" id="my-work-today"></p>
+    </section>
     <nav class="admin-tabs" id="admin-tabs" aria-label="Admin sections">
       <button type="button" class="admin-tab" data-admin-tab="products" aria-selected="true">Products</button>
       <button type="button" class="admin-tab" data-admin-tab="reviews" aria-selected="false">Reviews <span class="tab-badge" id="tab-badge-reviews"></span></button>
@@ -344,6 +354,18 @@
             <input type="date" id="e-joined">
           </div>
         </div>
+        <div class="row">
+          <div>
+            <label for="e-hourly-rate">Hourly salary (LKR / hour, optional)</label>
+            <input type="number" id="e-hourly-rate" min="0" step="1" placeholder="e.g. 300">
+            <p class="hint">Part-time / student-ku: 1 hour velai-ku evlo. Work time report-la hours × indha rate = salary varum.</p>
+          </div>
+          <div>
+            <label for="e-login-email">Login email (work time link)</label>
+            <input type="email" id="e-login-email" maxlength="120" placeholder="e.g. kumar@example.com" autocomplete="off">
+            <p class="hint">Employee login email inga podunga — avanga Work start/stop hours indha peru kooda serndhu report-la varum. Keela "Employee login"-layum adhe email add pannanum.</p>
+          </div>
+        </div>
         <label for="e-notes">Notes (optional)</label>
         <textarea id="e-notes" maxlength="500" placeholder="e.g. Weekdays mattum varuvaanga"></textarea>
         <label class="check"><input type="checkbox" id="e-active" checked> Ippo velai seiraanga (active)</label>
@@ -354,8 +376,15 @@
         <button type="button" class="small" id="refresh-employees-btn">Refresh employees</button>
       </div>
       <div id="employee-list"><p class="hint">Employees load aagitu irukku…</p></div>
+      <h2 style="margin-top:22px">Work time report ⏰</h2>
+      <p class="hint">Indha maasam ovvorutharum evlo hours velai senjanga, <strong>hours × hourly salary = koduka vendiya salary</strong>. Open session (Work stop pannala) ippo varaikkum hours serndhu varum. Thappana session irundha <strong>End now</strong> illa <strong>Delete</strong> pannalam.</p>
+      <div class="top-actions">
+        <button type="button" class="small" id="refresh-work-btn">Refresh work time</button>
+      </div>
+      <div id="work-report"><p class="hint">Work time load aagitu irukku…</p></div>
+      <div id="work-session-list"></div>
       <h2 style="margin-top:22px">Employee login 🔐</h2>
-      <p class="hint">Employee-ku thani login kodukalam. Avanga <strong>Orders + Help mattum</strong> paapanga, order status maathalam, help-ku reply pannalam. Products add/edit, Bills, Reviews, Coupons, salary, sales total — <strong>paaka mudiyaadhu</strong>. Database level-layum lock irukku.</p>
+      <p class="hint">Employee-ku thani login kodukalam. Avanga <strong>Orders + Help + My work time mattum</strong> paapanga, order status maathalam, help-ku reply pannalam, Work start/stop pannalam. Products add/edit, Bills, Reviews, Coupons, salary, sales total — <strong>paaka mudiyaadhu</strong>. Database level-layum lock irukku.</p>
       <p class="hint"><strong>Steps:</strong> 1) Employee login email inga add pannunga — invitation email <strong>thanaaga</strong> pogum. 2) Employee email link-la password set panni, jaara.lk/admin.html-la login pannuvanga. Avlo dhaan! Login nirutha inga <strong>Remove</strong> tap pannunga.</p>
       <form id="staff-login-form">
         <label for="staff-email">Employee login email</label>

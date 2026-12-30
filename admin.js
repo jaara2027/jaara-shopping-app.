@@ -17,6 +17,9 @@
   let editingEmployeeId = null;
   let userRole = null;     // "admin" | "employee" | null (unknown = no access)
   let staffLogins = [];    // staff_users rows (admin manages these)
+  let workSessions = [];   // all work_sessions rows (admin report)
+  let myWorkSessions = []; // own work_sessions rows (employee view)
+  let workTimer = null;    // elapsed-time ticker for open session
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -309,6 +312,7 @@
     $("#admin-tabs").hidden = !allowed.length;
     $("#no-access-card").hidden = allowed.length > 0;
     const employee = userRole === "employee";
+    $("#my-work-card").hidden = !employee;
     $("#sales-report").hidden = employee;
     $("#top-products").hidden = employee;
     $("#orders-title").textContent = employee ? "Orders 📦" : "Orders & sales 📊";
@@ -348,7 +352,8 @@
   }
   async function refreshList() {
     if (userRole === "employee") {
-      // Orders + Help only: never even fetch the rest.
+      // Orders + Help + own work time only: never fetch the rest.
+      await refreshMyWork();
       await refreshBills();
       await refreshHelp();
       return;
@@ -648,9 +653,13 @@
     const salaryRaw = String(v.monthly_salary == null ? "" : v.monthly_salary).trim();
     const salary = salaryRaw === "" ? null : Math.round(Number(salaryRaw));
     const joined = String(v.joined_date || "").trim();
+    const rateRaw = String(v.hourly_rate == null ? "" : v.hourly_rate).trim();
+    const loginEmail = String(v.login_email || "").trim().toLowerCase().slice(0, 120);
     return {
       name, phone, role,
       monthly_salary: salary,
+      hourly_rate: rateRaw === "" ? null : Math.round(Number(rateRaw)),
+      login_email: loginEmail || null,
       joined_date: /^\d{4}-\d{2}-\d{2}$/.test(joined) ? joined : null,
       active: v.active !== false,
       notes: String(v.notes || "").trim().slice(0, 500)
@@ -668,6 +677,12 @@
     const joined = String(v.joined_date || "").trim();
     if (joined && !/^\d{4}-\d{2}-\d{2}$/.test(joined))
       return "Join panna date sariya podunga, illa empty vidunga.";
+    const rateRaw = String(v.hourly_rate == null ? "" : v.hourly_rate).trim();
+    if (rateRaw !== "" && (!Number.isFinite(Number(rateRaw)) || Number(rateRaw) < 0))
+      return "Hourly salary LKR amount sariya podunga, illa empty vidunga.";
+    const loginEmail = String(v.login_email || "").trim();
+    if (loginEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail))
+      return "Login email sariya podunga (e.g. kumar@example.com), illa empty vidunga.";
     return "";
   }
   // Monthly salary bill: active employees only, missing salary = 0.
@@ -695,7 +710,7 @@
         <strong>${esc(e.name)}</strong>
         <span class="pill ${e.active !== false ? "live" : "off"}">${e.active !== false ? "Active" : "Inactive"}</span>
         <span class="pill">${esc(employeeRoleLabel(e.role))}</span><br>
-        <small>${esc(e.phone || "")}${e.monthly_salary != null ? " • Salary " + money(e.monthly_salary) + " / maasam" : ""}${e.joined_date ? " • Join: " + esc(e.joined_date) : ""}</small>
+        <small>${esc(e.phone || "")}${e.monthly_salary != null ? " • Salary " + money(e.monthly_salary) + " / maasam" : ""}${e.hourly_rate != null ? " • " + money(e.hourly_rate) + " / hour" : ""}${e.login_email ? " • Login: " + esc(e.login_email) : ""}${e.joined_date ? " • Join: " + esc(e.joined_date) : ""}</small>
         ${e.notes ? `<p>${esc(e.notes)}</p>` : ""}
         <div class="top-actions">
           ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
@@ -718,6 +733,7 @@
     try {
       employees = await api("/rest/v1/employees?select=*&order=created_at.desc&limit=500");
       renderEmployees();
+      await refreshWorkSessions();
       await refreshStaffLogins();
     } catch (e) {
       employees = [];
@@ -729,7 +745,7 @@
   }
   function resetEmployeeForm() {
     editingEmployeeId = null;
-    ["#e-name", "#e-phone", "#e-role-text", "#e-salary", "#e-joined", "#e-notes"]
+    ["#e-name", "#e-phone", "#e-role-text", "#e-salary", "#e-hourly-rate", "#e-login-email", "#e-joined", "#e-notes"]
       .forEach((sel) => { $(sel).value = ""; });
     $("#e-role").value = "packing";
     $("#e-active").checked = true;
@@ -746,6 +762,8 @@
     if (EMPLOYEE_ROLES.includes(role)) { $("#e-role").value = role; $("#e-role-text").value = ""; }
     else { $("#e-role").value = "other"; $("#e-role-text").value = e.role || ""; }
     $("#e-salary").value = e.monthly_salary == null ? "" : e.monthly_salary;
+    $("#e-hourly-rate").value = e.hourly_rate == null ? "" : e.hourly_rate;
+    $("#e-login-email").value = e.login_email || "";
     $("#e-joined").value = e.joined_date || "";
     $("#e-notes").value = e.notes || "";
     $("#e-active").checked = e.active !== false;
@@ -757,7 +775,8 @@
     const input = {
       name: $("#e-name").value, phone: $("#e-phone").value,
       role: $("#e-role").value, role_text: $("#e-role-text").value,
-      monthly_salary: $("#e-salary").value, joined_date: $("#e-joined").value,
+      monthly_salary: $("#e-salary").value, hourly_rate: $("#e-hourly-rate").value,
+      login_email: $("#e-login-email").value, joined_date: $("#e-joined").value,
       notes: $("#e-notes").value, active: $("#e-active").checked
     };
     const error = employeeError(input);
@@ -919,6 +938,210 @@
         { method: "DELETE" });
       await refreshStaffLogins();
       showMsg("Employee login remove panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+
+  // ---------- work time + hourly salary ----------
+  // Employee clocks in/out from "My work time" (own rows only,
+  // RLS + guard trigger: no back-dating, no deleting, a finished
+  // session cannot reopen). Admin sees the month report in the
+  // Employees tab: hours x hourly_rate = pay due, matched by
+  // employees.login_email. A session counts in the month it
+  // started; an open session counts up to now.
+  const sessionStartMs = (w) => Date.parse((w && w.started_at) || "");
+  const isOpenSession = (w) => !!(w && !w.ended_at && Number.isFinite(sessionStartMs(w)));
+  function sessionHours(w, nowMs) {
+    const start = sessionStartMs(w);
+    if (!Number.isFinite(start)) return 0;
+    const end = w.ended_at ? Date.parse(w.ended_at)
+      : (Number.isFinite(nowMs) ? nowMs : Date.now());
+    if (!Number.isFinite(end) || end <= start) return 0;
+    return (end - start) / 3600000;
+  }
+  const formatHours = (h) => {
+    const mins = Math.round(Math.max(0, Number(h) || 0) * 60);
+    return Math.floor(mins / 60) + "h " + String(mins % 60).padStart(2, "0") + "m";
+  };
+  const sameLocalDay = (ms, now) => {
+    const d = new Date(ms);
+    return d.getFullYear() === now.getFullYear() &&
+      d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+  };
+  function todayHours(sessions, nowMs) {
+    const now = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
+    return (Array.isArray(sessions) ? sessions : [])
+      .filter((w) => Number.isFinite(sessionStartMs(w)) && sameLocalDay(sessionStartMs(w), now))
+      .reduce((sum, w) => sum + sessionHours(w, now.getTime()), 0);
+  }
+  // Month report rows: one per employee (by login_email) plus any
+  // session email not linked to an employee record yet (rate/pay
+  // unknown until Raji links it in the employee form).
+  function monthWorkReport(employeeRows, sessions, nowMs) {
+    const now = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
+    const rows = new Map();
+    (Array.isArray(employeeRows) ? employeeRows : []).forEach((e) => {
+      const email = String((e && e.login_email) || "").trim().toLowerCase();
+      if (!email) return;
+      rows.set(email, { name: e.name || email, email,
+        rate: e.hourly_rate == null ? null : Math.max(0, Math.round(Number(e.hourly_rate) || 0)),
+        hours: 0, pay: null, open: false, linked: true });
+    });
+    (Array.isArray(sessions) ? sessions : []).forEach((w) => {
+      const start = sessionStartMs(w);
+      if (!Number.isFinite(start)) return;
+      const d = new Date(start);
+      if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return;
+      const email = String((w && w.employee_email) || "").trim().toLowerCase();
+      if (!email) return;
+      if (!rows.has(email))
+        rows.set(email, { name: email, email, rate: null, hours: 0,
+          pay: null, open: false, linked: false });
+      const row = rows.get(email);
+      row.hours += sessionHours(w, now.getTime());
+      if (isOpenSession(w)) row.open = true;
+    });
+    const out = [...rows.values()];
+    out.forEach((r) => { r.pay = r.rate == null ? null : Math.round(r.hours * r.rate); });
+    return out.sort((a, b) => b.hours - a.hours || String(a.name).localeCompare(String(b.name)));
+  }
+  window.JAARA_ADMIN_WORKTIME = { sessionHours, formatHours, isOpenSession,
+    todayHours, monthWorkReport };
+
+  const fmtSessionTime = (iso) => {
+    const d = new Date(iso || "");
+    return Number.isFinite(d.getTime())
+      ? d.toLocaleString("en-LK", { day: "numeric", month: "short",
+          hour: "numeric", minute: "2-digit" }) : "";
+  };
+  function renderMyWork() {
+    const open = myWorkSessions.find(isOpenSession) || null;
+    $("#work-start-btn").hidden = !!open;
+    $("#work-stop-btn").hidden = !open;
+    $("#my-work-status").textContent = open
+      ? "▶ Velai nadakkudhu — start: " + fmtSessionTime(open.started_at) +
+        " (" + formatHours(sessionHours(open)) + ")"
+      : "Velai start pannala. Start pannumbodhu Work start tap pannunga.";
+    $("#my-work-today").textContent =
+      "Indhaiku total: " + formatHours(todayHours(myWorkSessions));
+    if (workTimer) { clearInterval(workTimer); workTimer = null; }
+    if (open) workTimer = setInterval(() => {
+      const el = $("#my-work-status");
+      if (el && userRole === "employee")
+        el.textContent = "▶ Velai nadakkudhu — start: " + fmtSessionTime(open.started_at) +
+          " (" + formatHours(sessionHours(open)) + ")";
+    }, 30000);
+  }
+  async function refreshMyWork() {
+    try {
+      myWorkSessions = await api(
+        "/rest/v1/work_sessions?select=*&order=started_at.desc&limit=100");
+    } catch (e) {
+      myWorkSessions = [];
+      $("#my-work-status").textContent =
+        "Work time innum set aagala. Raji kitta sollunga.";
+      $("#work-start-btn").hidden = true;
+      $("#work-stop-btn").hidden = true;
+      return;
+    }
+    renderMyWork();
+  }
+  async function startWork() {
+    const btn = $("#work-start-btn");
+    btn.disabled = true;
+    try {
+      await api("/rest/v1/work_sessions", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ employee_email: String(session.email || "").toLowerCase() })
+      });
+      await refreshMyWork();
+      showMsg("Work start aayiduchu ⏰ Mudiyumbodhu Work stop tap pannunga.", true);
+    } catch (e) {
+      await refreshMyWork();
+      showMsg(e.message, false);
+    } finally { btn.disabled = false; }
+  }
+  async function stopWork() {
+    const open = myWorkSessions.find(isOpenSession);
+    if (!open) { await refreshMyWork(); return; }
+    const btn = $("#work-stop-btn");
+    btn.disabled = true;
+    try {
+      await api("/rest/v1/work_sessions?id=eq." + encodeURIComponent(open.id), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ ended_at: new Date().toISOString() })
+      });
+      await refreshMyWork();
+      showMsg("Work stop aayiduchu ✅ Indhaiku total: " +
+        formatHours(todayHours(myWorkSessions)) + ".", true);
+    } catch (e) { showMsg(e.message, false); }
+    finally { btn.disabled = false; }
+  }
+  function renderWorkReport() {
+    const rows = monthWorkReport(employees, workSessions);
+    const totalPay = rows.reduce((sum, r) => sum + (r.pay || 0), 0);
+    $("#work-report").innerHTML = rows.length ? `
+      <p class="hint" style="font-size:16px;color:var(--plum);font-weight:700">Indha maasam koduka vendiya hourly salary total: ${money(totalPay)}</p>
+      ${rows.map((r) => `
+      <div class="review">
+        <strong>${esc(r.name)}</strong>
+        ${r.open ? '<span class="pill live">▶ Ippo velaiyila</span>' : ""}
+        ${r.linked ? "" : '<span class="pill pending">Employee form-la login email link pannunga</span>'}<br>
+        <small>${esc(r.email)} • Indha maasam: <strong>${formatHours(r.hours)}</strong>${r.rate != null ? " × " + money(r.rate) + "/hour = <strong>" + money(r.pay) + "</strong>" : " • Hourly salary set pannala"}</small>
+      </div>`).join("")}`
+      : '<p class="hint">Indha maasam work time innum illa. Employee login-la Work start panna inga varum.</p>';
+    const nameFor = (email) => {
+      const e = employees.find((x) =>
+        String(x.login_email || "").toLowerCase() === String(email || "").toLowerCase());
+      return e ? e.name : email;
+    };
+    $("#work-session-list").innerHTML = workSessions.length
+      ? '<p class="hint"><strong>Recent sessions</strong></p>' +
+        workSessions.slice(0, 20).map((w) => `
+      <div class="review">
+        <strong>${esc(nameFor(w.employee_email))}</strong>
+        ${isOpenSession(w) ? '<span class="pill live">▶ Open</span>' : ""}<br>
+        <small>${esc(fmtSessionTime(w.started_at))} → ${w.ended_at ? esc(fmtSessionTime(w.ended_at)) : "innum mudiyala"} • ${formatHours(sessionHours(w))}</small>
+        <div class="top-actions">
+          ${isOpenSession(w) ? `<button type="button" class="small" data-work-end="${esc(w.id)}">End now</button>` : ""}
+          <button type="button" class="small danger" data-work-delete="${esc(w.id)}">Delete</button>
+        </div>
+      </div>`).join("")
+      : "";
+    $("#work-session-list").querySelectorAll("[data-work-end]").forEach((b) =>
+      b.addEventListener("click", () => endWorkSession(b.dataset.workEnd)));
+    $("#work-session-list").querySelectorAll("[data-work-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteWorkSession(b.dataset.workDelete)));
+  }
+  async function refreshWorkSessions() {
+    try {
+      workSessions = await api(
+        "/rest/v1/work_sessions?select=*&order=started_at.desc&limit=500");
+      renderWorkReport();
+    } catch (e) {
+      workSessions = [];
+      $("#work-report").innerHTML =
+        '<p class="hint">Work time innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+      $("#work-session-list").innerHTML = "";
+    }
+  }
+  async function endWorkSession(id) {
+    if (!window.confirm("Indha session ippove mudikkalama? (Employee Work stop panna marandhirundha use pannunga.)")) return;
+    try {
+      await api("/rest/v1/work_sessions?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ ended_at: new Date().toISOString() })
+      });
+      await refreshWorkSessions();
+      showMsg("Session mudichachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function deleteWorkSession(id) {
+    if (!window.confirm("Indha work session delete pannalama? Hours report-la irundhu poayidum.")) return;
+    try {
+      await api("/rest/v1/work_sessions?id=eq." + encodeURIComponent(id),
+        { method: "DELETE" });
+      await refreshWorkSessions();
+      showMsg("Work session delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
   }
 
@@ -1609,6 +1832,11 @@
     $("#staff-login-form").addEventListener("submit", (e) => {
       e.preventDefault();
       addStaffLogin();
+    });
+    $("#work-start-btn").addEventListener("click", startWork);
+    $("#work-stop-btn").addEventListener("click", stopWork);
+    $("#refresh-work-btn").addEventListener("click", async () => {
+      try { await refreshWorkSessions(); } catch (e) { showMsg(e.message, false); }
     });
     $("#refresh-employees-btn").addEventListener("click", async () => {
       await refreshEmployees();

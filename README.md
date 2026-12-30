@@ -271,6 +271,27 @@ Edge Function environment variable — never in this repo/site.
 Removing the email in admin revokes access immediately. An
 email with neither admin nor staff permission sees no tabs.
 
+Work time + hourly salary (2026-12-30): part-time/student
+employees clock in/out from a "My work time" card above the
+tabs in their employee login (Work start / Work stop, current
+session elapsed, today total). Sessions live in `work_sessions`;
+RLS lets staff read/insert/update only their own rows, clock-in
+must be ~now with no end time (no back-dating), clock-out sets
+`ended_at` (not future), there is no staff delete, one open
+session per employee, and the `work_sessions_staff_guard`
+trigger rejects staff changes to anything except ending an open
+session. Admin sets each employee's hourly rate (LKR/hour) and
+login email in the Employees form (`employees.hourly_rate` /
+`login_email`); the Employees tab "Work time report" shows this
+month's hours per employee and hours x rate = pay due (a session
+counts in the month it started; an open session counts up to
+now), recent sessions, and End now / Delete to fix mistakes.
+Sessions from an email not linked to an employee record still
+show, flagged to link it. Run `supabase-worktime-migration.sql`
+once in the Supabase SQL Editor (idempotent) BEFORE publishing;
+until it runs, the work card/report show a Tanglish hint and the
+rest of admin works as before.
+
 Free-plan note: a Supabase free project pauses after about a week
 with no activity. While paused, the shop automatically shows the
 built-in `products.js` products; opening the Supabase dashboard and
