@@ -149,13 +149,36 @@ window.JAARA_DB = (() => {
     const sp = sizePricesOf(p);
     return size && Object.prototype.hasOwnProperty.call(sp, String(size).trim()) ? sp[String(size).trim()] : base;
   }
+  // Per-colour pricing: colours jsonb entries may carry price;
+  // null/absent = no colour price. Precedence (predictable):
+  // colour price if set, else size price, else base price.
+  function cleanColourPrice(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const n = Number(value);
+    return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
+  }
+  function colourEntry(product, colour) {
+    const colours = product && Array.isArray(product.colours) ? product.colours : [];
+    if (!colour) return null;
+    if (typeof colour === "object") return colour;
+    return colours.find((c) => c && (c.id === colour ||
+      (c.name && (c.name.en === colour)))) || null;
+  }
+  function priceForVariant(product, size, colour) {
+    const entry = colourEntry(product, colour);
+    const cp = entry ? cleanColourPrice(entry.price) : null;
+    return cp !== null ? cp : priceForSize(product, size);
+  }
   function allPrices(product) {
-    const p = product || {}; const sizes = Array.isArray(p.sizes) ? p.sizes : [];
-    const vals = sizes.length ? sizes.map((s)=>priceForSize(p,s)) : [priceForSize(p,null)];
-    return vals.length ? vals : [priceForSize(p,null)];
+    const p = product || {}; const sizes = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : [null];
+    const colours = Array.isArray(p.colours) && p.colours.length ? p.colours : [null];
+    const vals = [];
+    for (const s of sizes) for (const c of colours) vals.push(priceForVariant(p, s, c));
+    return vals.length ? vals : [priceForVariant(p, null, null)];
   }
   const minPrice = (p) => Math.min(...allPrices(p));
-  const hasVaryingSizePrices = (p) => new Set(allPrices(p)).size > 1;
+  const hasVaryingPrices = (p) => new Set(allPrices(p)).size > 1;
+  const hasVaryingSizePrices = hasVaryingPrices;
 
   // One database row -> the product shape app.js already renders.
   // Returns null for rows too broken to sell (no id/name/price).
@@ -175,7 +198,8 @@ window.JAARA_DB = (() => {
         return {
           id: slugify(c.id || cname.en),
           name: cname,
-          image: String(c.image || "").trim()
+          image: String(c.image || "").trim(),
+          price: cleanColourPrice(c.price)
         };
       })
       .filter(Boolean);
@@ -231,7 +255,8 @@ window.JAARA_DB = (() => {
         .map((c) => ({
           id: slugify(c.id || (c.name && c.name.en) || c.name),
           name: localized(c.name),
-          image: String(c.image || "").trim()
+          image: String(c.image || "").trim(),
+          price: cleanColourPrice(c.price)
         }))
         .filter((c) => c.name.en),
       badge: String(p.badge || "").trim() || null,
@@ -622,7 +647,7 @@ window.JAARA_DB = (() => {
            mapRow, toRow, categoryIsLive, fetchActiveProducts,
            MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos,
            cleanStock, cleanOldPrice, discountPercent, isOutOfStock,
-           cleanSizePrices, priceForSize, minPrice, hasVaryingSizePrices,
+           cleanSizePrices, priceForSize, cleanColourPrice, priceForVariant, minPrice, hasVaryingSizePrices, hasVaryingPrices,
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview,
            normalizeCouponCode, cleanCouponInput, mapCoupon, findCoupon,

@@ -182,6 +182,14 @@ use the selected size's price. Old-price strikethrough is hidden
 when size prices vary (it belongs to the base price). Bill product
 picker still fills the base price — edit the bill price by hand
 for a size-priced item.
+Per-colour pricing (2026-12-30): each colour row in admin has an
+optional Colour price; empty = normal/size price. Stored inside
+the existing `colours` jsonb, so NO migration is needed.
+Precedence: colour price if set, else size price, else base
+price. Detail colour select updates the price; card "from
+<lowest>" covers size x colour combinations; cart/WhatsApp use
+the variant price; old-price strikethrough hides when variant
+prices vary. Bill picker still fills the base price.
 
 
 Employee-only discount (2026-12-30): ticking "Employee only" when

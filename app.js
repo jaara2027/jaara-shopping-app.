@@ -130,32 +130,48 @@
     const old = oldPriceOf(p);
     return old ? Math.round((1 - Number(p.price) / old) * 100) : 0;
   };
-  // Per-size pricing: sizePrices {size:price}; empty = base price.
+  // Per-size + per-colour pricing. Precedence: colour price if set,
+  // else size price, else base price.
   const sizePriceOf = (p, size) => {
     const db = window.JAARA_DB;
     if (db && db.priceForSize) return db.priceForSize(p, size);
     const sp = (p && p.sizePrices) || {};
     return size && Number.isFinite(Number(sp[size])) ? Math.round(Number(sp[size])) : Number(p && p.price) || 0;
   };
+  const variantPriceOf = (p, size, colour) => {
+    const db = window.JAARA_DB;
+    if (db && db.priceForVariant) return db.priceForVariant(p, size, colour);
+    const entry = colourOf(p, colour);
+    const cp = entry && entry.price !== null && entry.price !== undefined && entry.price !== ""
+      ? Number(entry.price) : NaN;
+    return Number.isFinite(cp) && cp >= 0 ? Math.round(cp) : sizePriceOf(p, size);
+  };
   const minPriceOf = (p) => {
     const db = window.JAARA_DB;
     if (db && db.minPrice) return db.minPrice(p);
-    const sizes = productSizes(p);
-    return sizes.length ? Math.min(...sizes.map((s) => sizePriceOf(p, s))) : Number(p.price) || 0;
+    const sizes = productSizes(p).length ? productSizes(p) : [null];
+    const colours = productColours(p).length ? productColours(p).map((c) => c.id) : [null];
+    const vals = [];
+    sizes.forEach((s) => colours.forEach((c) => vals.push(variantPriceOf(p, s, c))));
+    return Math.min(...vals);
   };
   const varyingPrices = (p) => {
     const db = window.JAARA_DB;
-    if (db && db.hasVaryingSizePrices) return db.hasVaryingSizePrices(p);
-    const sizes = productSizes(p);
-    return new Set(sizes.map((s) => sizePriceOf(p, s))).size > 1;
+    if (db && (db.hasVaryingPrices || db.hasVaryingSizePrices))
+      return (db.hasVaryingPrices || db.hasVaryingSizePrices)(p);
+    const sizes = productSizes(p).length ? productSizes(p) : [null];
+    const colours = productColours(p).length ? productColours(p).map((c) => c.id) : [null];
+    const vals = [];
+    sizes.forEach((s) => colours.forEach((c) => vals.push(variantPriceOf(p, s, c))));
+    return new Set(vals).size > 1;
   };
   // Price display. Varying size prices: card/list shows "from <lowest>";
   // detail (size given) shows that size's price. Old-price strikethrough
   // is hidden when size prices vary (it belongs to the base price only,
   // showing it against another size would be wrong).
-  function priceHtml(p, cls, size) {
+  function priceHtml(p, cls, size, colour) {
     if (varyingPrices(p)) {
-      if (size) return `<span class="${cls}">${money(sizePriceOf(p, size))}</span>`;
+      if (size || colour) return `<span class="${cls}">${money(variantPriceOf(p, size, colour))}</span>`;
       return `<span class="${cls}">${escapeHtml(tr("priceFrom"))} ${money(minPriceOf(p))}</span>`;
     }
     const old = oldPriceOf(p);
@@ -609,7 +625,7 @@
     });
     parts.push(...productSizes(p));
     // Price searchable as 549, "lkr 549" or 2,500 (comma removed above).
-    parts.push(String(p.price), `lkr ${p.price}`, `rs ${p.price}`, ...Object.values((p && p.sizePrices) || {}).map(String));
+    parts.push(String(p.price), `lkr ${p.price}`, `rs ${p.price}`, ...Object.values((p && p.sizePrices) || {}).map(String), ...productColours(p).map((c) => c.price).filter((v) => v !== null && v !== undefined).map(String));
     return normalizeSearch(parts.join(" ")).split(" ").filter(Boolean);
   }
   function matchesSearch(p, query) {
@@ -889,7 +905,7 @@
         <div class="detail-info">
           <div class="product-category">${escapeHtml(localized(p.category))}</div>
           <h2 id="detail-title" class="detail-name">${escapeHtml(localized(p.name))}</h2>
-          <div class="detail-price">${priceHtml(p, "detail-price-value", sel.size)}</div>
+          <div class="detail-price">${priceHtml(p, "detail-price-value", sel.size, sel.colour)}</div>
           ${outOfStock(p) ? `<p class="low-stock out">${escapeHtml(tr("outOfStock"))}</p>` : lowStockHtml(p)}
           ${starsHtml(p, "detail-stars")}
           <p class="tax-note">${escapeHtml(tr("taxNote"))}</p>
@@ -906,7 +922,7 @@
               <span aria-label="${escapeHtml(tr("qty"))}">${detailQty}</span>
               <button type="button" data-detail-qty="1" aria-label="${escapeHtml(tr("increaseQty"))}"${detailQty >= maxQtyFor(p) ? " disabled" : ""}>+</button>
             </div></div>
-          <button type="button" class="add-button detail-add" data-detail-add="${escapeHtml(p.id)}"${outOfStock(p) ? " disabled" : ""}>${outOfStock(p) ? escapeHtml(tr("outOfStock")) : `${escapeHtml(tr("add"))} • ${money(sizePriceOf(p, sel.size) * detailQty)}`}</button>
+          <button type="button" class="add-button detail-add" data-detail-add="${escapeHtml(p.id)}"${outOfStock(p) ? " disabled" : ""}>${outOfStock(p) ? escapeHtml(tr("outOfStock")) : `${escapeHtml(tr("add"))} • ${money(variantPriceOf(p, sel.size, sel.colour) * detailQty)}`}</button>
           <div class="detail-facts">
             <p>${escapeHtml(tr("detailDelivery"))}</p>
             <p>${escapeHtml(tr("deliveryEstimate"))}</p>
@@ -1118,7 +1134,7 @@
       }))
       .filter((x) => x.p && x.qty > 0);
   }
-  const unitPrice = (x) => sizePriceOf(x.p, x.size);
+  const unitPrice = (x) => variantPriceOf(x.p, x.size, x.colour);
   function cartTotal(lines) { return lines.reduce((s, x) => s + unitPrice(x) * x.qty, 0); }
   // Coupon discount comes off the products subtotal. Threshold
   // rules: minimum order is checked on the subtotal BEFORE the
@@ -1364,7 +1380,7 @@
         ${thumb ? `<img class="cart-thumb" src="${escapeHtml(thumb)}" alt="" loading="lazy" decoding="async" style="object-position:${escapeHtml(p.imagePosition || "50% 20%")}">` : `<span class="cart-thumb product-symbol">${escapeHtml(p.symbol || "J")}</span>`}
         <div><strong>${escapeHtml(localized(p.name))}</strong>
           ${variant ? `<small>${escapeHtml(variant)}</small>` : ""}
-          <small>${money(sizePriceOf(p, size))} × ${qty}</small><small class="cart-line-total">${money(sizePriceOf(p, size) * qty)}</small></div>
+          <small>${money(variantPriceOf(p, size, colour))} × ${qty}</small><small class="cart-line-total">${money(variantPriceOf(p, size, colour) * qty)}</small></div>
         <div class="qty-controls">
           <button type="button" data-qty="${escapeHtml(key)}" data-delta="-1" aria-label="−">−</button>
           <span aria-label="${escapeHtml(tr("qty"))}">${qty}</span>
@@ -1386,7 +1402,7 @@
       <h3>${escapeHtml(tr("orderSummary"))}</h3>
       ${lines.map(({ p, size, colour, qty }) => {
         const variant = variantText(p, size, colour);
-        return `<div class="summary-row"><span>${escapeHtml(localized(p.name))}${variant ? `<small class="summary-variant">${escapeHtml(variant)}</small>` : ""} × ${qty}</span><span>${money(sizePriceOf(p, size) * qty)}</span></div>`;
+        return `<div class="summary-row"><span>${escapeHtml(localized(p.name))}${variant ? `<small class="summary-variant">${escapeHtml(variant)}</small>` : ""} × ${qty}</span><span>${money(variantPriceOf(p, size, colour) * qty)}</span></div>`;
       }).join("")}
       <div class="summary-row"><span>${escapeHtml(tr("subtotal"))}</span><span>${money(cartTotal(lines))}</span></div>
       ${appliedCoupon && couponDiscountFor(lines) > 0 ? `<div class="summary-row coupon-row"><span>${escapeHtml(tr("coupon"))} ${escapeHtml(appliedCoupon.code)}</span><span>−${money(couponDiscountFor(lines))}</span></div>` : ""}

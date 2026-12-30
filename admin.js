@@ -1725,6 +1725,8 @@
           <input type="file" class="c-file" accept="image/*">
           <label>…illa photo link</label>
           <input type="text" class="c-image" value="${esc(colour.image || "")}" placeholder="assets/... illa https://...">
+          <label>Colour price LKR (optional)</label>
+          <input type="number" class="c-price" min="0" step="1" inputmode="numeric" value="${colour.price === null || colour.price === undefined ? "" : esc(colour.price)}" placeholder="Empty = normal price">
         </div>
       </div>
       <button type="button" class="small danger" style="margin-top:8px">Remove colour</button>`;
@@ -1844,10 +1846,15 @@
       let cimage = div.querySelector(".c-image").value.trim();
       const cfile = div.querySelector(".c-file").files[0];
       if (cfile) cimage = await uploadPhoto(cfile, nameEn + "-" + cname);
+      const cpriceRaw = div.querySelector(".c-price") ? div.querySelector(".c-price").value.trim() : "";
+      const cprice = cpriceRaw === "" ? null : Number(cpriceRaw);
+      if (cprice !== null && (!Number.isFinite(cprice) || cprice < 0))
+        throw new Error("Colour price sariya podunga (" + cname + "). Empty = normal price.");
       colours.push({
         id: DB.slugify(cname),
         name: { en: cname, ta: div.dataset.ta || cname, si: div.dataset.si || cname },
-        image: cimage || image
+        image: cimage || image,
+        price: cprice === null ? null : Math.round(cprice)
       });
     }
     if (!image && colours.length) image = colours[0].image;
