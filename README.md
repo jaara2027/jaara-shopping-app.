@@ -218,8 +218,10 @@ Help / contact form (2026-12-30): the shop Help section has a
 trilingual message form (name, phone/WhatsApp number, topic
 Delivery/Order/Payment/Return/Other, message) and a footer
 "Help / Contact us" link. Messages go to the admin page "Help
-messages" inbox only — Raji's email is never shown anywhere on
-the shop. Admin shows an unread count, newest/unread first, with
+messages" inbox only — Raji's personal email is never shown;
+the shop business email jaara.shopping@gmail.com (created and
+approved for publishing 2026-12-30) is shown in the footer,
+Help section and policies contact section, and in JSON-LD. Admin shows an unread count, newest/unread first, with
 WhatsApp reply, Call, Read/Unread mark and Delete. Public access
 is INSERT only (RLS): customers cannot read messages back. Spam
 guard: one message per browser per hour plus length limits. This
