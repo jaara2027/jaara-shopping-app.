@@ -128,6 +128,34 @@ window.JAARA_DB = (() => {
     return Math.round((1 - price / old) * 100);
   }
   const isOutOfStock = (product) => cleanStock(product && product.stock) === 0;
+  // Per-size pricing: size_prices jsonb {size: price}; null/empty =
+  // base price for every size (existing products unchanged). A size
+  // with no entry falls back to the base price.
+  function cleanSizePrices(value, sizes) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+    const allowed = Array.isArray(sizes) && sizes.length ? new Set(sizes.map((s)=>String(s).trim())) : null;
+    const out = {};
+    for (const [k,v] of Object.entries(value)) {
+      const size = String(k).trim(); const n = Number(v);
+      if (!size || (allowed && !allowed.has(size))) continue;
+      if (v === "" || v === null || v === undefined || !Number.isFinite(n) || n < 0) continue;
+      out[size] = Math.round(n);
+    }
+    return out;
+  }
+  const sizePricesOf = (p) => cleanSizePrices(p && (p.sizePrices !== undefined ? p.sizePrices : p.size_prices), p && p.sizes);
+  function priceForSize(product, size) {
+    const p = product || {}; const base = Math.max(0, Math.round(Number(p.price) || 0));
+    const sp = sizePricesOf(p);
+    return size && Object.prototype.hasOwnProperty.call(sp, String(size).trim()) ? sp[String(size).trim()] : base;
+  }
+  function allPrices(product) {
+    const p = product || {}; const sizes = Array.isArray(p.sizes) ? p.sizes : [];
+    const vals = sizes.length ? sizes.map((s)=>priceForSize(p,s)) : [priceForSize(p,null)];
+    return vals.length ? vals : [priceForSize(p,null)];
+  }
+  const minPrice = (p) => Math.min(...allPrices(p));
+  const hasVaryingSizePrices = (p) => new Set(allPrices(p)).size > 1;
 
   // One database row -> the product shape app.js already renders.
   // Returns null for rows too broken to sell (no id/name/price).
@@ -161,6 +189,8 @@ window.JAARA_DB = (() => {
       price,
       stock: cleanStock(row.stock),
       oldPrice: cleanOldPrice(row.old_price !== undefined ? row.old_price : row.oldPrice, price),
+      sizePrices: cleanSizePrices(row.size_prices !== undefined ? row.size_prices : row.sizePrices,
+        (Array.isArray(row.sizes) ? row.sizes : []).map((s) => String(s).trim()).filter(Boolean)),
       keywords: [String(row.keywords || "").trim(), known ? known.keywords : ""]
         .filter(Boolean).join(" "),
       symbol: String(row.symbol || "J").slice(0, 2) || "J",
@@ -188,6 +218,9 @@ window.JAARA_DB = (() => {
       stock: cleanStock(p.stock),
       old_price: cleanOldPrice(p.oldPrice !== undefined ? p.oldPrice : p.old_price,
         Math.max(0, Math.round(Number(p.price) || 0))),
+      size_prices: (() => { const sp = cleanSizePrices(p.sizePrices !== undefined ? p.sizePrices : p.size_prices,
+        (Array.isArray(p.sizes) ? p.sizes : []).map((s) => String(s).trim()).filter(Boolean));
+        return Object.keys(sp).length ? sp : null; })(),
       keywords: String(p.keywords || "").trim(),
       symbol: String(p.symbol || "J").slice(0, 2) || "J",
       image: String(p.image || "").trim(),
@@ -589,6 +622,7 @@ window.JAARA_DB = (() => {
            mapRow, toRow, categoryIsLive, fetchActiveProducts,
            MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos,
            cleanStock, cleanOldPrice, discountPercent, isOutOfStock,
+           cleanSizePrices, priceForSize, minPrice, hasVaryingSizePrices,
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview,
            normalizeCouponCode, cleanCouponInput, mapCoupon, findCoupon,

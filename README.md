@@ -172,6 +172,17 @@ table: run `supabase-coupons-migration.sql` once in the Supabase
 SQL Editor (idempotent, touches no existing rows). Until it runs
 the shop works as before with no coupons, but applying a code and
 the admin Coupons list need the table, so run it first.
+Per-size pricing (2026-12-30): admin product form shows a price
+box per size typed (e.g. honey 100g/250g/500g); empty = base
+price for that size, all empty = original behaviour. Stored in
+`products.size_prices` jsonb — run
+`supabase-size-prices-migration.sql` BEFORE publishing. Shop card
+shows "from <lowest>" when size prices vary; detail/cart/WhatsApp
+use the selected size's price. Old-price strikethrough is hidden
+when size prices vary (it belongs to the base price). Bill product
+picker still fills the base price — edit the bill price by hand
+for a size-priced item.
+
 
 Employee-only discount (2026-12-30): ticking "Employee only" when
 creating a coupon (e.g. STAFF10 = 10% off; Raji sets the %, no

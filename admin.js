@@ -1788,6 +1788,7 @@
     $("#f-desc-ta").value = p && p.description.ta !== p.description.en ? p.description.ta : "";
     $("#f-desc-si").value = p && p.description.si !== p.description.en ? p.description.si : "";
     $("#f-sizes").value = p ? p.sizes.join(", ") : "";
+    renderSizePriceRows(p ? p.sizePrices : {});
     $("#f-image").value = p ? p.image : "";
     $("#f-image-preview").src = (p && p.image) || "./assets/icon-192.png";
     $("#f-image-file").value = "";
@@ -1809,6 +1810,16 @@
     $("#form-card").scrollIntoView({ behavior: "smooth" });
   }
   const closeForm = () => { formOpen = false; $("#form-card").hidden = true; editingId = null; };
+  // Per-size price inputs, one per size typed above. Empty = base price.
+  function renderSizePriceRows(existing) {
+    const box = $("#size-price-rows"); if (!box) return;
+    const keep = existing || {};
+    box.querySelectorAll(".sp-price").forEach((i) => { if (i.value.trim() !== "") keep[i.dataset.size] = i.value.trim(); });
+    const sizes = $("#f-sizes").value.split(",").map((s) => s.trim()).filter(Boolean);
+    box.innerHTML = sizes.map((s) =>
+      `<div class="row"><div><label>Price — ${esc(s)} (LKR, optional)</label>` +
+      `<input type="number" class="sp-price" data-size="${esc(s)}" min="0" step="1" placeholder="empty = base price" value="${esc(keep[s] == null ? "" : keep[s])}"></div></div>`).join("");
+  }
 
   async function collectRow() {
     const nameEn = $("#f-name").value.trim();
@@ -1862,6 +1873,13 @@
       stock,
       oldPrice,
       sizes: $("#f-sizes").value.split(",").map((s) => s.trim()).filter(Boolean),
+      sizePrices: (() => { const out = {};
+        document.querySelectorAll(".sp-price").forEach((i) => {
+          const v = i.value.trim(); if (v === "") return;
+          const n = Number(v);
+          if (!Number.isFinite(n) || n < 0) throw new Error("Size price sariya podunga (" + i.dataset.size + ").");
+          out[i.dataset.size] = Math.round(n);
+        }); return out; })(),
       image,
       gallery,
       imagePosition: existing ? existing.image_position : "50% 20%",
@@ -1910,6 +1928,7 @@
     const select = $("#f-category");
     select.innerHTML = DB.CATEGORIES.map((c) =>
       `<option value="${esc(c.en)}">${esc(c.en)}</option>`).join("");
+    $("#f-sizes").addEventListener("input", () => renderSizePriceRows());
     $("#f-image").addEventListener("input", (e) => {
       $("#f-image-preview").src = e.target.value || "./assets/icon-192.png";
     });
