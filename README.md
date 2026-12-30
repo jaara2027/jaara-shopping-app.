@@ -189,6 +189,21 @@ Supabase SQL Editor (idempotent, touches no existing rows).
 Until it runs the rest of admin works as before, but saving and
 listing bills need the table, so run it first.
 
+
+Help / contact form (2026-12-30): the shop Help section has a
+trilingual message form (name, phone/WhatsApp number, topic
+Delivery/Order/Payment/Return/Other, message) and a footer
+"Help / Contact us" link. Messages go to the admin page "Help
+messages" inbox only — Raji's email is never shown anywhere on
+the shop. Admin shows an unread count, newest/unread first, with
+WhatsApp reply, Call, Read/Unread mark and Delete. Public access
+is INSERT only (RLS): customers cannot read messages back. Spam
+guard: one message per browser per hour plus length limits. This
+needs the `help_messages` table: run `supabase-help-migration.sql`
+once in the Supabase SQL Editor (idempotent, touches no existing
+rows). Until it runs the shop works as before and the form tells
+customers to message on WhatsApp instead, so run it first.
+
 Free-plan note: a Supabase free project pauses after about a week
 with no activity. While paused, the shop automatically shows the
 built-in `products.js` products; opening the Supabase dashboard and

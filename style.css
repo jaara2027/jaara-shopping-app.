@@ -654,3 +654,12 @@ html.js-reveal [data-reveal]:not(.is-visible) .section-heading h2::after{transfo
 .low-stock.out{text-transform:uppercase;letter-spacing:.06em}
 .add-button:disabled,.wishlist-add:disabled{background:#cbb8c2;box-shadow:none;cursor:not-allowed;transform:none}
 .qty-controls button:disabled{opacity:.35;cursor:not-allowed}
+
+/* Help / contact form */
+.help-form-card{grid-column:span 6}
+#help-form{display:grid;gap:12px;margin-top:14px;width:100%}
+#help-form label{display:grid;gap:6px;font-size:13px;font-weight:600;color:var(--plum-dark)}
+#help-form input,#help-form select,#help-form textarea{font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit;width:100%;box-sizing:border-box}
+.help-form-msg{font-size:13.5px;font-weight:600}
+.help-form-msg.ok{color:#1c7a3d}
+.help-form-msg.bad{color:#b3261e}

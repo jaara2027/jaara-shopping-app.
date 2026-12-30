@@ -198,7 +198,7 @@
 
     <!-- Help / shop info, including the shop address and hours
          confirmed by Raji (Kinniya, Trincomalee; open 24 hours). -->
-    <section class="help-section" data-reveal aria-labelledby="help-title">
+    <section class="help-section" id="help" data-reveal aria-labelledby="help-title">
       <div class="section-heading">
         <div>
           <p class="eyebrow eyebrow-dark" data-i18n="helpEyebrow">HELP &amp; SHOP INFO</p>
@@ -239,6 +239,26 @@
           <p data-i18n="shopAddress">Kinniya, Trincomalee, Sri Lanka</p>
           <p class="shop-hours" data-i18n="shopHours">Open 24 hours</p>
         </div>
+        <div class="help-card help-form-card">
+          <h3 data-i18n="helpFormTitle">Send us a message</h3>
+          <p data-i18n="helpFormText">Delivery, order, payment or return question? Write here and we will contact you.</p>
+          <form id="help-form" novalidate>
+            <label><span data-i18n="yourName">Your name</span><input name="name" autocomplete="name" required maxlength="80"></label>
+            <label><span data-i18n="helpPhone">Phone / WhatsApp number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="20" placeholder="07X XXX XXXX"></label>
+            <label><span data-i18n="helpTopic">Topic</span>
+              <select name="topic">
+                <option value="delivery" data-i18n="helpTopicDelivery">Delivery</option>
+                <option value="order" data-i18n="helpTopicOrder">Order</option>
+                <option value="payment" data-i18n="helpTopicPayment">Payment</option>
+                <option value="return" data-i18n="helpTopicReturn">Return</option>
+                <option value="other" data-i18n="helpTopicOther">Other</option>
+              </select>
+            </label>
+            <label><span data-i18n="helpMessage">Your message</span><textarea name="message" rows="3" required maxlength="1000"></textarea></label>
+            <button class="checkout-button" id="help-send" type="submit" data-i18n="helpSend">Send message</button>
+            <p class="help-form-msg" id="help-form-msg" role="status" aria-live="polite" hidden></p>
+          </form>
+        </div>
       </div>
     </section>
   </main>
@@ -255,6 +275,7 @@
         <a href="./policies.html#terms" data-i18n="termsLink">Terms &amp; Conditions</a>
         <a href="./policies.html#privacy" data-i18n="privacyLink">Privacy Policy</a>
         <a href="./policies.html#refunds" data-i18n="refundsLink">Refund &amp; Return Policy</a>
+        <a href="#help" data-i18n="helpLink">Help / Contact us</a>
       </nav>
       <div class="footer-actions">
         <a class="footer-whatsapp" href="https://wa.me/94753915926" target="_blank" rel="noopener" data-i18n="contactUs">Contact us on WhatsApp</a>

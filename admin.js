@@ -12,6 +12,7 @@
   let products = [];       // raw database rows
   let reviews = [];        // raw review rows (pending first)
   let coupons = [];        // raw coupon rows
+  let helpMessages = [];   // raw help message rows (newest first)
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -239,6 +240,7 @@
     await refreshCoupons();
     syncBillProductOptions();
     await refreshBills();
+    await refreshHelp();
   }
 
 
@@ -429,6 +431,77 @@
       await api("/rest/v1/coupons?id=eq." + encodeURIComponent(id), { method: "DELETE" });
       await refreshCoupons();
       showMsg("Coupon delete panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+
+
+  // ---------- help messages inbox ----------
+  // Customer help-form messages land here only; Raji's email is
+  // never shown on the shop. Reply on WhatsApp or call.
+  const helpTopicLabel = (t) => ({
+    delivery: "Delivery", order: "Order", payment: "Payment",
+    return: "Return", other: "Other"
+  }[String(t || "other").toLowerCase()] || "Other");
+  const helpPatch = (isRead) => ({ is_read: isRead === true });
+  const sortHelp = (list) => [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+    if (!!a.is_read !== !!b.is_read) return a.is_read ? 1 : -1;
+    return String(b.created_at || "").localeCompare(String(a.created_at || ""));
+  });
+  window.JAARA_ADMIN_HELP = { helpTopicLabel, helpPatch, sortHelp };
+  function renderHelp() {
+    const unread = helpMessages.filter((m) => !m.is_read).length;
+    $("#help-unread-count").textContent = unread ? unread + " padikkala" : "ellam padichachu";
+    $("#help-list").innerHTML = helpMessages.length ? sortHelp(helpMessages).map((m) => {
+      const phone = normalizePhone(m.customer_phone);
+      return `
+      <div class="review">
+        <strong>${esc(m.customer_name)}</strong>
+        <span class="pill ${m.is_read ? "live" : "pending"}">${m.is_read ? "Padichachu" : "Pudhu message"}</span>
+        <span class="pill">${esc(helpTopicLabel(m.topic))}</span><br>
+        <small>${esc(m.customer_phone)} • ${esc(String(m.created_at || "").slice(0, 10))}</small>
+        <p>${esc(m.message)}</p>
+        <div class="top-actions">
+          ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp reply</a>
+          <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
+          <button type="button" class="small" data-help-toggle="${esc(m.id)}">${m.is_read ? "Unread mark" : "Read mark ✓"}</button>
+          <button type="button" class="small danger" data-help-delete="${esc(m.id)}">Delete</button>
+        </div>
+      </div>`;
+    }).join("")
+      : '<p class="hint">Innum help message varala. Customer website-la form-la anupina inga varum.</p>';
+    $("#help-list").querySelectorAll("[data-help-toggle]").forEach((b) =>
+      b.addEventListener("click", () => toggleHelpRead(b.dataset.helpToggle)));
+    $("#help-list").querySelectorAll("[data-help-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteHelp(b.dataset.helpDelete)));
+  }
+  async function refreshHelp() {
+    try {
+      helpMessages = await api("/rest/v1/help_messages?select=*&order=created_at.desc&limit=500");
+      renderHelp();
+    } catch (e) {
+      helpMessages = [];
+      $("#help-unread-count").textContent = "";
+      $("#help-list").innerHTML =
+        '<p class="hint">Help messages innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+    }
+  }
+  async function toggleHelpRead(id) {
+    const row = helpMessages.find((m) => String(m.id) === String(id));
+    try {
+      await api("/rest/v1/help_messages?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(helpPatch(!(row && row.is_read)))
+      });
+      await refreshHelp();
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function deleteHelp(id) {
+    if (!window.confirm("Indha message delete pannalama? Marubadiyum varaadhu.")) return;
+    try {
+      await api("/rest/v1/help_messages?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      await refreshHelp();
+      showMsg("Message delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
   }
 
@@ -949,6 +1022,10 @@
     $("#bill-form").addEventListener("submit", (e) => {
       e.preventDefault();
       saveBill();
+    });
+    $("#refresh-help-btn").addEventListener("click", async () => {
+      await refreshHelp();
+      showMsg("Messages refresh aayiduchu.", true);
     });
     $("#refresh-bills-btn").addEventListener("click", async () => {
       await refreshBills();

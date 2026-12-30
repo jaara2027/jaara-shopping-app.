@@ -390,6 +390,41 @@ window.JAARA_DB = (() => {
     }
   }
 
+
+  // ---------- help / contact messages ----------
+  // Customers send a help message from the shop; it lands in the
+  // admin inbox only. Raji's email is never shown anywhere.
+  // Public can INSERT only (RLS) — nobody can read messages back.
+  const HELP_TOPICS = ["delivery", "order", "payment", "return", "other"];
+  const HELP_NAME_MAX = 80, HELP_MESSAGE_MAX = 1000;
+  function cleanHelpInput(input) {
+    const v = input || {};
+    const name = String(v.name || v.customer_name || "").trim().replace(/\s+/g, " ");
+    const phone = String(v.phone || v.customer_phone || "").trim();
+    const topic = String(v.topic || "other").trim().toLowerCase();
+    const message = String(v.message || "").trim();
+    if (name.length < 1 || name.length > HELP_NAME_MAX) return null;
+    if (phone.length < 7 || phone.length > 20) return null;
+    if (!HELP_TOPICS.includes(topic)) return null;
+    if (message.length < 1 || message.length > HELP_MESSAGE_MAX) return null;
+    return { customer_name: name, customer_phone: phone, topic, message, is_read: false };
+  }
+  async function submitHelpMessage(input, fetchFn) {
+    const payload = cleanHelpInput(input);
+    if (!payload) throw new Error("Invalid help message");
+    if (!isConfigured()) throw new Error("Supabase not configured");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("fetch unavailable");
+    // return=minimal: anon cannot read the message back (RLS).
+    const res = await doFetch(baseUrl() + "/rest/v1/help_messages", {
+      method: "POST",
+      headers: reviewHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+      body: JSON.stringify(payload)
+    });
+    if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
+    return payload;
+  }
+
   // Fetch active products from Supabase PostgREST with plain fetch
   // (no CDN library, so the PWA keeps working offline). Throws on
   // any problem so the caller can keep the static fallback.
@@ -432,5 +467,6 @@ window.JAARA_DB = (() => {
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview,
            normalizeCouponCode, cleanCouponInput, mapCoupon, findCoupon,
-           validateCoupon, couponDiscount, fetchActiveCoupons };
+           validateCoupon, couponDiscount, fetchActiveCoupons,
+           HELP_TOPICS, cleanHelpInput, submitHelpMessage };
 })();
