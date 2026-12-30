@@ -13,7 +13,8 @@ are sent to JAARA on WhatsApp.
 - Full cinematic animation design: full-height hero with a slow-zoom
   (Ken Burns) dress photo that stays visible (light gradient at the
   top, stronger only behind the copy), large JAARA headline,
-  parallax, scroll-reveal sections/cards and card zoom. On phones
+  parallax, scroll-reveal sections/cards and card zoom. Cards already
+  in view reveal immediately on every render (never blank until scroll). On phones
   the hero fits the first screen under the header with the Shop now
   button and scroll cue in view, and the outlined JAARA word is
   hidden so the trust chips stay legible. Animations use transform/

@@ -343,10 +343,32 @@
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const shouldAnimate = (reduced, hasObserver) => !reduced && !!hasObserver;
   let revealObserver = null;
-  function observeReveals() {
-    if (!revealObserver || !document.querySelectorAll) return;
+  // A card already on screen must never wait for a scroll to appear
+  // (iPhone Safari could leave re-rendered in-view cards blank).
+  const isInViewport = (rect, viewportHeight) =>
+    !!rect && rect.bottom > 0 && rect.top < viewportHeight;
+  function revealInView() {
+    if (!document.querySelectorAll) return;
+    const vh = window.innerHeight || 0;
     document.querySelectorAll("[data-reveal]:not(.is-visible), .reveal-card:not(.is-visible)")
-      .forEach((el) => revealObserver.observe(el));
+      .forEach((el) => {
+        if (el.getBoundingClientRect && isInViewport(el.getBoundingClientRect(), vh)) {
+          el.classList.add("is-visible");
+          if (revealObserver) revealObserver.unobserve(el);
+        }
+      });
+  }
+  function observeReveals() {
+    if (!document.querySelectorAll) return;
+    // Reveal anything already in view right away, then observe the rest.
+    revealInView();
+    if (revealObserver) {
+      document.querySelectorAll("[data-reveal]:not(.is-visible), .reveal-card:not(.is-visible)")
+        .forEach((el) => revealObserver.observe(el));
+    }
+    // Safety net after every render, not only at first load.
+    setTimeout(revealInView, 600);
+    setTimeout(revealInView, 2000);
   }
   function initAnimation() {
     const hasObserver = typeof window.IntersectionObserver === "function";
@@ -360,13 +382,8 @@
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.02, rootMargin: "0px 0px -6% 0px" });
+    }, { threshold: 0, rootMargin: "0px 0px 8% 0px" });
     observeReveals();
-    // Safety net: never leave content hidden if observation misbehaves.
-    setTimeout(() => {
-      document.querySelectorAll("[data-reveal]:not(.is-visible), .reveal-card:not(.is-visible)")
-        .forEach((el) => { if (el.getBoundingClientRect && el.getBoundingClientRect().top < window.innerHeight) el.classList.add("is-visible"); });
-    }, 2500);
     // Gentle hero parallax (transform only, rAF-throttled).
     const heroBg = document.querySelector(".hero-bg-photo");
     if (heroBg && window.addEventListener && typeof window.requestAnimationFrame === "function") {
@@ -382,7 +399,7 @@
       }, { passive: true });
     }
   }
-  window.JAARA_ANIMATION = { shouldAnimate, prefersReducedMotion, observeReveals };
+  window.JAARA_ANIMATION = { shouldAnimate, prefersReducedMotion, observeReveals, revealInView, isInViewport };
 
   function applyLanguage() {
     document.documentElement.lang = lang;
@@ -1020,6 +1037,9 @@
           chip.setAttribute("aria-pressed", active);
         });
       }));
+    // Every re-render (catalogue swap, reviews, search, sort) must
+    // reveal in-view cards immediately — never blank until scroll.
+    observeReveals();
   }
 
   function addToCart(id, qty) {
