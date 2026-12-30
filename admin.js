@@ -15,6 +15,8 @@
   let helpMessages = [];   // raw help message rows (newest first)
   let employees = [];      // raw employee rows (private, admin only)
   let editingEmployeeId = null;
+  let userRole = null;     // "admin" | "employee" | null (unknown = no access)
+  let staffLogins = [];    // staff_users rows (admin manages these)
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -134,7 +136,7 @@
       }
     });
     if (res.status === 401 || res.status === 403) {
-      throw new Error("Permission illa. Admin email allowlist-la irukka-nu check pannunga (supabase-setup.sql step).");
+      throw new Error("Permission illa. Unga email-ku admin / employee permission irukka-nu check pannunga.");
     }
     const text = await res.text();
     const data = text ? JSON.parse(text) : null;
@@ -200,9 +202,41 @@
     $("#login-card").hidden = true;
     $("#set-password-card").hidden = true;
     $("#admin-area").hidden = false;
-    $("#who").textContent = session && session.email ? "Login: " + session.email : "";
+    const roleLabel = userRole === "admin" ? " (full admin)"
+      : userRole === "employee" ? " (employee — Orders + Help mattum)" : "";
+    $("#who").textContent = session && session.email
+      ? "Login: " + session.email + roleLabel : "";
+    applyRoleUI();
     restoreAdminTab();
     updateTabBadges();
+  }
+  // Role comes from the database (is_admin / is_staff), never from
+  // anything the browser can fake. Unknown role = no tabs at all.
+  async function determineRole() {
+    try {
+      if ((await api("/rest/v1/rpc/is_admin", { method: "POST", body: "{}" })) === true)
+        return "admin";
+    } catch (e) { /* fall through to staff check */ }
+    try {
+      if ((await api("/rest/v1/rpc/is_staff", { method: "POST", body: "{}" })) === true)
+        return "employee";
+    } catch (e) { /* staff table/function not migrated yet */ }
+    try {
+      const own = await api("/rest/v1/staff_users?select=email,role&limit=1");
+      if (Array.isArray(own) && own.length && own[0].role === "employee")
+        return "employee";
+    } catch (e) { /* no staff access */ }
+    return null;
+  }
+  async function enterAdmin() {
+    userRole = await determineRole();
+    showAdmin();
+    if (!userRole) {
+      showMsg("Indha email-ku permission illa. Raji kitta sollunga — Employees tab-la unga login email add pannanum.", false);
+      return false;
+    }
+    await refreshList();
+    return true;
   }
 
   // ---------- admin tabs ----------
@@ -213,6 +247,15 @@
   let currentTab = "products";
   let formOpen = false;
   const cleanAdminTab = (t) => ADMIN_TABS.includes(String(t || "")) ? String(t) : "products";
+  // Employee: Orders + Help only. Unknown role: no tabs.
+  const EMPLOYEE_TABS = ["orders", "help"];
+  const tabsForRole = (role) => role === "admin" ? ADMIN_TABS.slice()
+    : role === "employee" ? EMPLOYEE_TABS.slice() : [];
+  function cleanTabForRole(tab, role) {
+    const allowed = tabsForRole(role);
+    if (!allowed.length) return "";
+    return allowed.includes(String(tab || "")) ? String(tab) : allowed[0];
+  }
   function tabBadges(reviewRows, helpRows, billRows) {
     return {
       reviews: (Array.isArray(reviewRows) ? reviewRows : []).filter((r) => r && !r.approved).length,
@@ -220,7 +263,8 @@
       orders: (Array.isArray(billRows) ? billRows : []).filter((b) => b && cleanOrderStatus(b.status) === "new").length
     };
   }
-  window.JAARA_ADMIN_TABS = { ADMIN_TABS, cleanAdminTab, tabBadges, TAB_KEY };
+  window.JAARA_ADMIN_TABS = { ADMIN_TABS, EMPLOYEE_TABS, cleanAdminTab,
+    tabsForRole, cleanTabForRole, tabBadges, TAB_KEY };
   function updateTabBadges() {
     const counts = tabBadges(reviews, helpMessages, typeof bills !== "undefined" ? bills : []);
     [["reviews", counts.reviews], ["orders", counts.orders], ["help", counts.help]].forEach(([name, n]) => {
@@ -231,13 +275,14 @@
     });
   }
   function selectAdminTab(tab, save) {
-    currentTab = cleanAdminTab(tab);
+    currentTab = cleanTabForRole(tab, userRole);
     document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
       const active = btn.dataset.adminTab === currentTab;
       btn.classList.toggle("active", active);
       btn.setAttribute("aria-selected", active ? "true" : "false");
     });
     document.querySelectorAll("[data-tab-panel]").forEach((panel) => {
+      if (!currentTab) { panel.hidden = true; return; }
       if (panel.id === "form-card") {
         panel.hidden = !(currentTab === "products" && formOpen);
       } else {
@@ -251,7 +296,22 @@
   function restoreAdminTab() {
     let saved = null;
     try { saved = localStorage.getItem(TAB_KEY); } catch (e) { /* private mode */ }
-    selectAdminTab(cleanAdminTab(saved), false);
+    selectAdminTab(cleanTabForRole(saved, userRole), false);
+  }
+  // Hide every tab/panel the role may not use. This is only the
+  // visible half — RLS + triggers enforce the same limits in the
+  // database even if someone calls the API directly.
+  function applyRoleUI() {
+    const allowed = tabsForRole(userRole);
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      btn.hidden = !allowed.includes(btn.dataset.adminTab);
+    });
+    $("#admin-tabs").hidden = !allowed.length;
+    $("#no-access-card").hidden = allowed.length > 0;
+    const employee = userRole === "employee";
+    $("#sales-report").hidden = employee;
+    $("#top-products").hidden = employee;
+    $("#orders-title").textContent = employee ? "Orders 📦" : "Orders & sales 📊";
   }
   function clearHashFromUrl() {
     try { history.replaceState(null, "", location.pathname + location.search); }
@@ -287,6 +347,13 @@
       b.addEventListener("click", () => deleteProduct(b.dataset.delete)));
   }
   async function refreshList() {
+    if (userRole === "employee") {
+      // Orders + Help only: never even fetch the rest.
+      await refreshBills();
+      await refreshHelp();
+      return;
+    }
+    if (userRole !== "admin") return;
     products = await fetchProducts();
     renderList();
     await refreshReviews();
@@ -521,7 +588,7 @@
           ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp reply</a>
           <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
           <button type="button" class="small" data-help-toggle="${esc(m.id)}">${m.is_read ? "Unread mark" : "Read mark ✓"}</button>
-          <button type="button" class="small danger" data-help-delete="${esc(m.id)}">Delete</button>
+          ${userRole === "admin" ? `<button type="button" class="small danger" data-help-delete="${esc(m.id)}">Delete</button>` : ""}
         </div>
       </div>`;
     }).join("")
@@ -651,6 +718,7 @@
     try {
       employees = await api("/rest/v1/employees?select=*&order=created_at.desc&limit=500");
       renderEmployees();
+      await refreshStaffLogins();
     } catch (e) {
       employees = [];
       $("#employee-count").textContent = "";
@@ -735,6 +803,70 @@
       await refreshEmployees();
       showMsg("Employee delete panniyachu.", true);
     } catch (err) { showMsg(err.message, false); }
+  }
+
+  // ---------- employee logins (staff_users, admin manages) ----------
+  // Adding an email here grants the limited employee role once
+  // that person has a Supabase Auth login (invite) with the same
+  // email. Removing the email revokes access immediately.
+  const cleanStaffEmail = (raw) => String(raw || "").trim().toLowerCase().slice(0, 120);
+  function staffEmailError(raw) {
+    const email = cleanStaffEmail(raw);
+    if (!email) return "Employee login email podunga.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      return "Email sariya podunga (e.g. kumar@example.com).";
+    return "";
+  }
+  window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError };
+  function renderStaffLogins() {
+    $("#staff-login-list").innerHTML = staffLogins.length ? staffLogins.map((row) => `
+      <div class="review">
+        <strong>${esc(row.email)}</strong>
+        <span class="pill live">Employee — Orders + Help</span>
+        <div class="top-actions">
+          <button type="button" class="small danger" data-staff-delete="${esc(row.email)}">Remove login</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum employee login illa. Mela email add pannunga, apram Muse kitta invite anupa sollunga.</p>';
+    $("#staff-login-list").querySelectorAll("[data-staff-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteStaffLogin(b.dataset.staffDelete)));
+  }
+  async function refreshStaffLogins() {
+    try {
+      staffLogins = await api("/rest/v1/staff_users?select=email,role,created_at&order=created_at.asc&limit=100");
+      renderStaffLogins();
+    } catch (e) {
+      staffLogins = [];
+      $("#staff-login-list").innerHTML =
+        '<p class="hint">Employee login innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+    }
+  }
+  async function addStaffLogin() {
+    const email = cleanStaffEmail($("#staff-email").value);
+    const error = staffEmailError(email);
+    if (error) { showMsg(error, false); return; }
+    if (staffLogins.some((row) => cleanStaffEmail(row.email) === email)) {
+      showMsg("Indha email already employee login-la irukku.", false);
+      return;
+    }
+    try {
+      await api("/rest/v1/staff_users", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ email, role: "employee" })
+      });
+      $("#staff-email").value = "";
+      await refreshStaffLogins();
+      showMsg(email + " employee login add aayiduchu! Ippo Muse kitta indha email-ku invite anupa sollunga.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function deleteStaffLogin(email) {
+    if (!window.confirm(email + " login remove pannalama? Avanga udane Orders/Help paaka mudiyaadhu.")) return;
+    try {
+      await api("/rest/v1/staff_users?email=eq." + encodeURIComponent(email),
+        { method: "DELETE" });
+      await refreshStaffLogins();
+      showMsg("Employee login remove panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
   }
 
   // ---------- bills / invoices ----------
@@ -1010,6 +1142,7 @@
     });
   }
   function renderBills() {
+    if (userRole !== "admin") return; // bills/sales amounts: admin only
     $("#bill-count").textContent = bills.length ? bills.length + " bills" : "bill illa";
     $("#bill-list").innerHTML = bills.length ? bills.map((b) => `
       <div class="bill-row">
@@ -1033,17 +1166,23 @@
   function renderOrders() {
     const countEl = $("#order-count"), listEl = $("#order-list");
     if (!countEl || !listEl) return;
+    const employee = userRole === "employee";
     const statusMissing = bills.length > 0 && bills.every((b) => !b || !("status" in b));
     $("#orders-hint").textContent = statusMissing
-      ? "Order status innum set aagala — ellaame New-nu dhaan theriyum. Muse kitta sollunga, oru SQL step pannanum. Sales report ippovum work aagum."
-      : "Sales total-la Cancelled order varadhu. Latest 200 bills vachu dhaan report varum.";
-    const report = salesReport(bills);
+      ? "Order status innum set aagala — ellaame New-nu dhaan theriyum. Muse kitta sollunga, oru SQL step pannanum."
+      : employee
+        ? "Order pack / send panna status maathunga. Sales amount inga theriyaadhu."
+        : "Sales total-la Cancelled order varadhu. Latest 200 bills vachu dhaan report varum.";
+    // Sales cards + top products: admin only, never for employee.
+    $("#sales-report").hidden = employee;
+    $("#top-products").hidden = employee;
+    const report = employee ? null : salesReport(bills);
     const card = (label, r) => `<div class="sales-card"><small>${label}</small>` +
       `<strong>${esc(money(r.total))}</strong><small>${r.count} order${r.count === 1 ? "" : "s"}</small></div>`;
-    $("#sales-report").innerHTML = '<div class="sales-grid">' +
+    $("#sales-report").innerHTML = employee ? "" : '<div class="sales-grid">' +
       card("Today — innakku", report.today) + card("This week — indha vaaram", report.week) +
       card("This month — indha maasam", report.month) + card("All time — ellaame", report.all) + "</div>";
-    const top = topProducts(bills, 5);
+    const top = employee ? [] : topProducts(bills, 5);
     $("#top-products").innerHTML = top.length
       ? "<h2>Top products — adhigam vithadhu</h2>" + top.map((p, i) =>
           `<p class="hint" style="font-size:15px;color:var(--ink)">${i + 1}. <strong>${esc(p.name)}</strong> — ${p.qty} piece • ${esc(money(p.amount))}</p>`).join("")
@@ -1052,19 +1191,31 @@
     const rows = filterOrders(bills, filterEl ? filterEl.value : "all");
     countEl.textContent = bills.length ? bills.length + " orders" : "order illa";
     updateTabBadges();
-    listEl.innerHTML = rows.length ? rows.map((b) => `
+    listEl.innerHTML = rows.length ? rows.map((b) => {
+      const items = cleanBillItems(b.items);
+      const phone = normalizePhone(b.customer_phone);
+      return `
       <div class="order-row">
         <strong>${esc(b.bill_no)}</strong>
-        <span class="pill ${cleanOrderStatus(b.status) === "cancelled" ? "out" : "live"}">${esc(money(b.total))}</span><br>
+        ${employee ? "" : `<span class="pill ${cleanOrderStatus(b.status) === "cancelled" ? "out" : "live"}">${esc(money(b.total))}</span>`}<br>
         <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}</small>
+        ${employee ? `<p class="hint" style="font-size:15px;color:var(--ink)">${items.map((it) =>
+          "• " + esc(it.name) + ([it.size, it.colour].filter(Boolean).length
+            ? " (" + esc([it.size, it.colour].filter(Boolean).join(" / ")) + ")" : "") +
+          " x" + esc(it.qty)).join("<br>")}</p>
+        <small>${esc(b.customer_phone || "")}${b.customer_address ? " • " + esc(b.customer_address) : ""}</small>` : ""}
         <label>Status</label>
         <select data-order-status="${esc(b.id)}" ${statusMissing ? "disabled" : ""}>
           ${ORDER_STATUSES.map((o) => `<option value="${o.value}"${o.value === cleanOrderStatus(b.status) ? " selected" : ""}>${esc(o.label)}</option>`).join("")}
         </select>
-        <div class="top-actions">
+        ${employee ? (phone ? `<div class="top-actions">
+          <a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="small" href="tel:+${esc(phone)}">Call</a>
+        </div>` : "") : `<div class="top-actions">
           <button type="button" class="small" data-order-view="${esc(b.id)}">Bill paarunga</button>
-        </div>
-      </div>`).join("")
+        </div>`}
+      </div>`;
+    }).join("")
       : '<p class="hint">' + (bills.length
           ? "Indha status-la order illa. Filter maathi paarunga."
           : "Innum order illa. Bill ready panna order inga varum.") + "</p>";
@@ -1402,6 +1553,10 @@
       saveEmployee();
     });
     $("#employee-cancel-btn").addEventListener("click", resetEmployeeForm);
+    $("#staff-login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      addStaffLogin();
+    });
     $("#refresh-employees-btn").addEventListener("click", async () => {
       await refreshEmployees();
       showMsg("Employees refresh aayiduchu.", true);
@@ -1427,6 +1582,7 @@
     $("#logout-btn").addEventListener("click", async () => {
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
+      userRole = null;
       closeForm();
       showLogin();
       showMsg("Logout aayiduchu.", true);
@@ -1441,9 +1597,11 @@
           { email, password: $("#login-password").value });
         saveSession(sessionFrom(data, email));
         $("#login-password").value = "";
-        showAdmin();
-        await refreshList();
-        showMsg("Login ok! Products inga edit pannalam.", true);
+        if (await enterAdmin()) {
+          showMsg(userRole === "employee"
+            ? "Login ok! Orders + Help inga paakalam."
+            : "Login ok! Products inga edit pannalam.", true);
+        }
       } catch (err) {
         saveSession(null);
         showMsg(err.message + " Email/password check pannunga.", false);
@@ -1517,9 +1675,13 @@
         $("#new-password").value = "";
         $("#confirm-password").value = "";
         clearHashFromUrl();
-        showAdmin();
-        try { await refreshList(); } catch (err) { showMsg(err.message, false); return; }
-        showMsg("Password set aayiduchu! Login ok — products inga edit pannalam.", true);
+        try {
+          if (await enterAdmin()) {
+            showMsg(userRole === "employee"
+              ? "Password set aayiduchu! Login ok — Orders + Help inga paakalam."
+              : "Password set aayiduchu! Login ok — products inga edit pannalam.", true);
+          }
+        } catch (err) { showMsg(err.message, false); return; }
       } catch (err) {
         showMsg(err.message + " Marubadiyum try pannunga, illa Muse kitta pudhu email anupa sollunga.", false);
       } finally { $("#set-password-btn").disabled = false; }
@@ -1576,8 +1738,7 @@
     session = loadSession();
     ensureFreshSession().then(async (ok) => {
       if (!ok) { showLogin(); return; }
-      showAdmin();
-      try { await refreshList(); }
+      try { await enterAdmin(); }
       catch (e) { showMsg(e.message, false); }
     });
   }

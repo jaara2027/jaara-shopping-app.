@@ -115,7 +115,8 @@
 
   <!-- Login -->
   <section class="card" id="login-card" hidden>
-    <h2>Admin login</h2>
+    <h2>JAARA login</h2>
+    <p class="hint">Raji full admin. Employee login potta Orders + Help mattum dhaan theriyum.</p>
     <form id="login-form">
       <label for="login-email">Email</label>
       <input type="email" id="login-email" autocomplete="username" required>
@@ -129,7 +130,7 @@
 
   <!-- Set password (from invite / recovery email link) -->
   <section class="card" id="set-password-card" hidden>
-    <h2>Set your admin password</h2>
+    <h2>Set your password</h2>
     <p class="hint">Pudhu password podunga. Apram indha password vechu dhaan admin login pannanum. Yaar kitta-yum sollaadheenga.</p>
     <form id="set-password-form">
       <label for="new-password">New password (kurainjadhu 8 letters/numbers)</label>
@@ -142,6 +143,14 @@
 
   <!-- Logged in -->
   <div id="admin-area" hidden>
+    <div class="top-actions" style="align-items:center;justify-content:space-between">
+      <p class="hint" id="who" style="margin:0"></p>
+      <button type="button" class="small danger" id="logout-btn">Logout</button>
+    </div>
+    <section class="card" id="no-access-card" hidden>
+      <h2>Permission illa 🔒</h2>
+      <p class="hint">Indha email-ku admin / employee permission set pannala. Raji kitta sollunga — Employees tab-la unga login email add pannanum.</p>
+    </section>
     <nav class="admin-tabs" id="admin-tabs" aria-label="Admin sections">
       <button type="button" class="admin-tab" data-admin-tab="products" aria-selected="true">Products</button>
       <button type="button" class="admin-tab" data-admin-tab="reviews" aria-selected="false">Reviews <span class="tab-badge" id="tab-badge-reviews"></span></button>
@@ -154,11 +163,9 @@
     <p class="hint">Mela tab tap panna andha section mattum theriyum.</p>
     <section class="card" id="products-card" data-tab-panel="products">
       <h2>Products <span class="pill" id="product-count"></span></h2>
-      <p class="hint" id="who"></p>
       <div class="top-actions">
         <button type="button" class="small" id="new-btn">+ New product</button>
         <button type="button" class="small" id="refresh-btn">Refresh list</button>
-        <button type="button" class="small danger" id="logout-btn">Logout</button>
       </div>
       <div id="product-list"></div>
     </section>
@@ -264,7 +271,7 @@
 
 
     <section class="card" id="orders-card" data-tab-panel="orders">
-      <h2>Orders &amp; sales 📊 <span class="pill live" id="order-count"></span></h2>
+      <h2><span id="orders-title">Orders &amp; sales 📊</span> <span class="pill live" id="order-count"></span></h2>
       <p class="hint">Bill ready panna order inga varum. Order mudinja alavukku <strong>status</strong> maathunga: New → Packed → Sent → Delivered. Cancel aana <strong>Cancelled</strong> podunga — sales total-la varadhu.</p>
       <div id="sales-report"><p class="hint">Sales load aagitu irukku…</p></div>
       <div id="top-products"></div>
@@ -347,6 +354,16 @@
         <button type="button" class="small" id="refresh-employees-btn">Refresh employees</button>
       </div>
       <div id="employee-list"><p class="hint">Employees load aagitu irukku…</p></div>
+      <h2 style="margin-top:22px">Employee login 🔐</h2>
+      <p class="hint">Employee-ku thani login kodukalam. Avanga <strong>Orders + Help mattum</strong> paapanga, order status maathalam, help-ku reply pannalam. Products add/edit, Bills, Reviews, Coupons, salary, sales total — <strong>paaka mudiyaadhu</strong>. Database level-layum lock irukku.</p>
+      <p class="hint"><strong>Steps:</strong> 1) Employee login email inga add pannunga. 2) Muse kitta andha email sollunga — Supabase-la invite anuppuven. 3) Employee email link-la password set panni, jaara.lk/admin.html-la login pannuvanga. Login nirutha inga <strong>Remove</strong> tap pannunga.</p>
+      <form id="staff-login-form">
+        <label for="staff-email">Employee login email</label>
+        <input type="email" id="staff-email" maxlength="120" placeholder="e.g. kumar@example.com" autocomplete="off">
+        <p class="hint">Employee details vera, login email vera — rendu-me inga dhaan vechukanum. Password inga poda venaam, employee dhaan set pannuvanga.</p>
+        <button type="submit" class="primary" id="staff-add-btn">Add employee login</button>
+      </form>
+      <div id="staff-login-list"><p class="hint">Employee logins load aagitu irukku…</p></div>
     </section>
 
     <section class="card" id="form-card" data-tab-panel="products" hidden>

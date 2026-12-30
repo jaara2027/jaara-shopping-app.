@@ -240,6 +240,28 @@ in the Supabase SQL Editor (idempotent, touches no existing
 rows). Until it runs, the tab shows a Tanglish hint and the rest
 of the admin works as before.
 
+Employee limited login (2026-12-30): an employee can have their
+own login that sees only Orders + Help — change order status,
+reply to help messages — and nothing else: no product
+add/edit/delete, no Bills, Reviews, Coupons, Employees, salary
+or sales totals, and no order/message delete. This is enforced
+in the database, not just by hiding tabs: `staff_users` +
+`is_staff()` RLS gives staff select/update on `bills` and
+`help_messages` only (no insert/delete, no staff policies on
+products/reviews/coupons/employees), and BEFORE UPDATE triggers
+(`bills_staff_guard`, `help_staff_guard`) reject any staff change
+except `bills.status` / `help_messages.is_read`. Run
+`supabase-staff-migration.sql` once in the Supabase SQL Editor
+(idempotent) BEFORE publishing/using it. To create the first
+employee login: (1) Raji adds the employee's email under
+Employees → "Employee login" in admin; (2) invite that same
+email in Supabase dashboard → Authentication → Users → Add user
+→ Send invitation (public sign-ups stay off); (3) the employee
+opens the email link, sets a password, and logs in at
+https://jaara.lk/admin.html — only Orders + Help tabs show.
+Removing the email in admin revokes access immediately. An
+email with neither admin nor staff permission sees no tabs.
+
 Free-plan note: a Supabase free project pauses after about a week
 with no activity. While paused, the shop automatically shows the
 built-in `products.js` products; opening the Supabase dashboard and
