@@ -314,6 +314,35 @@ window.JAARA_DB = (() => {
   // subtotal BEFORE the coupon, so a coupon never blocks checkout;
   // free delivery LKR 5,000 is checked AFTER the coupon discount.
   const COUPON_CODE_RE = /^[A-Z0-9]{3,20}$/;
+  // Coupon offer dates (starts_on / ends_on, both optional, empty
+  // = always works). Compared against the Asia/Colombo calendar
+  // date so an offer starts/ends at Sri Lanka midnight, matching
+  // the database RLS + validate_coupon RPC exactly.
+  const COUPON_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+  function cleanCouponDate(v) {
+    if (v === "" || v === null || v === undefined) return null;
+    const s = String(v).slice(0, 10);
+    if (!COUPON_DATE_RE.test(s)) return undefined; // invalid
+    const d = new Date(s + "T00:00:00Z");
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : undefined;
+  }
+  function colomboToday(now) {
+    try {
+      return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo",
+        year: "numeric", month: "2-digit", day: "2-digit" })
+        .format(now || new Date());
+    } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  // "upcoming" | "expired" | "active" for a coupon's date range.
+  function couponDateStatus(coupon, today) {
+    const c = coupon || {};
+    const starts = c.starts_on || c.startsOn || null;
+    const ends = c.ends_on || c.endsOn || null;
+    const day = today || colomboToday();
+    if (starts && day < starts) return "upcoming";
+    if (ends && day > ends) return "expired";
+    return "active";
+  }
   const normalizeCouponCode = (code) =>
     String(code || "").trim().toUpperCase().replace(/[\s-]/g, "");
   // Validate admin form input -> database row, or null when invalid.
@@ -335,9 +364,14 @@ window.JAARA_DB = (() => {
     if (type === "percent" && (value < 1 || value > 90)) return null;
     if (type === "fixed" && value < 1) return null;
     if (!Number.isFinite(min) || min < 0) return null;
+    const startsOn = cleanCouponDate(v.starts_on !== undefined ? v.starts_on : v.startsOn);
+    const endsOn = cleanCouponDate(v.ends_on !== undefined ? v.ends_on : v.endsOn);
+    if (startsOn === undefined || endsOn === undefined) return null;
+    if (startsOn && endsOn && endsOn < startsOn) return null;
     return { code, discount_type: type, discount_value: value,
              min_subtotal: min, active: v.active !== false,
-             staff_only: v.staff_only === true || v.staffOnly === true };
+             staff_only: v.staff_only === true || v.staffOnly === true,
+             starts_on: startsOn, ends_on: endsOn };
   }
   function mapCoupon(row) {
     if (!row || typeof row !== "object") return null;
@@ -347,6 +381,7 @@ window.JAARA_DB = (() => {
              discountType: clean.discount_type, discountValue: clean.discount_value,
              minSubtotal: clean.min_subtotal, active: row.active !== false,
              staffOnly: clean.staff_only,
+             startsOn: clean.starts_on, endsOn: clean.ends_on,
              createdAt: String(row.created_at || "") };
   }
   const findCoupon = (coupons, code) => {
@@ -354,17 +389,23 @@ window.JAARA_DB = (() => {
     return (Array.isArray(coupons) ? coupons : [])
       .map(mapCoupon).find((c) => c && c.code === wanted) || null;
   };
-  // { ok, discount, reason } — reason: invalid | inactive | min | "".
-  // Discount is whole LKR, never more than the subtotal.
-  function validateCoupon(coupon, subtotal) {
+  // { ok, discount, reason } — reason: invalid | inactive |
+  // upcoming | expired | min | "". Discount is whole LKR, never
+  // more than the subtotal. Optional `today` (YYYY-MM-DD) is for
+  // tests; normally the Asia/Colombo date is used.
+  function validateCoupon(coupon, subtotal, today) {
     const c = mapCoupon(coupon && coupon.discountType
       ? { code: coupon.code, discount_type: coupon.discountType,
           discount_value: coupon.discountValue, min_subtotal: coupon.minSubtotal,
-          active: coupon.active, staff_only: coupon.staffOnly === true }
+          active: coupon.active, staff_only: coupon.staffOnly === true,
+          starts_on: coupon.startsOn || null, ends_on: coupon.endsOn || null }
       : coupon);
     const sub = Math.max(0, Math.round(Number(subtotal) || 0));
     if (!c) return { ok: false, discount: 0, reason: "invalid" };
     if (!c.active) return { ok: false, discount: 0, reason: "inactive" };
+    const dateStatus = couponDateStatus(c, today);
+    if (dateStatus !== "active")
+      return { ok: false, discount: 0, reason: dateStatus };
     if (sub < c.minSubtotal) return { ok: false, discount: 0, reason: "min" };
     const raw = c.discountType === "percent"
       ? Math.round(sub * c.discountValue / 100) : c.discountValue;
@@ -389,7 +430,7 @@ window.JAARA_DB = (() => {
       if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
       const rows = await res.json();
       if (!Array.isArray(rows)) throw new Error("Bad Supabase response");
-      return rows.map(mapCoupon).filter((c) => c && c.active);
+      return rows.map(mapCoupon).filter((c) => c && c.active && couponDateStatus(c) === "active");
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -497,6 +538,7 @@ window.JAARA_DB = (() => {
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview,
            normalizeCouponCode, cleanCouponInput, mapCoupon, findCoupon,
+           cleanCouponDate, colomboToday, couponDateStatus,
            validateCoupon, couponDiscount, fetchActiveCoupons, validateCouponRpc,
            HELP_TOPICS, cleanHelpInput, submitHelpMessage };
 })();

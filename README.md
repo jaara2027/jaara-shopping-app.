@@ -185,7 +185,19 @@ in the admin "Employee discount" card; staff can read active
 coupons but never create/edit/delete them. Needs
 `supabase-staff-coupon-migration.sql` run once BEFORE publishing
 (idempotent, no seed); until then public coupons work as before
-and staff codes simply do not exist. SW jaara-pwa-v38.
+and staff codes simply do not exist.
+
+Coupon offer dates (2026-12-30): creating a coupon (customer or
+employee) can set optional start/end dates; empty = always works.
+With dates set, the code works only on those Asia/Colombo days
+(start and end day included) and stops by itself after the end
+date — enforced in RLS (public + staff select) and the
+`validate_coupon` RPC, which returns the same null for
+not-started/expired as for unknown codes. Admin list shows the
+dates plus upcoming/active/expired status; the employee discount
+card shows dates too. Needs `supabase-coupon-dates-migration.sql`
+run once BEFORE publishing (idempotent, existing coupons keep
+working always, no seed). SW jaara-pwa-v39.
 
 Bills / invoices (2026-12-29): the admin page "Bills" section
 makes one bill per WhatsApp order in about a minute — customer

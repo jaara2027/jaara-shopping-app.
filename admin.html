@@ -196,7 +196,7 @@
 
     <section class="card" id="coupons-card" data-tab-panel="coupons">
       <h2>Coupon codes <span class="pill live" id="coupon-count"></span></h2>
-      <p class="hint">Customer cart-la code potta discount varum. <strong>Minimum order LKR 1,500</strong> coupon-ku munnaadi check aagum; <strong>FREE delivery LKR 5,000</strong> coupon discount-ku apram check aagum. Off panna code udane work aagaadhu. <strong>Employee only</strong> tick panna code employee login panna mattum work aagum (e.g. STAFF10 = 10% off) — customer-ku theriyaadhu, code leak aanaalum login illama use panna mudiyaadhu.</p>
+      <p class="hint">Customer cart-la code potta discount varum. <strong>Minimum order LKR 1,500</strong> coupon-ku munnaadi check aagum; <strong>FREE delivery LKR 5,000</strong> coupon discount-ku apram check aagum. Off panna code udane work aagaadhu. <strong>Offer dates</strong> potta andha naatkal mattum work aagum (Sri Lanka date); empty-a vitta eppovum work aagum. <strong>Employee only</strong> tick panna code employee login panna mattum work aagum (e.g. STAFF10 = 10% off) — customer-ku theriyaadhu, code leak aanaalum login illama use panna mudiyaadhu.</p>
       <form id="coupon-form">
         <div class="row">
           <div>
@@ -222,6 +222,18 @@
             <label for="c-min">Minimum order (LKR, optional)</label>
             <input type="number" id="c-min" min="0" step="1" placeholder="e.g. 3000">
             <p class="hint">Empty / 0 = minimum illa. Products total indha amount irundha dhaan code work aagum.</p>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="c-starts">Offer start date (optional)</label>
+            <input type="date" id="c-starts">
+            <p class="hint">Empty = ippove start. Indha date-la irundhu dhaan code work aagum.</p>
+          </div>
+          <div>
+            <label for="c-ends">Offer end date (optional)</label>
+            <input type="date" id="c-ends">
+            <p class="hint">Empty = mudiyaadhu. Indha date mudinjadhum code thana ninnudum.</p>
           </div>
         </div>
         <label class="check"><input type="checkbox" id="c-staff-only"> Employee only 🎁 (employee login panna mattum discount; customer use panna mudiyaadhu)</label>

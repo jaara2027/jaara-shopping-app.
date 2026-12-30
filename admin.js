@@ -461,6 +461,20 @@
     ? c.discount_value + "% off" : money(c.discount_value) + " off";
   const couponPatch = (active) => ({ active: active === true });
   const isStaffCoupon = (c) => !!(c && (c.staff_only === true || c.staffOnly === true));
+  // Offer dates: empty = always works. Status by Asia/Colombo date.
+  const couponDates = (c) => {
+    const s = (c && (c.starts_on || c.startsOn)) || "";
+    const e = (c && (c.ends_on || c.endsOn)) || "";
+    if (!s && !e) return "";
+    return " • offer " + (s || "ippove") + " – " + (e || "mudiyaadhu");
+  };
+  const couponDatePill = (c) => {
+    if (!c || (!c.starts_on && !c.ends_on && !c.startsOn && !c.endsOn)) return "";
+    const status = DB.couponDateStatus ? DB.couponDateStatus(c) : "active";
+    return status === "upcoming" ? ' <span class="pill pending">Innum start aagala</span>'
+      : status === "expired" ? ' <span class="pill off">Offer mudinjiduchu</span>'
+      : ' <span class="pill live">Offer ippo irukku</span>';
+  };
   // Tanglish validation message, or "" when the input is fine.
   function couponError(input) {
     const v = input || {};
@@ -478,9 +492,15 @@
       ? 0 : Math.round(Number(v.min_subtotal));
     if (!Number.isFinite(min) || min < 0)
       return "Minimum order 0 illa adhuku mela irukkanum.";
+    const starts = DB.cleanCouponDate ? DB.cleanCouponDate(v.starts_on) : null;
+    const ends = DB.cleanCouponDate ? DB.cleanCouponDate(v.ends_on) : null;
+    if (starts === undefined || ends === undefined)
+      return "Offer date sariya podunga.";
+    if (starts && ends && ends < starts)
+      return "End date start date-ku apram irukkanum.";
     return "";
   }
-  window.JAARA_ADMIN_COUPONS = { couponLabel, couponPatch, couponError, isStaffCoupon };
+  window.JAARA_ADMIN_COUPONS = { couponLabel, couponPatch, couponError, isStaffCoupon, couponDates, couponDatePill };
   function renderCoupons() {
     const on = coupons.filter((c) => c.active).length;
     $("#coupon-count").textContent = coupons.length
@@ -488,9 +508,9 @@
     $("#coupon-list").innerHTML = coupons.length ? coupons.map((c) => `
       <div class="coupon">
         <code>${esc(c.code)}</code>
-        <span class="pill ${c.active ? "live" : "off"}">${c.active ? "ON — shop-la work aagum" : "OFF"}</span>${isStaffCoupon(c) ? ' <span class="pill pending">Employee only 🎁</span>' : ""}<br>
+        <span class="pill ${c.active ? "live" : "off"}">${c.active ? "ON — shop-la work aagum" : "OFF"}</span>${isStaffCoupon(c) ? ' <span class="pill pending">Employee only 🎁</span>' : ""}${couponDatePill(c)}<br>
         <small>${esc(couponLabel(c))}${Number(c.min_subtotal) > 0
-          ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}</small>
+          ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}${esc(couponDates(c))}</small>
         <div class="top-actions">
           <button type="button" class="small" data-coupon-toggle="${esc(c.id)}">${c.active ? "Off pannunga" : "On pannunga"}</button>
           <button type="button" class="small danger" data-coupon-delete="${esc(c.id)}">Delete</button>
@@ -521,7 +541,9 @@
       discount_value: $("#c-value").value,
       min_subtotal: $("#c-min").value,
       active: $("#c-active").checked,
-      staff_only: $("#c-staff-only").checked
+      staff_only: $("#c-staff-only").checked,
+      starts_on: $("#c-starts").value,
+      ends_on: $("#c-ends").value
     };
     const error = couponError(input);
     if (error) { showMsg(error, false); return; }
@@ -538,6 +560,7 @@
       });
       $("#c-code").value = ""; $("#c-value").value = ""; $("#c-min").value = "";
       $("#c-active").checked = true; $("#c-staff-only").checked = false;
+      $("#c-starts").value = ""; $("#c-ends").value = "";
       await refreshCoupons();
       showMsg(row.staff_only
         ? "Employee coupon " + row.code + " create aayiduchu! Employee login panna mattum discount varum."
@@ -579,9 +602,9 @@
       ? myStaffCoupons.map((c) => `
       <div class="coupon">
         <code>${esc(c.code)}</code>
-        <span class="pill pending">Employee only 🎁</span><br>
+        <span class="pill pending">Employee only 🎁</span>${couponDatePill(c)}<br>
         <small>${esc(couponLabel(c))}${Number(c.min_subtotal) > 0
-          ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}</small>
+          ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}${esc(couponDates(c))}</small>
       </div>`).join("")
       : '<p class="hint">Innum employee discount set pannala. Raji kitta kelunga.</p>';
   }
