@@ -199,6 +199,20 @@ card shows dates too. Needs `supabase-coupon-dates-migration.sql`
 run once BEFORE publishing (idempotent, existing coupons keep
 working always, no seed). SW jaara-pwa-v39.
 
+Shop settings (2026-12-30): admin Settings tab (admin only)
+edits delivery fee, FREE-delivery amount and minimum order —
+no coding needed. Stored as single row in `shop_settings`
+(seeded 450 / 5,000 / 1,500); public read, admin update only.
+Shop fetches settings with fail-safe defaults, so offline /
+pre-migration checkout is unchanged. Minimum order is checked
+before coupon, FREE delivery after coupon discount, as before.
+Announce/offer/help/detail text follows the settings in all
+three languages; policies.html and meta descriptions are static
+and still say 450 / 5,000 / 1,500 — update them by hand if the
+values change materially. Needs
+`supabase-shop-settings-migration.sql` run once BEFORE
+publishing. SW jaara-pwa-v40.
+
 Bills / invoices (2026-12-29): the admin page "Bills" section
 makes one bill per WhatsApp order in about a minute — customer
 name, WhatsApp number (07x is auto-corrected to +94), optional

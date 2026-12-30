@@ -310,9 +310,9 @@ window.JAARA_DB = (() => {
   // and validate only via the validate_coupon RPC with a staff /
   // admin login token. Discount
   // comes off the products subtotal. Threshold rules (documented in
-  // README + admin hint): minimum order LKR 1,500 is checked on the
+  // README + admin hint): minimum order (admin Settings) is checked on the
   // subtotal BEFORE the coupon, so a coupon never blocks checkout;
-  // free delivery LKR 5,000 is checked AFTER the coupon discount.
+  // free delivery threshold (admin Settings) is checked AFTER the coupon discount.
   const COUPON_CODE_RE = /^[A-Z0-9]{3,20}$/;
   // Coupon offer dates (starts_on / ends_on, both optional, empty
   // = always works). Compared against the Asia/Colombo calendar
@@ -496,6 +496,60 @@ window.JAARA_DB = (() => {
     return payload;
   }
 
+  // ---------- shop settings (delivery fee etc, admin-editable) ----------
+  // Defaults = values live before the settings table existed.
+  // Shop falls back to these if the table is missing / offline,
+  // so checkout never breaks.
+  const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500 };
+  function cleanShopSettings(input) {
+    const v = input && typeof input === "object" ? input : {};
+    const pick = (camel, snake, dflt) => {
+      const raw = v[camel] !== undefined ? v[camel] : v[snake];
+      const n = Number(raw);
+      return Number.isInteger(n) && n >= 0 && n <= 10000000 ? n : dflt;
+    };
+    return {
+      deliveryFee: pick("deliveryFee", "delivery_fee", DEFAULT_SHOP_SETTINGS.deliveryFee),
+      freeDeliveryThreshold: pick("freeDeliveryThreshold", "free_delivery_threshold", DEFAULT_SHOP_SETTINGS.freeDeliveryThreshold),
+      minOrder: pick("minOrder", "min_order", DEFAULT_SHOP_SETTINGS.minOrder)
+    };
+  }
+  // Admin form validation: all three whole numbers >= 0.
+  function cleanShopSettingsInput(input) {
+    const v = input && typeof input === "object" ? input : {};
+    const fields = [["deliveryFee", v.deliveryFee], ["freeDeliveryThreshold", v.freeDeliveryThreshold], ["minOrder", v.minOrder]];
+    const out = {};
+    for (const [key, raw] of fields) {
+      if (raw === "" || raw === null || raw === undefined) return null;
+      const n = Number(raw);
+      if (!Number.isInteger(n) || n < 0 || n > 10000000) return null;
+      out[key] = n;
+    }
+    return out;
+  }
+  async function fetchShopSettings(fetchFn, timeoutMs) {
+    if (!isConfigured()) return { ...DEFAULT_SHOP_SETTINGS };
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) return { ...DEFAULT_SHOP_SETTINGS };
+    const url = baseUrl() + "/rest/v1/shop_settings?select=*&id=eq.1";
+    const options = { headers: { apikey: config().anonKey, Authorization: "Bearer " + config().anonKey, Accept: "application/json" } };
+    let timer = null;
+    if (typeof AbortController !== "undefined") {
+      const controller = new AbortController();
+      options.signal = controller.signal;
+      timer = setTimeout(() => controller.abort(), timeoutMs || 4000);
+    }
+    try {
+      const res = await doFetch(url, options);
+      if (!res || !res.ok) return { ...DEFAULT_SHOP_SETTINGS };
+      const rows = await res.json();
+      if (!Array.isArray(rows) || !rows.length) return { ...DEFAULT_SHOP_SETTINGS };
+      return cleanShopSettings(rows[0]);
+    } catch (e) {
+      return { ...DEFAULT_SHOP_SETTINGS };
+    } finally { if (timer) clearTimeout(timer); }
+  }
+
   // Fetch active products from Supabase PostgREST with plain fetch
   // (no CDN library, so the PWA keeps working offline). Throws on
   // any problem so the caller can keep the static fallback.
@@ -540,5 +594,6 @@ window.JAARA_DB = (() => {
            normalizeCouponCode, cleanCouponInput, mapCoupon, findCoupon,
            cleanCouponDate, colomboToday, couponDateStatus,
            validateCoupon, couponDiscount, fetchActiveCoupons, validateCouponRpc,
-           HELP_TOPICS, cleanHelpInput, submitHelpMessage };
+           HELP_TOPICS, cleanHelpInput, submitHelpMessage,
+           DEFAULT_SHOP_SETTINGS, cleanShopSettings, cleanShopSettingsInput, fetchShopSettings };
 })();

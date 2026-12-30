@@ -247,7 +247,7 @@
   // ---------- admin tabs ----------
   // One section at a time so the phone page stays short. All data
   // still loads on login regardless of the selected tab.
-  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees"];
+  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "settings"];
   const TAB_KEY = "jaara-admin-tab";
   let currentTab = "products";
   let formOpen = false;
@@ -372,8 +372,54 @@
     await refreshBills();
     await refreshHelp();
     await refreshEmployees();
+    await refreshSettings();
   }
 
+
+  // ---------- shop settings (admin only) ----------
+  let shopSettings = null;
+  function renderSettings() {
+    const v = shopSettings || (DB.DEFAULT_SHOP_SETTINGS || { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500 });
+    $("#s-delivery-fee").value = v.deliveryFee;
+    $("#s-free-threshold").value = v.freeDeliveryThreshold;
+    $("#s-min-order").value = v.minOrder;
+    const billDelivery = $("#b-delivery");
+    if (billDelivery && shopSettings) billDelivery.value = v.deliveryFee;
+    $("#settings-status").textContent = shopSettings
+      ? `Ippo shop-la: delivery ${money(v.deliveryFee)}, FREE delivery ${money(v.freeDeliveryThreshold)}+, minimum order ${money(v.minOrder)}.`
+      : "Settings table innum ready illa — shop ippo pazhaya values (450 / 5,000 / 1,500) use pannum.";
+  }
+  async function refreshSettings() {
+    if (userRole !== "admin") return;
+    try {
+      const rows = await api("/rest/v1/shop_settings?select=*&id=eq.1");
+      shopSettings = Array.isArray(rows) && rows.length ? DB.cleanShopSettings(rows[0]) : null;
+    } catch (e) { shopSettings = null; }
+    renderSettings();
+  }
+
+  async function saveSettings(event) {
+    event.preventDefault();
+    const clean = DB.cleanShopSettingsInput({
+      deliveryFee: $("#s-delivery-fee").value,
+      freeDeliveryThreshold: $("#s-free-threshold").value,
+      minOrder: $("#s-min-order").value
+    });
+    if (!clean) { showMsg("Settings sariya podunga: ellaame 0 illa adhuku mela whole number venum.", false); return; }
+    const btn = $("#settings-save-btn"); btn.disabled = true;
+    try {
+      await api("/rest/v1/shop_settings?id=eq.1", {
+        method: "PATCH",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify({ delivery_fee: clean.deliveryFee, free_delivery_threshold: clean.freeDeliveryThreshold, min_order: clean.minOrder })
+      });
+      shopSettings = clean;
+      renderSettings();
+      showMsg("Settings save aachu ✅ Shop refresh panna pudhu values theriyum.", true);
+    } catch (e) {
+      showMsg("Settings save mudiyala: " + e.message, false);
+    } finally { btn.disabled = false; }
+    }
 
   // ---------- customer reviews ----------
   // Pending first (oldest waiting first), then approved newest first.
@@ -455,8 +501,8 @@
 
   // ---------- coupon codes ----------
   // Raji creates codes here; customers apply them in the cart.
-  // Minimum order LKR 1,500 is checked before the coupon, free
-  // delivery LKR 5,000 after the coupon discount (see app.js).
+  // Minimum order (Settings) is checked before the coupon, free
+  // delivery threshold (Settings) after the coupon discount.
   const couponLabel = (c) => c.discount_type === "percent"
     ? c.discount_value + "% off" : money(c.discount_value) + " off";
   const couponPatch = (active) => ({ active: active === true });
@@ -1879,6 +1925,7 @@
       await refreshReviews();
       showMsg("Reviews refresh aayiduchu.", true);
     });
+    $("#settings-form").addEventListener("submit", saveSettings);
     $("#coupon-form").addEventListener("submit", (e) => {
       e.preventDefault();
       createCoupon();

@@ -174,6 +174,7 @@
       <button type="button" class="admin-tab" data-admin-tab="orders" aria-selected="false">Orders <span class="tab-badge" id="tab-badge-orders"></span></button>
       <button type="button" class="admin-tab" data-admin-tab="help" aria-selected="false">Help <span class="tab-badge" id="tab-badge-help"></span></button>
       <button type="button" class="admin-tab" data-admin-tab="employees" aria-selected="false">Employees</button>
+      <button type="button" class="admin-tab" data-admin-tab="settings" aria-selected="false">Settings ⚙️</button>
     </nav>
     <p class="hint">Mela tab tap panna andha section mattum theriyum.</p>
     <section class="card" id="products-card" data-tab-panel="products">
@@ -196,7 +197,7 @@
 
     <section class="card" id="coupons-card" data-tab-panel="coupons">
       <h2>Coupon codes <span class="pill live" id="coupon-count"></span></h2>
-      <p class="hint">Customer cart-la code potta discount varum. <strong>Minimum order LKR 1,500</strong> coupon-ku munnaadi check aagum; <strong>FREE delivery LKR 5,000</strong> coupon discount-ku apram check aagum. Off panna code udane work aagaadhu. <strong>Offer dates</strong> potta andha naatkal mattum work aagum (Sri Lanka date); empty-a vitta eppovum work aagum. <strong>Employee only</strong> tick panna code employee login panna mattum work aagum (e.g. STAFF10 = 10% off) — customer-ku theriyaadhu, code leak aanaalum login illama use panna mudiyaadhu.</p>
+      <p class="hint">Customer cart-la code potta discount varum. <strong>Minimum order</strong> (Settings tab) coupon-ku munnaadi check aagum; <strong>FREE delivery amount</strong> (Settings tab) coupon discount-ku apram check aagum. Off panna code udane work aagaadhu. <strong>Offer dates</strong> potta andha naatkal mattum work aagum (Sri Lanka date); empty-a vitta eppovum work aagum. <strong>Employee only</strong> tick panna code employee login panna mattum work aagum (e.g. STAFF10 = 10% off) — customer-ku theriyaadhu, code leak aanaalum login illama use panna mudiyaadhu.</p>
       <form id="coupon-form">
         <div class="row">
           <div>
@@ -411,6 +412,25 @@
         <button type="submit" class="primary" id="staff-add-btn">Add employee login</button>
       </form>
       <div id="staff-login-list"><p class="hint">Employee logins load aagitu irukku…</p></div>
+    </section>
+
+
+    <section class="card" id="settings-card" data-tab-panel="settings">
+      <h2>Shop settings ⚙️</h2>
+      <p class="hint">Delivery fee, FREE delivery amount, minimum order — inga maathina shop-la udane maarum. <strong>Coding venaam.</strong> Employee-ku indha tab theriyaadhu.</p>
+      <form id="settings-form">
+        <label for="s-delivery-fee">Delivery fee (LKR)</label>
+        <input type="number" id="s-delivery-fee" min="0" step="1" placeholder="e.g. 450" required>
+        <p class="hint">Customer delivery-ku evlo kodukanum. 0 potta ella order-kum FREE delivery.</p>
+        <label for="s-free-threshold">FREE delivery amount (LKR)</label>
+        <input type="number" id="s-free-threshold" min="0" step="1" placeholder="e.g. 5000" required>
+        <p class="hint">Products total (coupon discount-ku apram) indha amount illa adhuku mela irundha delivery FREE.</p>
+        <label for="s-min-order">Minimum order (LKR)</label>
+        <input type="number" id="s-min-order" min="0" step="1" placeholder="e.g. 1500" required>
+        <p class="hint">Products total (coupon-ku munnaadi) indha amount-ku keela irundha checkout mudiyaadhu. 0 potta minimum illa.</p>
+        <button type="submit" class="primary" id="settings-save-btn">Save settings</button>
+      </form>
+      <p class="hint" id="settings-status">Settings load aagitu irukku…</p>
     </section>
 
     <section class="card" id="form-card" data-tab-panel="products" hidden>
