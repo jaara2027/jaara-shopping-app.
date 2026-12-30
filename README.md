@@ -204,7 +204,8 @@ Until it runs, orders still list and sales still report, every
 order reads as New, and the status select is disabled with a hint.
 
 Admin tabs (2026-12-30): after login the admin page shows a sticky
-tab bar — Products | Reviews | Coupons | Bills | Orders | Help —
+tab bar — Products | Reviews | Coupons | Bills | Orders | Help |
+Employees —
 and only the selected section is visible, so the page stays short
 on the phone. Badges on Reviews / Orders / Help show pending
 reviews, new orders and unread help messages. The last tab is
@@ -226,6 +227,18 @@ needs the `help_messages` table: run `supabase-help-migration.sql`
 once in the Supabase SQL Editor (idempotent, touches no existing
 rows). Until it runs the shop works as before and the form tells
 customers to message on WhatsApp instead, so run it first.
+
+Employees (2026-12-30): the admin "Employees" tab keeps staff
+details — name, phone, role (packing / delivery / help / other,
+or free text), monthly salary LKR (optional), joined date,
+notes — with Call / WhatsApp buttons, edit, active/inactive
+toggle, delete, and the total monthly salary of active
+employees. This is private: the `employees` table is admin-only
+(RLS `is_admin()`, grants to authenticated only, no anon access
+at all), like bills. Run `supabase-employees-migration.sql` once
+in the Supabase SQL Editor (idempotent, touches no existing
+rows). Until it runs, the tab shows a Tanglish hint and the rest
+of the admin works as before.
 
 Free-plan note: a Supabase free project pauses after about a week
 with no activity. While paused, the shop automatically shows the

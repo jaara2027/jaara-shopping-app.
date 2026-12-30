@@ -13,6 +13,8 @@
   let reviews = [];        // raw review rows (pending first)
   let coupons = [];        // raw coupon rows
   let helpMessages = [];   // raw help message rows (newest first)
+  let employees = [];      // raw employee rows (private, admin only)
+  let editingEmployeeId = null;
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -206,7 +208,7 @@
   // ---------- admin tabs ----------
   // One section at a time so the phone page stays short. All data
   // still loads on login regardless of the selected tab.
-  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help"];
+  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees"];
   const TAB_KEY = "jaara-admin-tab";
   let currentTab = "products";
   let formOpen = false;
@@ -292,6 +294,7 @@
     syncBillProductOptions();
     await refreshBills();
     await refreshHelp();
+    await refreshEmployees();
   }
 
 
@@ -558,6 +561,180 @@
       await refreshHelp();
       showMsg("Message delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
+  }
+
+
+  // ---------- employees (private, admin only) ----------
+  // Staff details: name, phone, role, salary, joined date, notes.
+  // The employees table has no anon access at all.
+  const EMPLOYEE_ROLES = ["packing", "delivery", "help", "other"];
+  const employeeRoleLabel = (r) => ({
+    packing: "Packing", delivery: "Delivery", help: "Help", other: "Other"
+  }[String(r || "").trim().toLowerCase()] || String(r || "Other"));
+  function cleanEmployeeInput(input) {
+    const v = input || {};
+    const name = String(v.name || "").trim().slice(0, 80);
+    const phone = String(v.phone || "").trim().slice(0, 20);
+    const roleText = String(v.role_text || "").trim().slice(0, 40);
+    const roleSel = String(v.role || "other").trim().toLowerCase();
+    const role = roleText || (EMPLOYEE_ROLES.includes(roleSel) ? roleSel : "other");
+    const salaryRaw = String(v.monthly_salary == null ? "" : v.monthly_salary).trim();
+    const salary = salaryRaw === "" ? null : Math.round(Number(salaryRaw));
+    const joined = String(v.joined_date || "").trim();
+    return {
+      name, phone, role,
+      monthly_salary: salary,
+      joined_date: /^\d{4}-\d{2}-\d{2}$/.test(joined) ? joined : null,
+      active: v.active !== false,
+      notes: String(v.notes || "").trim().slice(0, 500)
+    };
+  }
+  function employeeError(input) {
+    const v = input || {};
+    if (!String(v.name || "").trim()) return "Employee name podunga.";
+    const phone = String(v.phone || "").trim();
+    if (phone && !normalizePhone(phone))
+      return "Phone number sariya podunga (e.g. 0771234567), illa empty vidunga.";
+    const salaryRaw = String(v.monthly_salary == null ? "" : v.monthly_salary).trim();
+    if (salaryRaw !== "" && (!Number.isFinite(Number(salaryRaw)) || Number(salaryRaw) < 0))
+      return "Salary LKR amount sariya podunga, illa empty vidunga.";
+    const joined = String(v.joined_date || "").trim();
+    if (joined && !/^\d{4}-\d{2}-\d{2}$/.test(joined))
+      return "Join panna date sariya podunga, illa empty vidunga.";
+    return "";
+  }
+  // Monthly salary bill: active employees only, missing salary = 0.
+  function salaryTotal(list) {
+    return (Array.isArray(list) ? list : [])
+      .filter((e) => e && e.active !== false)
+      .reduce((sum, e) => sum + Math.max(0, Math.round(Number(e.monthly_salary) || 0)), 0);
+  }
+  const sortEmployees = (list) => [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+    if ((a.active !== false) !== (b.active !== false)) return a.active !== false ? -1 : 1;
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
+  window.JAARA_ADMIN_EMPLOYEES = { EMPLOYEE_ROLES, employeeRoleLabel,
+    cleanEmployeeInput, employeeError, salaryTotal, sortEmployees };
+  function renderEmployees() {
+    const active = employees.filter((e) => e.active !== false).length;
+    $("#employee-count").textContent = employees.length
+      ? active + " active / " + employees.length + " total" : "";
+    $("#salary-total").textContent = employees.length
+      ? "Maasa salary total (active mattum): " + money(salaryTotal(employees)) : "";
+    $("#employee-list").innerHTML = employees.length ? sortEmployees(employees).map((e) => {
+      const phone = normalizePhone(e.phone);
+      return `
+      <div class="review">
+        <strong>${esc(e.name)}</strong>
+        <span class="pill ${e.active !== false ? "live" : "off"}">${e.active !== false ? "Active" : "Inactive"}</span>
+        <span class="pill">${esc(employeeRoleLabel(e.role))}</span><br>
+        <small>${esc(e.phone || "")}${e.monthly_salary != null ? " • Salary " + money(e.monthly_salary) + " / maasam" : ""}${e.joined_date ? " • Join: " + esc(e.joined_date) : ""}</small>
+        ${e.notes ? `<p>${esc(e.notes)}</p>` : ""}
+        <div class="top-actions">
+          ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
+          <button type="button" class="small" data-employee-edit="${esc(e.id)}">Edit</button>
+          <button type="button" class="small" data-employee-toggle="${esc(e.id)}">${e.active !== false ? "Inactive mark" : "Active mark"}</button>
+          <button type="button" class="small danger" data-employee-delete="${esc(e.id)}">Delete</button>
+        </div>
+      </div>`;
+    }).join("")
+      : '<p class="hint">Innum employee add pannala. Mela form-la name podunga, Save employee tap pannunga.</p>';
+    $("#employee-list").querySelectorAll("[data-employee-edit]").forEach((b) =>
+      b.addEventListener("click", () => editEmployee(b.dataset.employeeEdit)));
+    $("#employee-list").querySelectorAll("[data-employee-toggle]").forEach((b) =>
+      b.addEventListener("click", () => toggleEmployee(b.dataset.employeeToggle)));
+    $("#employee-list").querySelectorAll("[data-employee-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteEmployee(b.dataset.employeeDelete)));
+  }
+  async function refreshEmployees() {
+    try {
+      employees = await api("/rest/v1/employees?select=*&order=created_at.desc&limit=500");
+      renderEmployees();
+    } catch (e) {
+      employees = [];
+      $("#employee-count").textContent = "";
+      $("#salary-total").textContent = "";
+      $("#employee-list").innerHTML =
+        '<p class="hint">Employees innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+    }
+  }
+  function resetEmployeeForm() {
+    editingEmployeeId = null;
+    ["#e-name", "#e-phone", "#e-role-text", "#e-salary", "#e-joined", "#e-notes"]
+      .forEach((sel) => { $(sel).value = ""; });
+    $("#e-role").value = "packing";
+    $("#e-active").checked = true;
+    $("#employee-save-btn").textContent = "Save employee";
+    $("#employee-cancel-btn").hidden = true;
+  }
+  function editEmployee(id) {
+    const e = employees.find((x) => String(x.id) === String(id));
+    if (!e) return;
+    editingEmployeeId = e.id;
+    $("#e-name").value = e.name || "";
+    $("#e-phone").value = e.phone || "";
+    const role = String(e.role || "other").toLowerCase();
+    if (EMPLOYEE_ROLES.includes(role)) { $("#e-role").value = role; $("#e-role-text").value = ""; }
+    else { $("#e-role").value = "other"; $("#e-role-text").value = e.role || ""; }
+    $("#e-salary").value = e.monthly_salary == null ? "" : e.monthly_salary;
+    $("#e-joined").value = e.joined_date || "";
+    $("#e-notes").value = e.notes || "";
+    $("#e-active").checked = e.active !== false;
+    $("#employee-save-btn").textContent = "Update employee";
+    $("#employee-cancel-btn").hidden = false;
+    $("#employee-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  async function saveEmployee() {
+    const input = {
+      name: $("#e-name").value, phone: $("#e-phone").value,
+      role: $("#e-role").value, role_text: $("#e-role-text").value,
+      monthly_salary: $("#e-salary").value, joined_date: $("#e-joined").value,
+      notes: $("#e-notes").value, active: $("#e-active").checked
+    };
+    const error = employeeError(input);
+    if (error) { showMsg(error, false); return; }
+    const row = cleanEmployeeInput(input);
+    try {
+      if (editingEmployeeId) {
+        await api("/rest/v1/employees?id=eq." + encodeURIComponent(editingEmployeeId), {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(row)
+        });
+      } else {
+        await api("/rest/v1/employees", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(row)
+        });
+      }
+      resetEmployeeForm();
+      await refreshEmployees();
+      showMsg(row.name + " save aayiduchu! Employees list-la paarunga.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function toggleEmployee(id) {
+    const e = employees.find((x) => String(x.id) === String(id));
+    if (!e) return;
+    try {
+      await api("/rest/v1/employees?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ active: e.active === false })
+      });
+      await refreshEmployees();
+      showMsg(e.active !== false
+        ? e.name + " inactive mark panniyachu. Salary total-la varaadhu."
+        : e.name + " active mark panniyachu.", true);
+    } catch (err) { showMsg(err.message, false); }
+  }
+  async function deleteEmployee(id) {
+    const e = employees.find((x) => String(x.id) === String(id));
+    if (!window.confirm((e ? e.name + " " : "") + "details delete pannalama? Marubadiyum varaadhu.")) return;
+    try {
+      await api("/rest/v1/employees?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      if (String(editingEmployeeId) === String(id)) resetEmployeeForm();
+      await refreshEmployees();
+      showMsg("Employee delete panniyachu.", true);
+    } catch (err) { showMsg(err.message, false); }
   }
 
   // ---------- bills / invoices ----------
@@ -1219,6 +1396,15 @@
     $("#bill-form").addEventListener("submit", (e) => {
       e.preventDefault();
       saveBill();
+    });
+    $("#employee-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveEmployee();
+    });
+    $("#employee-cancel-btn").addEventListener("click", resetEmployeeForm);
+    $("#refresh-employees-btn").addEventListener("click", async () => {
+      await refreshEmployees();
+      showMsg("Employees refresh aayiduchu.", true);
     });
     $("#refresh-help-btn").addEventListener("click", async () => {
       await refreshHelp();
