@@ -457,3 +457,9 @@ Dec 13. **Each year, add the next year's movable dates** (Eid,
 Vesak/Poya, Deepavali, Easter, Chinese New Year, Pongal, Sinhala &
 Tamil New Year, Shivaratri, Milad-un-Nabi) from the Sri Lanka
 Gazette holiday list; Eid can shift ±1 day with moon sighting.
+
+Photo search (2026-12-30): camera button beside search; customer
+picks a photo, similar-colour products rank first in the grid with
+a clear button. Fully client-side (canvas colour histogram, photo
+never uploaded, no API/storage/SQL). Product images sampled with
+CORS; if a canvas is tainted, colour-name matching is the fallback.
