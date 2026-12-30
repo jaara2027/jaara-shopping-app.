@@ -20,6 +20,7 @@
   let workSessions = [];   // all work_sessions rows (admin report)
   let myWorkSessions = []; // own work_sessions rows (employee view)
   let workTimer = null;    // elapsed-time ticker for open session
+  let myWorktimeEnabled = false; // part-time only (hourly_rate set); permanent = card hidden
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -312,7 +313,7 @@
     $("#admin-tabs").hidden = !allowed.length;
     $("#no-access-card").hidden = allowed.length > 0;
     const employee = userRole === "employee";
-    $("#my-work-card").hidden = !employee;
+    $("#my-work-card").hidden = !(employee && myWorktimeEnabled);
     $("#sales-report").hidden = employee;
     $("#top-products").hidden = employee;
     $("#orders-title").textContent = employee ? "Orders 📦" : "Orders & sales 📊";
@@ -1004,8 +1005,12 @@
     out.forEach((r) => { r.pay = r.rate == null ? null : Math.round(r.hours * r.rate); });
     return out.sort((a, b) => b.hours - a.hours || String(a.name).localeCompare(String(b.name)));
   }
+  // Work-time card shows ONLY for part-time employees (hourly_rate
+  // set, checked by the my_worktime_enabled RPC). Permanent
+  // (monthly salary) employees never see it.
+  const worktimeVisible = (role, enabled) => role === "employee" && enabled === true;
   window.JAARA_ADMIN_WORKTIME = { sessionHours, formatHours, isOpenSession,
-    todayHours, monthWorkReport };
+    todayHours, monthWorkReport, worktimeVisible };
 
   const fmtSessionTime = (iso) => {
     const d = new Date(iso || "");
@@ -1032,6 +1037,21 @@
     }, 30000);
   }
   async function refreshMyWork() {
+    // Permanent or unknown: hide the card completely, no message.
+    // The RPC returns only true/false (no salary data). If the
+    // migration has not run yet it errors -> also hidden; run the
+    // migration before publishing so part-time staff keep the card.
+    try {
+      myWorktimeEnabled =
+        (await api("/rest/v1/rpc/my_worktime_enabled",
+          { method: "POST", body: "{}" })) === true;
+    } catch (e) { myWorktimeEnabled = false; }
+    $("#my-work-card").hidden = !worktimeVisible(userRole, myWorktimeEnabled);
+    if (!myWorktimeEnabled) {
+      myWorkSessions = [];
+      if (workTimer) { clearInterval(workTimer); workTimer = null; }
+      return;
+    }
     try {
       myWorkSessions = await api(
         "/rest/v1/work_sessions?select=*&order=started_at.desc&limit=100");
@@ -1864,6 +1884,7 @@
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
       userRole = null;
+      myWorktimeEnabled = false;
       closeForm();
       showLogin();
       showMsg("Logout aayiduchu.", true);

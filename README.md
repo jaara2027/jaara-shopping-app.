@@ -292,6 +292,21 @@ once in the Supabase SQL Editor (idempotent) BEFORE publishing;
 until it runs, the work card/report show a Tanglish hint and the
 rest of admin works as before.
 
+Work-time visibility (2026-12-30): permanent employees (monthly
+salary, `hourly_rate` empty) do NOT see the work-time system at
+all; only part-time employees with an hourly rate set see
+Work start/stop. The `employees` table stays admin-only — the
+employee login calls the narrow security-definer RPC
+`my_worktime_enabled()`, which returns only true/false for the
+caller's login email (no salary/rate value), and the card stays
+hidden unless it returns true (including on error). RLS also
+requires `my_worktime_enabled()` for staff clock-in, so a
+permanent employee cannot create a work session via the API
+either; clock-out stays allowed. Run
+`supabase-worktime-visibility-migration.sql` once in the
+Supabase SQL Editor (idempotent) BEFORE publishing, otherwise
+part-time staff temporarily lose the card (hidden on RPC error).
+
 Free-plan note: a Supabase free project pauses after about a week
 with no activity. While paused, the shop automatically shows the
 built-in `products.js` products; opening the Supabase dashboard and
