@@ -254,11 +254,20 @@ except `bills.status` / `help_messages.is_read`. Run
 `supabase-staff-migration.sql` once in the Supabase SQL Editor
 (idempotent) BEFORE publishing/using it. To create the first
 employee login: (1) Raji adds the employee's email under
-Employees → "Employee login" in admin; (2) invite that same
-email in Supabase dashboard → Authentication → Users → Add user
-→ Send invitation (public sign-ups stay off); (3) the employee
-opens the email link, sets a password, and logs in at
+Employees → "Employee login" in admin; (2) the
+`invite-employee` Edge Function (source kept outside the site
+in `edge-function-invite-employee.ts`, deployed once in
+Supabase dashboard → Edge Functions, "Verify JWT" ON) checks
+the caller is the admin, saves the `staff_users` row, and
+emails the invitation automatically — no dashboard visit per
+employee, any number of employees; (3) the employee opens
+the email link, sets a password, and logs in at
 https://jaara.lk/admin.html — only Orders + Help tabs show.
+If the function is not deployed, admin falls back to saving
+the staff row only and the invite must be sent manually
+(Authentication → Users → Add user → Send invitation; public
+sign-ups stay off). The service-role key exists only as an
+Edge Function environment variable — never in this repo/site.
 Removing the email in admin revokes access immediately. An
 email with neither admin nor staff permission sees no tabs.
 

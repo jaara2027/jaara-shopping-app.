@@ -806,9 +806,12 @@
   }
 
   // ---------- employee logins (staff_users, admin manages) ----------
-  // Adding an email here grants the limited employee role once
-  // that person has a Supabase Auth login (invite) with the same
-  // email. Removing the email revokes access immediately.
+  // Adding an email calls the invite-employee Edge Function: it
+  // saves the staff_users row and emails the employee an
+  // invitation link automatically (no Supabase dashboard visit).
+  // If the function is not deployed yet, we fall back to saving
+  // the staff row only and tell Raji the manual invite steps.
+  // Removing the email revokes access immediately.
   const cleanStaffEmail = (raw) => String(raw || "").trim().toLowerCase().slice(0, 120);
   function staffEmailError(raw) {
     const email = cleanStaffEmail(raw);
@@ -817,7 +820,26 @@
       return "Email sariya podunga (e.g. kumar@example.com).";
     return "";
   }
-  window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError };
+  // Map the invite-employee function reply to a Tanglish message.
+  // kind: "invited" | "already" | "invite-failed" | "fallback" | "error"
+  function inviteOutcome(status, data, email) {
+    if (status === 404 || status === 0 || !data)
+      return { kind: "fallback", message: "" };
+    if (data.ok && data.invited)
+      return { kind: "invited", message: email + " ku invitation email poayiduchu! Avanga email link-la password set panni login pannuvanga." };
+    if (data.ok && data.alreadyExists)
+      return { kind: "already", message: email + " ku already login irukku. Ippo Orders + Help paakalam — avanga normal-a login pannalam, password marandha admin page-la Forgot password use pannalam." };
+    if (data.ok && data.inviteFailed)
+      return { kind: "invite-failed", message: email + " employee login add aayiduchu, aana invitation email pogala. Konjam neram kalichu marubadiyum try pannunga, illa Muse kitta sollunga." };
+    if (data.error === "not-admin")
+      return { kind: "error", message: "Permission illa. Admin login-la dhaan employee invite panna mudiyum." };
+    if (data.error === "own-email")
+      return { kind: "error", message: "Idhu unga admin email. Employee email vera podunga." };
+    if (data.error === "bad-email")
+      return { kind: "error", message: "Email sariya podunga (e.g. kumar@example.com)." };
+    return { kind: "fallback", message: "" };
+  }
+  window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError, inviteOutcome };
   function renderStaffLogins() {
     $("#staff-login-list").innerHTML = staffLogins.length ? staffLogins.map((row) => `
       <div class="review">
@@ -827,7 +849,7 @@
           <button type="button" class="small danger" data-staff-delete="${esc(row.email)}">Remove login</button>
         </div>
       </div>`).join("")
-      : '<p class="hint">Innum employee login illa. Mela email add pannunga, apram Muse kitta invite anupa sollunga.</p>';
+      : '<p class="hint">Innum employee login illa. Mela email add pannunga — invitation email thanaaga pogum.</p>';
     $("#staff-login-list").querySelectorAll("[data-staff-delete]").forEach((b) =>
       b.addEventListener("click", () => deleteStaffLogin(b.dataset.staffDelete)));
   }
@@ -845,19 +867,50 @@
     const email = cleanStaffEmail($("#staff-email").value);
     const error = staffEmailError(email);
     if (error) { showMsg(error, false); return; }
-    if (staffLogins.some((row) => cleanStaffEmail(row.email) === email)) {
-      showMsg("Indha email already employee login-la irukku.", false);
-      return;
-    }
+    const alreadyListed = staffLogins.some((row) => cleanStaffEmail(row.email) === email);
+    const btn = $("#staff-add-btn");
+    if (btn) btn.disabled = true;
     try {
+      if (!(await ensureFreshSession())) throw new Error("Session mudinjiduchu — marubadiyum login pannunga.");
+      // Auto-invite via Edge Function (saves staff row + sends email).
+      let status = 0, data = null;
+      try {
+        const res = await fetch(DB.baseUrl() + "/functions/v1/invite-employee", {
+          method: "POST",
+          headers: {
+            apikey: cfg.anonKey,
+            Authorization: "Bearer " + session.access_token,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ email })
+        });
+        status = res.status;
+        data = await res.json().catch(() => null);
+      } catch (e) { status = 0; data = null; }
+      const outcome = inviteOutcome(status, data, email);
+      if (outcome.kind !== "fallback") {
+        if (outcome.kind !== "error") {
+          $("#staff-email").value = "";
+          await refreshStaffLogins();
+        }
+        showMsg(outcome.message, outcome.kind !== "error");
+        return;
+      }
+      // Fallback: function not deployed yet. Save the staff row
+      // only; invitation must be sent manually from Supabase.
+      if (alreadyListed) {
+        showMsg("Indha email already employee login-la irukku.", false);
+        return;
+      }
       await api("/rest/v1/staff_users", {
         method: "POST", headers: { Prefer: "return=minimal" },
         body: JSON.stringify({ email, role: "employee" })
       });
       $("#staff-email").value = "";
       await refreshStaffLogins();
-      showMsg(email + " employee login add aayiduchu! Ippo Muse kitta indha email-ku invite anupa sollunga.", true);
+      showMsg(email + " employee login add aayiduchu! Invitation innum auto-a pogala — Muse kitta indha email sollunga, invite anuppuven.", true);
     } catch (e) { showMsg(e.message, false); }
+    finally { if (btn) btn.disabled = false; }
   }
   async function deleteStaffLogin(email) {
     if (!window.confirm(email + " login remove pannalama? Avanga udane Orders/Help paaka mudiyaadhu.")) return;
