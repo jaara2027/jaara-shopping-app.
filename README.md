@@ -472,3 +472,9 @@ Exchange policy into narrow tall columns. It is now `1 / -1`
 card stacks full-width in one column with slightly larger text.
 Category banners go 2-across on phones (was 3). No content/terms
 changed.
+
+Help form collapsed (2026-12-30): the "Send us a message" form
+looked like an order form, so it now starts hidden behind a big
+trilingual "Question? Send us a message" button (aria-expanded);
+tapping expands/collapses it, and #help links open it expanded.
+Fields, submit and the admin inbox are unchanged.

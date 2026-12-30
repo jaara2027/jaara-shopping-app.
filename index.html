@@ -245,7 +245,8 @@
           <p class="shop-hours" data-i18n="shopHours">Open 24 hours</p>
         </div>
         <div class="help-card help-form-card">
-          <h3 data-i18n="helpFormTitle">Send us a message</h3>
+          <h3 class="help-toggle-heading"><button type="button" class="help-toggle" id="help-toggle" aria-expanded="false" aria-controls="help-form-panel"><span class="help-toggle-icon" aria-hidden="true">?</span><span data-i18n="helpQuestion">Question? Send us a message</span><span class="help-toggle-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button></h3>
+          <div class="help-form-panel" id="help-form-panel" hidden>
           <p data-i18n="helpFormText">Delivery, order, payment or return question? Write here and we will contact you.</p>
           <form id="help-form" novalidate>
             <label><span data-i18n="yourName">Your name</span><input name="name" autocomplete="name" required maxlength="80"></label>
@@ -264,6 +265,7 @@
             <p class="help-form-msg" id="help-form-msg" role="status" aria-live="polite" hidden></p>
           <p class="help-email"><span data-i18n="emailUs">Or email us:</span> <a href="mailto:jaara.shopping@gmail.com">jaara.shopping@gmail.com</a></p>
           </form>
+          </div>
         </div>
       </div>
     </section>
