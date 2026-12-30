@@ -590,6 +590,79 @@
   window.JAARA_ADMIN_BILLS = { normalizePhone, cleanBillItems, billTotals,
     makeBillNo, billText, whatsappBillUrl, billError };
 
+  // ---------- orders & sales (bills are the orders) ----------
+  const ORDER_STATUSES = [
+    { value: "new", label: "New — pudhu order" },
+    { value: "packed", label: "Packed — pack panniyachu" },
+    { value: "sent", label: "Sent — anuppiyachu" },
+    { value: "delivered", label: "Delivered — customer-ku poachu" },
+    { value: "cancelled", label: "Cancelled — cancel panniyachu" }
+  ];
+  // Missing/unknown status (column not migrated yet) reads as "new".
+  function cleanOrderStatus(status) {
+    const s = String(status || "").trim().toLowerCase();
+    return ORDER_STATUSES.some((o) => o.value === s) ? s : "new";
+  }
+  function orderStatusLabel(status) {
+    const found = ORDER_STATUSES.find((o) => o.value === cleanOrderStatus(status));
+    return found ? found.label : ORDER_STATUSES[0].label;
+  }
+  function orderStatusPatch(status) {
+    const s = String(status || "").trim().toLowerCase();
+    return ORDER_STATUSES.some((o) => o.value === s) ? { status: s } : null;
+  }
+  function filterOrders(list, filter) {
+    const rows = Array.isArray(list) ? list : [];
+    const f = String(filter || "all").trim().toLowerCase();
+    if (f === "all") return rows.slice();
+    if (!ORDER_STATUSES.some((o) => o.value === f)) return [];
+    return rows.filter((b) => cleanOrderStatus(b && b.status) === f);
+  }
+  // Sales by local calendar period (week starts Monday). Cancelled
+  // orders never count. Boundaries: start inclusive, end exclusive.
+  function salesReport(list, now) {
+    const ref = now instanceof Date && !isNaN(now) ? now : new Date();
+    const day = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+    const monday = new Date(day); monday.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+    const month = new Date(ref.getFullYear(), ref.getMonth(), 1);
+    const ranges = {
+      today: [day, new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1)],
+      week: [monday, new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 7)],
+      month: [month, new Date(month.getFullYear(), month.getMonth() + 1, 1)],
+      all: null
+    };
+    const out = {};
+    Object.keys(ranges).forEach((key) => {
+      const range = ranges[key];
+      const rows = (Array.isArray(list) ? list : []).filter((b) => {
+        if (!b || cleanOrderStatus(b.status) === "cancelled") return false;
+        if (!range) return true;
+        const d = new Date(b.created_at);
+        return !isNaN(d) && d >= range[0] && d < range[1];
+      });
+      out[key] = { count: rows.length,
+        total: rows.reduce((sum, b) => sum + Math.max(0, Math.round(Number(b.total) || 0)), 0) };
+    });
+    return out;
+  }
+  function topProducts(list, limit) {
+    const byName = new Map();
+    (Array.isArray(list) ? list : []).forEach((b) => {
+      if (!b || cleanOrderStatus(b.status) === "cancelled") return;
+      cleanBillItems(b.items).forEach((it) => {
+        const key = it.name.toLowerCase();
+        const row = byName.get(key) || { name: it.name, qty: 0, amount: 0 };
+        row.qty += it.qty; row.amount += it.qty * it.price;
+        byName.set(key, row);
+      });
+    });
+    return [...byName.values()]
+      .sort((a, b) => b.qty - a.qty || b.amount - a.amount || a.name.localeCompare(b.name))
+      .slice(0, Math.max(1, Math.round(Number(limit) || 5)));
+  }
+  window.JAARA_ADMIN_ORDERS = { ORDER_STATUSES, cleanOrderStatus,
+    orderStatusLabel, orderStatusPatch, filterOrders, salesReport, topProducts };
+
   function billItemRow(item = {}) {
     const div = document.createElement("div");
     div.className = "bill-item";
@@ -724,16 +797,75 @@
     $("#bill-list").querySelectorAll("[data-bill-delete]").forEach((btn) =>
       btn.addEventListener("click", () => deleteBill(btn.dataset.billDelete)));
   }
+  function renderOrders() {
+    const countEl = $("#order-count"), listEl = $("#order-list");
+    if (!countEl || !listEl) return;
+    const statusMissing = bills.length > 0 && bills.every((b) => !b || !("status" in b));
+    $("#orders-hint").textContent = statusMissing
+      ? "Order status innum set aagala — ellaame New-nu dhaan theriyum. Muse kitta sollunga, oru SQL step pannanum. Sales report ippovum work aagum."
+      : "Sales total-la Cancelled order varadhu. Latest 200 bills vachu dhaan report varum.";
+    const report = salesReport(bills);
+    const card = (label, r) => `<div class="sales-card"><small>${label}</small>` +
+      `<strong>${esc(money(r.total))}</strong><small>${r.count} order${r.count === 1 ? "" : "s"}</small></div>`;
+    $("#sales-report").innerHTML = '<div class="sales-grid">' +
+      card("Today — innakku", report.today) + card("This week — indha vaaram", report.week) +
+      card("This month — indha maasam", report.month) + card("All time — ellaame", report.all) + "</div>";
+    const top = topProducts(bills, 5);
+    $("#top-products").innerHTML = top.length
+      ? "<h2>Top products — adhigam vithadhu</h2>" + top.map((p, i) =>
+          `<p class="hint" style="font-size:15px;color:var(--ink)">${i + 1}. <strong>${esc(p.name)}</strong> — ${p.qty} piece • ${esc(money(p.amount))}</p>`).join("")
+      : "";
+    const filterEl = $("#order-filter");
+    const rows = filterOrders(bills, filterEl ? filterEl.value : "all");
+    countEl.textContent = bills.length ? bills.length + " orders" : "order illa";
+    listEl.innerHTML = rows.length ? rows.map((b) => `
+      <div class="order-row">
+        <strong>${esc(b.bill_no)}</strong>
+        <span class="pill ${cleanOrderStatus(b.status) === "cancelled" ? "out" : "live"}">${esc(money(b.total))}</span><br>
+        <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}</small>
+        <label>Status</label>
+        <select data-order-status="${esc(b.id)}" ${statusMissing ? "disabled" : ""}>
+          ${ORDER_STATUSES.map((o) => `<option value="${o.value}"${o.value === cleanOrderStatus(b.status) ? " selected" : ""}>${esc(o.label)}</option>`).join("")}
+        </select>
+        <div class="top-actions">
+          <button type="button" class="small" data-order-view="${esc(b.id)}">Bill paarunga</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">' + (bills.length
+          ? "Indha status-la order illa. Filter maathi paarunga."
+          : "Innum order illa. Bill ready panna order inga varum.") + "</p>";
+    listEl.querySelectorAll("[data-order-view]").forEach((btn) =>
+      btn.addEventListener("click", () => {
+        const b = bills.find((x) => String(x.id) === String(btn.dataset.orderView));
+        if (b) renderBillPreview(b);
+      }));
+    listEl.querySelectorAll("[data-order-status]").forEach((sel) =>
+      sel.addEventListener("change", () => updateOrderStatus(sel.dataset.orderStatus, sel.value)));
+  }
+  async function updateOrderStatus(id, status) {
+    const patch = orderStatusPatch(status);
+    if (!patch) { showMsg("Status sari illa.", false); renderOrders(); return; }
+    try {
+      await api("/rest/v1/bills?id=eq." + encodeURIComponent(id),
+        { method: "PATCH", body: JSON.stringify(patch) });
+      const b = bills.find((x) => String(x.id) === String(id));
+      if (b) b.status = patch.status;
+      renderOrders();
+      showMsg("Order status: " + orderStatusLabel(patch.status), true);
+    } catch (e) { showMsg(e.message, false); await refreshBills(); }
+  }
   async function refreshBills() {
     try {
       bills = await api("/rest/v1/bills?select=*&order=created_at.desc&limit=200");
       renderBills();
+      renderOrders();
     } catch (e) {
       // Table not created yet (migration not run): rest of admin works.
       bills = [];
       $("#bill-count").textContent = "";
       $("#bill-list").innerHTML =
         '<p class="hint">Bills innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+      renderOrders();
     }
   }
   async function saveBill() {
@@ -1031,6 +1163,11 @@
       await refreshBills();
       showMsg("Bills refresh aayiduchu.", true);
     });
+    $("#refresh-orders-btn").addEventListener("click", async () => {
+      await refreshBills();
+      showMsg("Orders refresh aayiduchu.", true);
+    });
+    $("#order-filter").addEventListener("change", renderOrders);
     $("#cancel-btn").addEventListener("click", closeForm);
     $("#refresh-btn").addEventListener("click", async () => {
       try { await refreshList(); showMsg("List refresh aayiduchu.", true); }

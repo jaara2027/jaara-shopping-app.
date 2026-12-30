@@ -190,6 +190,19 @@ Supabase SQL Editor (idempotent, touches no existing rows).
 Until it runs the rest of admin works as before, but saving and
 listing bills need the table, so run it first.
 
+Orders & sales (2026-12-30): bills double as the order list. The
+admin "Orders & sales" section lists bills newest first with a
+status select (New / Packed / Sent / Delivered / Cancelled, with
+Tanglish labels), a status filter, and tap-to-view bill preview.
+Sales cards show order count + total LKR for today, this week
+(Monday start), this month and all time, plus top products by
+quantity — cancelled orders never count. Everything is computed
+in the browser from the latest 200 fetched bills. This needs the
+`status` column: run `supabase-orders-migration.sql` once in the
+Supabase SQL Editor (idempotent; existing bills become "new").
+Until it runs, orders still list and sales still report, every
+order reads as New, and the status select is disabled with a hint.
+
 
 Help / contact form (2026-12-30): the shop Help section has a
 trilingual message form (name, phone/WhatsApp number, topic
