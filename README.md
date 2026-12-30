@@ -463,3 +463,12 @@ picks a photo, similar-colour products rank first in the grid with
 a clear button. Fully client-side (canvas colour histogram, photo
 never uploaded, no API/storage/SQL). Product images sampled with
 CORS; if a canvas is tainted, colour-name matching is the fallback.
+
+Help/info cards mobile fix (2026-12-30): the help form card used
+`grid-column: span 6`, which forced six implicit columns inside the
+phone/tablet grids and squeezed How to order / Delivery & payment /
+Exchange policy into narrow tall columns. It is now `1 / -1`
+(full width at every size, same desktop look); on phones every help
+card stacks full-width in one column with slightly larger text.
+Category banners go 2-across on phones (was 3). No content/terms
+changed.
