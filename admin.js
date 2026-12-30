@@ -1329,7 +1329,7 @@
     lines.push("Delivery: " + (t.deliveryFee === 0 ? "FREE" : money(t.deliveryFee)));
     lines.push("Total: " + money(t.total));
     lines.push("Payment: " + (bill.payment_method || "Cash on Delivery"));
-    lines.push("Prices include tax. Returns within 8 days.");
+    lines.push("Prices include tax. Exchange only within 5 days of delivery — no refunds. Keep your bill and an unboxing photo/video.");
     lines.push("");
     lines.push("Thank you for shopping with JAARA! 🛍️");
     lines.push("jaara.lk");
@@ -1510,7 +1510,7 @@
         <tr><td>Delivery</td><td>${t.deliveryFee === 0 ? "FREE" : esc(money(t.deliveryFee))}</td></tr>
         <tr class="btotal"><td>Total</td><td>${esc(money(t.total))}</td></tr>
       </table>
-      <p class="hint">Payment: ${esc(bill.payment_method || "Cash on Delivery")} • Prices include tax • Returns within 8 days.</p>
+      <p class="hint">Payment: ${esc(bill.payment_method || "Cash on Delivery")} • Prices include tax • Exchange only within 5 days of delivery — no refunds. Keep your bill and an unboxing photo/video.</p>
       <div class="top-actions" id="bill-actions">
         ${wa ? `<a class="wa-btn" href="${esc(wa)}" target="_blank" rel="noopener">WhatsApp-la anupunga</a>` : ""}
         <button type="button" class="small" id="bill-copy-btn">Copy bill text</button>

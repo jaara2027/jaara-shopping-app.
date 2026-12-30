@@ -35,7 +35,7 @@ are sent to JAARA on WhatsApp.
   built-in `products.js` list if the database is not configured,
   offline or paused, so customers never see an empty shop
 - Product detail view (tap a photo or name): larger photo with tap-to-zoom,
-  size/colour choices, quantity, delivery/returns/tax details, and
+  size/colour choices, quantity, delivery/exchange/tax details, and
   "You may also like" related products
 - Wishlist (heart on products, saved on the customer's phone) and a
   "Recently viewed" row on the homepage
@@ -53,11 +53,14 @@ are sent to JAARA on WhatsApp.
 - Delivery across Sri Lanka in 4–7 days: fee LKR 450, FREE on orders
   with a products total of LKR 5,000 or more, minimum order LKR 1,500
   (checkout is blocked below the minimum)
-- Help / shop info section: how to order, delivery & payment, returns
-  (accepted within 8 days only), WhatsApp contact, and the shop in
+- Help / shop info section: how to order, delivery & payment, exchange
+  policy (exchange only within 5 days of delivery, no refunds; bill +
+  unboxing photo/video; unused with tags; torn/dirty no exchange;
+  customer pays return + exchange delivery unless JAARA sent a
+  wrong/damaged item), WhatsApp contact, and the shop in
   Kinniya, Trincomalee, Sri Lanka (open 24 hours; also shown in the footer)
 - Policy page (`policies.html`, linked from the footer): Terms &
-  Conditions, Privacy Policy, and Refund & Return Policy, plus shop
+  Conditions, Privacy Policy, and Exchange Policy, plus shop
   contact details — added so the shop is ready for a payment-gateway
   (PayHere) merchant application. Card payment is NOT live yet.
 - Checkout form with an order summary, Sri Lankan mobile-number check, and
@@ -222,7 +225,7 @@ free), optional discount, payment Cash on Delivery / Bank
 Transfer / Paid, live totals, automatic bill number
 JR-YYYYMMDD-XXXX. After saving, the bill preview (JAARA logo,
 Kinniya/Trincomalee address, items, totals, prices-include-tax
-note, returns within 8 days) offers "WhatsApp-la anupunga" (opens
+note, exchange only within 5 days, no refunds) offers "WhatsApp-la anupunga" (opens
 that customer's WhatsApp chat with the bill text pre-filled —
 Raji still taps Send; nothing is sent automatically), Copy bill
 text, and Print (print view shows only the bill). Past bills are
