@@ -192,6 +192,159 @@
     return DB.baseUrl() + "/storage/v1/object/public/product-photos/" + path;
   }
 
+  // ---------- photo azhagu (enhance, on-device only) ----------
+  // Honest scope: brightness/contrast/colour + centre square crop +
+  // cream frame padding + JPEG compress, all in the browser canvas.
+  // No AI, no API key, no cost, and NO background removal — the
+  // background stays, only the light improves.
+  const ENHANCE_CREAM = "#fff8ee";
+  const clampNum = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  function squareCropRect(w, h) {
+    const size = Math.max(1, Math.min(w, h));
+    return { x: Math.round((w - size) / 2), y: Math.round((h - size) / 2), size };
+  }
+  function enhanceOutputSize(w, h, max) {
+    return clampNum(Math.round(Math.max(w, h)), 1, max || 1200);
+  }
+  // mean/low/high luminance 0-255 -> bounded adjustments, so a dark
+  // photo brightens, a bright photo is left mostly alone, and a flat
+  // photo gets more contrast. Never extreme.
+  function photoEnhanceAdjustments(mean, low, high) {
+    const m = clampNum(Number(mean) || 140, 1, 255);
+    const spread = clampNum((Number(high) || 255) - (Number(low) || 0), 0, 255);
+    return {
+      brightness: clampNum(140 / m, 0.88, 1.35),
+      contrast: spread < 110 ? 1.18 : spread < 175 ? 1.1 : 1.04,
+      saturation: 1.12
+    };
+  }
+  function applyEnhanceToPixels(data, adj) {
+    for (let i = 0; i + 2 < data.length; i += 4) {
+      let r = data[i] * adj.brightness, g = data[i + 1] * adj.brightness, b = data[i + 2] * adj.brightness;
+      r = (r - 128) * adj.contrast + 128;
+      g = (g - 128) * adj.contrast + 128;
+      b = (b - 128) * adj.contrast + 128;
+      const grey = 0.299 * r + 0.587 * g + 0.114 * b;
+      data[i] = clampNum(grey + (r - grey) * adj.saturation, 0, 255);
+      data[i + 1] = clampNum(grey + (g - grey) * adj.saturation, 0, 255);
+      data[i + 2] = clampNum(grey + (b - grey) * adj.saturation, 0, 255);
+    }
+    return data;
+  }
+  function luminanceStats(data) {
+    let sum = 0, n = 0; const hist = new Array(256).fill(0);
+    for (let i = 0; i + 2 < data.length; i += 16) { // sample every 4th pixel
+      const lum = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+      hist[clampNum(lum, 0, 255)]++; sum += lum; n++;
+    }
+    if (!n) return { mean: 140, low: 0, high: 255 };
+    const at = (frac) => { let c = 0; for (let v = 0; v < 256; v++) { c += hist[v]; if (c >= n * frac) return v; } return 255; };
+    return { mean: sum / n, low: at(0.02), high: at(0.98) };
+  }
+  async function enhancePhotoFile(file) {
+    const bitmap = await createImageBitmap(file);
+    const crop = squareCropRect(bitmap.width, bitmap.height);
+    const out = enhanceOutputSize(bitmap.width, bitmap.height, 1200);
+    const pad = Math.round(out * 0.04);
+    const inner = out - pad * 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = out; canvas.height = out;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = ENHANCE_CREAM;
+    ctx.fillRect(0, 0, out, out);
+    ctx.drawImage(bitmap, crop.x, crop.y, crop.size, crop.size, pad, pad, inner, inner);
+    const img = ctx.getImageData(pad, pad, inner, inner);
+    const stats = luminanceStats(img.data);
+    applyEnhanceToPixels(img.data, photoEnhanceAdjustments(stats.mean, stats.low, stats.high));
+    ctx.putImageData(img, pad, pad);
+    const blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", 0.85));
+    if (!blob) throw new Error("Photo azhagu panna mudiyala — original photo use pannunga.");
+    return blob;
+  }
+  if (typeof window !== "undefined") {
+    window.JAARA_PHOTO_ENHANCE = { squareCropRect, enhanceOutputSize, photoEnhanceAdjustments, applyEnhanceToPixels, luminanceStats, ENHANCE_CREAM };
+  }
+  // Wire a "Photo azhagu" button + before/after choice under a file
+  // input. The chosen version (enhanced blob or original file) is what
+  // chosenPhotoFile() hands to uploadPhoto() on save.
+  function attachPhotoEnhance(input, previewImg, mount) {
+    if (!input || !mount || input.dataset.enhanceWired) return;
+    input.dataset.enhanceWired = "1";
+    const wrap = document.createElement("div");
+    wrap.innerHTML =
+      '<button type="button" class="small enhance-btn" disabled>✨ Photo azhagu</button>' +
+      '<div class="enhance-box" hidden>' +
+      '<div class="enhance-compare">' +
+      '<figure><img class="enh-before" alt=""><figcaption>Original</figcaption></figure>' +
+      '<figure><img class="enh-after" alt=""><figcaption>Azhagu (light + frame)</figcaption></figure>' +
+      "</div>" +
+      '<div class="enhance-choice">' +
+      '<button type="button" class="small enh-use-enhanced">Azhagu photo use pannunga</button>' +
+      '<button type="button" class="small enh-use-original">Original use pannunga</button>' +
+      "</div>" +
+      '<p class="hint">Background maaradhu — light, colour, square cream frame mattum. Pudikalana Original choose pannunga.</p>' +
+      "</div>";
+    mount.appendChild(wrap);
+    const btn = wrap.querySelector(".enhance-btn");
+    const box = wrap.querySelector(".enhance-box");
+    const useEnhancedBtn = wrap.querySelector(".enh-use-enhanced");
+    const useOriginalBtn = wrap.querySelector(".enh-use-original");
+    const markChoice = () => {
+      useEnhancedBtn.classList.toggle("chosen", !!input._useEnhanced);
+      useOriginalBtn.classList.toggle("chosen", !input._useEnhanced);
+    };
+    input.addEventListener("change", () => {
+      input._enhancedBlob = null;
+      input._useEnhanced = false;
+      box.hidden = true;
+      btn.disabled = !input.files[0];
+      btn.textContent = "✨ Photo azhagu";
+      const f = input.files[0];
+      if (f && previewImg && window.URL && URL.createObjectURL) previewImg.src = URL.createObjectURL(f);
+    });
+    btn.addEventListener("click", async () => {
+      const f = input.files[0];
+      if (!f) return;
+      btn.disabled = true;
+      btn.textContent = "Azhagu pannuren…";
+      try {
+        input._enhancedBlob = await enhancePhotoFile(f);
+        input._useEnhanced = true;
+        if (window.URL && URL.createObjectURL) {
+          wrap.querySelector(".enh-before").src = URL.createObjectURL(f);
+          const afterUrl = URL.createObjectURL(input._enhancedBlob);
+          wrap.querySelector(".enh-after").src = afterUrl;
+          if (previewImg) previewImg.src = afterUrl;
+        }
+        box.hidden = false;
+        markChoice();
+        btn.textContent = "✨ Photo azhagu ✓";
+      } catch (e) {
+        input._enhancedBlob = null;
+        input._useEnhanced = false;
+        btn.textContent = "✨ Photo azhagu";
+        showMsg(e.message || "Photo azhagu panna mudiyala — original photo use pannunga.", false);
+      } finally { btn.disabled = false; }
+    });
+    useEnhancedBtn.addEventListener("click", () => {
+      if (!input._enhancedBlob) return;
+      input._useEnhanced = true; markChoice();
+      if (previewImg && window.URL && URL.createObjectURL) previewImg.src = URL.createObjectURL(input._enhancedBlob);
+    });
+    useOriginalBtn.addEventListener("click", () => {
+      input._useEnhanced = false; markChoice();
+      const f = input.files[0];
+      if (f && previewImg && window.URL && URL.createObjectURL) previewImg.src = URL.createObjectURL(f);
+    });
+    input._resetEnhance = () => {
+      input._enhancedBlob = null; input._useEnhanced = false;
+      box.hidden = true; btn.disabled = true; btn.textContent = "✨ Photo azhagu";
+    };
+  }
+  const chosenPhotoFile = (input) =>
+    (input && input._useEnhanced && input._enhancedBlob) ? input._enhancedBlob
+      : (input && input.files ? input.files[0] : null);
+
   // ---------- views ----------
   function showLogin() {
     $("#login-card").hidden = false;
@@ -1723,6 +1876,7 @@
           <input type="text" class="c-name" maxlength="40" value="${esc(name.en)}" placeholder="e.g. Navy Blue">
           <label>Colour photo</label>
           <input type="file" class="c-file" accept="image/*">
+          <div class="c-enhance"></div>
           <label>…illa photo link</label>
           <input type="text" class="c-image" value="${esc(colour.image || "")}" placeholder="assets/... illa https://...">
           <label>Colour price LKR (optional)</label>
@@ -1734,6 +1888,7 @@
     div.querySelector(".c-image").addEventListener("input", (e) => {
       div.querySelector("img").src = e.target.value || "./assets/icon-192.png";
     });
+    attachPhotoEnhance(div.querySelector(".c-file"), div.querySelector("img"), div.querySelector(".c-enhance"));
     div.dataset.ta = name.ta === name.en ? "" : name.ta;
     div.dataset.si = name.si === name.en ? "" : name.si;
     return div;
@@ -1748,6 +1903,7 @@
         <div>
           <label>Extra photo</label>
           <input type="file" class="g-file" accept="image/*">
+          <div class="g-enhance"></div>
           <label>…illa photo link</label>
           <input type="text" class="g-image" value="${esc(url || "")}" placeholder="assets/... illa https://...">
         </div>
@@ -1757,10 +1913,7 @@
     div.querySelector(".g-image").addEventListener("input", (e) => {
       div.querySelector("img").src = e.target.value || "./assets/icon-192.png";
     });
-    div.querySelector(".g-file").addEventListener("change", (e) => {
-      const f = e.target.files[0];
-      if (f && window.URL && URL.createObjectURL) div.querySelector("img").src = URL.createObjectURL(f);
-    });
+    attachPhotoEnhance(div.querySelector(".g-file"), div.querySelector("img"), div.querySelector(".g-enhance"));
     return div;
   }
   function syncGalleryButton() {
@@ -1794,6 +1947,7 @@
     $("#f-image").value = p ? p.image : "";
     $("#f-image-preview").src = (p && p.image) || "./assets/icon-192.png";
     $("#f-image-file").value = "";
+    if ($("#f-image-file")._resetEnhance) $("#f-image-file")._resetEnhance();
     $("#f-keywords").value = row ? String(row.keywords || "") : "";
     $("#f-badge").value = p ? p.badge : "";
     $("#f-sort").value = row ? row.sort_order : 100;
@@ -1837,14 +1991,14 @@
     if (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice <= price))
       throw new Error("Old price, price vida adhigama irukkanum (discount illana empty vidunga).");
     let image = $("#f-image").value.trim();
-    const mainFile = $("#f-image-file").files[0];
+    const mainFile = chosenPhotoFile($("#f-image-file"));
     if (mainFile) image = await uploadPhoto(mainFile, nameEn);
     const colours = [];
     for (const div of document.querySelectorAll(".colour-row")) {
       const cname = div.querySelector(".c-name").value.trim();
       if (!cname) continue;
       let cimage = div.querySelector(".c-image").value.trim();
-      const cfile = div.querySelector(".c-file").files[0];
+      const cfile = chosenPhotoFile(div.querySelector(".c-file"));
       if (cfile) cimage = await uploadPhoto(cfile, nameEn + "-" + cname);
       const cpriceRaw = div.querySelector(".c-price") ? div.querySelector(".c-price").value.trim() : "";
       const cprice = cpriceRaw === "" ? null : Number(cpriceRaw);
@@ -1862,7 +2016,7 @@
     for (const div of document.querySelectorAll(".gallery-row")) {
       if (gallery.length >= MAX_GALLERY) break;
       let gimage = div.querySelector(".g-image").value.trim();
-      const gfile = div.querySelector(".g-file").files[0];
+      const gfile = chosenPhotoFile(div.querySelector(".g-file"));
       if (gfile) gimage = await uploadPhoto(gfile, nameEn + "-gallery-" + (gallery.length + 1));
       if (gimage && gimage !== image && !gallery.includes(gimage)) gallery.push(gimage);
     }
@@ -1939,6 +2093,7 @@
     $("#f-image").addEventListener("input", (e) => {
       $("#f-image-preview").src = e.target.value || "./assets/icon-192.png";
     });
+    attachPhotoEnhance($("#f-image-file"), $("#f-image-preview"), $("#main-enhance"));
     $("#add-gallery-btn").addEventListener("click", () => {
       if (document.querySelectorAll(".gallery-row").length >= MAX_GALLERY) return;
       $("#gallery-rows").appendChild(galleryRow());

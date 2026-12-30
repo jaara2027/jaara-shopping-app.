@@ -478,3 +478,13 @@ looked like an order form, so it now starts hidden behind a big
 trilingual "Question? Send us a message" button (aria-expanded);
 tapping expands/collapses it, and #help links open it expanded.
 Fields, submit and the admin inbox are unchanged.
+
+Photo azhagu / enhance in admin (2026-12-31): every product photo
+upload (main, gallery, colour) gets a "✨ Photo azhagu" button.
+It brightens/contrasts/colours the photo, centre-crops square,
+adds a cream frame and compresses to JPEG — all on-device in
+canvas, no AI/API/cost. It is NOT background removal: the
+background stays, only the light improves (hint says so in
+Tanglish). Before/after preview with "Azhagu photo use pannunga"
+or "Original use pannunga"; the chosen version is uploaded on
+save. Service worker jaara-pwa-v47.

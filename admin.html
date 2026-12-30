@@ -35,6 +35,15 @@
   .msg.ok{display:block;background:#e5f4ec;color:var(--ok)}
   .msg.bad{display:block;background:#fdecea;color:var(--bad)}
   .hint{font-size:13px;color:var(--muted);margin:4px 0 0}
+  .enhance-btn{margin-top:8px}
+  .enhance-box{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff8ee}
+  .enhance-box[hidden]{display:none}
+  .enhance-compare{display:flex;gap:10px}
+  .enhance-compare figure{flex:1;margin:0;text-align:center}
+  .enhance-compare img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;background:#f3e3ec}
+  .enhance-compare figcaption{font-size:12px;color:var(--muted);margin-top:4px}
+  .enhance-choice{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .enhance-choice button.chosen{background:var(--plum);color:#fff}
   .product{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;background:#fff}
   .product img{width:56px;height:72px;object-fit:cover;border-radius:8px;background:#f3e3ec}
   .product .grow{flex:1;min-width:0}
@@ -491,7 +500,8 @@
           <img id="f-image-preview" alt="" style="width:52px;height:66px;object-fit:cover;border-radius:8px;background:#f3e3ec;flex:0 0 52px">
           <div>
             <input type="file" id="f-image-file" accept="image/*">
-            <p class="hint">Photo choose pannunga — auto small panni upload aagum.</p>
+            <p class="hint">Photo choose pannunga — auto small panni upload aagum. <strong>✨ Photo azhagu</strong> tap panna light + colour nalla aagum, square cream frame varum. Idhu AI background removal illa — background apdiye irukkum, light mattum improve aagum.</p>
+            <div id="main-enhance"></div>
           </div>
         </div>
         <label for="f-image">…illa photo link (URL / assets path)</label>
