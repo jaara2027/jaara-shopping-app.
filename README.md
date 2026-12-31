@@ -712,3 +712,16 @@ expenses are admin-only in the database too. Run
 Editor (idempotent) BEFORE publishing SW v66; until it runs
 the expense list shows a Tanglish "not set yet" hint and the
 other tools still work.
+
+Coming Soon mode (2026-12-31): admin Settings toggle, **default
+OFF** (shop unchanged). ON = jaara.lk shows a Coming Soon page;
+customer name + phone (+ optional email) signup gets a **unique
+launch discount code** (percent set in Settings, minimum = shop
+minimum order; same phone/email returns the same code). Codes
+work only after the mode is turned OFF (shop open) and are hidden
+from public coupon lists. Signup list is admin-only in Settings
+with a WhatsApp notify button per customer (manual send — no
+automatic SMS/email, that would cost money) and a Notified mark.
+Preview without turning on: `jaara.lk/?comingsoon=1`. Run
+`supabase-coming-soon-migration.sql` once in the Supabase SQL
+Editor (idempotent) BEFORE publishing SW v67.

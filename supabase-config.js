@@ -457,10 +457,14 @@ window.JAARA_DB = (() => {
     const endsOn = cleanCouponDate(v.ends_on !== undefined ? v.ends_on : v.endsOn);
     if (startsOn === undefined || endsOn === undefined) return null;
     if (startsOn && endsOn && endsOn < startsOn) return null;
-    return { code, discount_type: type, discount_value: value,
+    const out = { code, discount_type: type, discount_value: value,
              min_subtotal: min, active: v.active !== false,
              staff_only: v.staff_only === true || v.staffOnly === true,
              starts_on: startsOn, ends_on: endsOn };
+    // Only sent when true, so normal coupon saves keep working
+    // before the coming-soon migration adds the column.
+    if (v.launch_only === true || v.launchOnly === true) out.launch_only = true;
+    return out;
   }
   function mapCoupon(row) {
     if (!row || typeof row !== "object") return null;
@@ -469,7 +473,7 @@ window.JAARA_DB = (() => {
     return { id: String(row.id || ""), code: clean.code,
              discountType: clean.discount_type, discountValue: clean.discount_value,
              minSubtotal: clean.min_subtotal, active: row.active !== false,
-             staffOnly: clean.staff_only,
+             staffOnly: clean.staff_only, launchOnly: clean.launch_only,
              startsOn: clean.starts_on, endsOn: clean.ends_on,
              createdAt: String(row.created_at || "") };
   }
@@ -486,7 +490,7 @@ window.JAARA_DB = (() => {
     const c = mapCoupon(coupon && coupon.discountType
       ? { code: coupon.code, discount_type: coupon.discountType,
           discount_value: coupon.discountValue, min_subtotal: coupon.minSubtotal,
-          active: coupon.active, staff_only: coupon.staffOnly === true,
+          active: coupon.active, staff_only: coupon.staffOnly === true, launch_only: coupon.launchOnly === true,
           starts_on: coupon.startsOn || null, ends_on: coupon.endsOn || null }
       : coupon);
     const sub = Math.max(0, Math.round(Number(subtotal) || 0));
@@ -613,7 +617,20 @@ window.JAARA_DB = (() => {
       offers: [0, 1, 2].map((i) => cleanDesignText(offersIn[i], 160))
     };
   }
-  const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500, festivalDates: {}, design: cleanDesign(null) };
+  // Coming Soon mode (admin Settings): default OFF, shop unchanged.
+  // enabled = shop shows Coming Soon overlay + signup for a unique
+  // launch discount code. discountPercent is admin-chosen (1-50).
+  const DEFAULT_COMING_SOON = { enabled: false, discountPercent: 10, message: "" };
+  function cleanComingSoon(input) {
+    const v = input && typeof input === "object" && !Array.isArray(input) ? input : {};
+    const pct = Math.round(Number(v.discountPercent !== undefined ? v.discountPercent : v.discount_percent));
+    return {
+      enabled: v.enabled === true,
+      discountPercent: Number.isInteger(pct) && pct >= 1 && pct <= 50 ? pct : 10,
+      message: cleanDesignText(v.message, 160)
+    };
+  }
+  const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500, festivalDates: {}, design: cleanDesign(null), comingSoon: cleanComingSoon(null) };
   // Festival date overrides (admin Settings): { id: ["YYYY-MM-DD"] }.
   // Also accepts admin textarea lines "eid-ul-fitr 2028-02-28".
   // Returns {} for empty, null for a bad line/value (admin input),
@@ -667,7 +684,8 @@ window.JAARA_DB = (() => {
       minOrder: pick("minOrder", "min_order", DEFAULT_SHOP_SETTINGS.minOrder),
       festivalDates: cleanFestivalDates(
         v.festivalDates !== undefined ? v.festivalDates : v.festival_dates) || {},
-      design: cleanDesign(v.design)
+      design: cleanDesign(v.design),
+      comingSoon: cleanComingSoon(v.comingSoon !== undefined ? v.comingSoon : v.coming_soon)
     };
   }
   // Admin form validation: all three whole numbers >= 0.
@@ -686,6 +704,7 @@ window.JAARA_DB = (() => {
     if (festivalDates === null) return null;
     out.festivalDates = festivalDates;
     out.design = cleanDesign(v.design);
+    out.comingSoon = cleanComingSoon(v.comingSoon !== undefined ? v.comingSoon : v.coming_soon);
     return out;
   }
   async function fetchShopSettings(fetchFn, timeoutMs) {
@@ -709,6 +728,41 @@ window.JAARA_DB = (() => {
     } catch (e) {
       return cleanShopSettings(null);
     } finally { if (timer) clearTimeout(timer); }
+  }
+
+  // Coming Soon signup: one RPC creates the waitlist row AND the
+  // customer's unique launch coupon (database-side, so anon can
+  // never read the list or invent codes). Same phone/email again
+  // returns the same code. Throws with a short reason code:
+  // closed | invalid | http.
+  function cleanLaunchSignup(input) {
+    const v = input || {};
+    const name = String(v.name || "").trim().replace(/\s+/g, " ").slice(0, 80);
+    let phone = String(v.phone || "").replace(/[\s-]/g, "");
+    if (phone.startsWith("+94")) phone = "0" + phone.slice(3);
+    else if (/^94\d{9}$/.test(phone)) phone = "0" + phone.slice(2);
+    const email = String(v.email || "").trim().toLowerCase().slice(0, 120);
+    if (!name || !/^07\d{8}$/.test(phone)) return null;
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return null;
+    return { name, phone, email: email || null };
+  }
+  async function submitLaunchSignup(input, fetchFn) {
+    const payload = cleanLaunchSignup(input);
+    if (!payload) throw new Error("invalid");
+    if (!isConfigured()) throw new Error("http");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("http");
+    const res = await doFetch(baseUrl() + "/rest/v1/rpc/signup_launch", {
+      method: "POST",
+      headers: { apikey: config().anonKey, Authorization: "Bearer " + config().anonKey,
+                 "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ p_name: payload.name, p_phone: payload.phone, p_email: payload.email })
+    });
+    if (!res || !res.ok) throw new Error("http");
+    const row = await res.json();
+    if (!row || row.ok !== true || !row.code) throw new Error(row && row.reason ? String(row.reason) : "http");
+    return { code: String(row.code), discountPercent: Math.round(Number(row.discount_percent) || 0),
+             existing: row.existing === true };
   }
 
   // Fetch active products from Supabase PostgREST with plain fetch
@@ -759,5 +813,6 @@ window.JAARA_DB = (() => {
            validateCoupon, couponDiscount, fetchActiveCoupons, validateCouponRpc,
            HELP_TOPICS, cleanHelpInput, submitHelpMessage,
            DEFAULT_SHOP_SETTINGS, cleanShopSettings, cleanShopSettingsInput, fetchShopSettings, cleanFestivalDates, festivalDatesToText,
-           THEME_PRESETS, DEFAULT_DESIGN, cleanDesign };
+           THEME_PRESETS, DEFAULT_DESIGN, cleanDesign,
+           DEFAULT_COMING_SOON, cleanComingSoon, cleanLaunchSignup, submitLaunchSignup };
 })();

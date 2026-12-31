@@ -735,6 +735,7 @@
     await refreshExpenses();
     renderTools();
     await refreshSettings();
+    await refreshLaunchList();
   }
 
 
@@ -751,6 +752,10 @@
     if ($("#s-theme")) $("#s-theme").value = design.theme;
     if ($("#s-welcome")) $("#s-welcome").value = design.welcome;
     design.offers.forEach((text, i) => { const el = $("#s-offer-" + (i + 1)); if (el) el.value = text; });
+    const cs = DB.cleanComingSoon ? DB.cleanComingSoon(v.comingSoon) : { enabled: false, discountPercent: 10, message: "" };
+    if ($("#s-coming-soon")) $("#s-coming-soon").checked = cs.enabled;
+    if ($("#s-coming-discount")) $("#s-coming-discount").value = cs.discountPercent;
+    if ($("#s-coming-message")) $("#s-coming-message").value = cs.message;
     const billDelivery = $("#b-delivery");
     if (billDelivery && shopSettings) billDelivery.value = v.deliveryFee;
     $("#settings-status").textContent = shopSettings
@@ -766,6 +771,62 @@
     renderSettings();
   }
 
+  // Coming Soon signup list (admin only, RLS). WhatsApp notify is
+  // manual: tap WhatsApp, message opens ready, Raji presses Send.
+  let launchSignups = [];
+  const launchWaLink = (row) => {
+    const digits = String(row.phone || "").replace(/\D/g, "").replace(/^0/, "94");
+    const text = `Assalamu alaikum ${row.name}! JAARA shop ippo OPEN 🎉 https://jaara.lk — unga special code ${row.code} cart-la potta discount varum. Cash on Delivery, islandwide delivery!`;
+    return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
+  };
+  function renderLaunchList() {
+    const box = $("#launch-list"); if (!box) return;
+    const pending = launchSignups.filter((r) => !r.notified_at).length;
+    const count = $("#launch-count");
+    if (count) count.textContent = launchSignups.length ? `${launchSignups.length} signup • ${pending} notify pannanum` : "";
+    box.innerHTML = launchSignups.length ? launchSignups.map((r) => `
+      <div class="review">
+        <strong>${esc(r.name)}</strong> <span class="pill ${r.notified_at ? "live" : "pending"}">${r.notified_at ? "Notified ✓" : "Notify pannanum"}</span><br>
+        <small>${esc(r.phone)}${r.email ? " • " + esc(r.email) : ""} • Code <strong>${esc(r.code)}</strong> • ${esc(String(r.created_at || "").slice(0, 10))}</small>
+        <div class="top-actions">
+          <a class="small" href="${esc(launchWaLink(r))}" target="_blank" rel="noopener">WhatsApp 💬</a>
+          ${r.notified_at ? "" : `<button type="button" class="small" data-launch-notified="${esc(r.id)}">Notified ✓</button>`}
+          <button type="button" class="small danger" data-launch-delete="${esc(r.id)}">Delete</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum signup varala. Coming Soon mode ON panni link share pannunga.</p>';
+    box.querySelectorAll("[data-launch-notified]").forEach((b) =>
+      b.addEventListener("click", () => markLaunchNotified(b.dataset.launchNotified)));
+    box.querySelectorAll("[data-launch-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteLaunchSignup(b.dataset.launchDelete)));
+  }
+  async function refreshLaunchList() {
+    if (userRole !== "admin") return;
+    try {
+      launchSignups = await api("/rest/v1/launch_signups?select=*&order=created_at.desc&limit=1000");
+    } catch (e) { launchSignups = []; }
+    renderLaunchList();
+  }
+  async function markLaunchNotified(id) {
+    try {
+      await api("/rest/v1/launch_signups?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ notified_at: new Date().toISOString() })
+      });
+      await refreshLaunchList();
+    } catch (e) { showMsg("Save mudiyala: " + e.message, false); }
+  }
+  async function deleteLaunchSignup(id) {
+    if (!confirm("Indha signup delete pannalama? Avanga code-um work aagaadhu.")) return;
+    try {
+      const row = launchSignups.find((r) => String(r.id) === String(id));
+      await api("/rest/v1/launch_signups?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      if (row) await api("/rest/v1/coupons?code=eq." + encodeURIComponent(row.code), { method: "DELETE" }).catch(() => {});
+      await refreshLaunchList();
+    } catch (e) { showMsg("Delete mudiyala: " + e.message, false); }
+  }
+  window.JAARA_ADMIN_LAUNCH = { launchWaLink };
+
   async function saveSettings(event) {
     event.preventDefault();
     const clean = DB.cleanShopSettingsInput({
@@ -777,6 +838,11 @@
         theme: $("#s-theme") ? $("#s-theme").value : "plum",
         welcome: $("#s-welcome") ? $("#s-welcome").value : "",
         offers: [1, 2, 3].map((n) => { const el = $("#s-offer-" + n); return el ? el.value : ""; })
+      },
+      comingSoon: {
+        enabled: $("#s-coming-soon") ? $("#s-coming-soon").checked : false,
+        discountPercent: $("#s-coming-discount") ? $("#s-coming-discount").value : 10,
+        message: $("#s-coming-message") ? $("#s-coming-message").value : ""
       }
     });
     if (!clean) { showMsg("Settings sariya podunga: number ellaame 0 illa adhuku mela whole number venum. Festival date line ipdi venum: eid-ul-fitr 2028-02-28", false); return; }
@@ -785,11 +851,11 @@
       await api("/rest/v1/shop_settings?id=eq.1", {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ delivery_fee: clean.deliveryFee, free_delivery_threshold: clean.freeDeliveryThreshold, min_order: clean.minOrder, festival_dates: clean.festivalDates, design: clean.design })
+        body: JSON.stringify({ delivery_fee: clean.deliveryFee, free_delivery_threshold: clean.freeDeliveryThreshold, min_order: clean.minOrder, festival_dates: clean.festivalDates, design: clean.design, coming_soon: clean.comingSoon })
       });
       shopSettings = clean;
       renderSettings();
-      showMsg("Settings save aachu ✅ Shop refresh panna pudhu values theriyum.", true);
+      showMsg(clean.comingSoon.enabled ? "Coming Soon mode ON ✅ Customer-ku Coming Soon page theriyum." : "Settings save aachu ✅ Shop refresh panna pudhu values theriyum.", true);
     } catch (e) {
       showMsg("Settings save mudiyala: " + e.message, false);
     } finally { btn.disabled = false; }
@@ -3349,6 +3415,7 @@
       showMsg("Reviews refresh aayiduchu.", true);
     });
     $("#settings-form").addEventListener("submit", saveSettings);
+    { const b = $("#refresh-launch-btn"); if (b) b.addEventListener("click", refreshLaunchList); }
     $("#coupon-form").addEventListener("submit", (e) => {
       e.preventDefault();
       createCoupon();

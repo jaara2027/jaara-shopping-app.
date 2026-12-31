@@ -631,9 +631,23 @@
         <input type="text" id="s-offer-2" maxlength="160" placeholder="Empty-na: Cash on delivery">
         <label for="s-offer-3">Offer banner 3 text</label>
         <input type="text" id="s-offer-3" maxlength="160" placeholder="Empty-na: Islandwide delivery">
+        <h3>Coming Soon mode 🎉 (shop open panna munnaadi)</h3>
+        <p class="hint"><strong>ON panna</strong> customer jaara.lk open panna <strong>Coming Soon page</strong> mattum theriyum — name + phone potta avangaluku <strong>thani discount code</strong> varum. <strong>OFF panna</strong> shop normal-a open aagum, code ellaame work aagum. Ippo default <strong>OFF</strong>.</p>
+        <label class="check"><input type="checkbox" id="s-coming-soon"> Coming Soon mode ON — shop-a moodunga, signup mattum</label>
+        <div class="row">
+          <div><label for="s-coming-discount">Opening discount %</label>
+          <input type="number" id="s-coming-discount" min="1" max="50" step="1" placeholder="e.g. 10">
+          <p class="hint">Example: 10 potta code use panna 10% discount. Minimum order mela potta amount dhaan.</p></div>
+          <div><label for="s-coming-message">Coming Soon text (optional)</label>
+          <input type="text" id="s-coming-message" maxlength="160" placeholder="Empty-na: Dresses, men's clothing, pure honey…"></div>
+        </div>
         <button type="submit" class="primary" id="settings-save-btn">Save settings</button>
       </form>
       <p class="hint" id="settings-status">Settings load aagitu irukku…</p>
+      <h3 style="margin-top:24px">Coming Soon signup list 📋 <span class="pill live" id="launch-count"></span></h3>
+      <p class="hint">Signup panna customer ellaarum inga varuvaanga — <strong>private, neenga mattum</strong>. Shop open pannum podhu ovvorutharukum <strong>WhatsApp</strong> tap panni sollunga (automatic SMS/email illa — cost varum, adhaan manual). Solliyacha <strong>Notified ✓</strong> tap pannunga.</p>
+      <div class="top-actions"><button type="button" class="small" id="refresh-launch-btn">Refresh list</button></div>
+      <div id="launch-list"><p class="hint">List load aagitu irukku…</p></div>
     </section>
 
     <section class="card" id="form-card" data-tab-panel="products" hidden>

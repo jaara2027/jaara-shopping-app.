@@ -47,6 +47,31 @@
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
+  <!-- Coming Soon overlay: hidden unless admin Settings turns
+       Coming Soon mode ON (default OFF, shop unchanged). -->
+  <section id="coming-soon-overlay" class="coming-soon-overlay" hidden aria-label="JAARA coming soon">
+    <div class="coming-soon-card">
+      <img class="coming-soon-logo" src="./assets/logo.png" alt="JAARA" width="320" height="320">
+      <p class="eyebrow">JAARA • ONLINE SHOPPING SRI LANKA</p>
+      <h1>Coming Soon 🎉</h1>
+      <p id="coming-soon-text">Dresses, men's clothing, pure honey &amp; more — opening very soon!</p>
+      <p class="coming-soon-offer" id="coming-soon-offer"></p>
+      <form id="coming-soon-form">
+        <label>Your name <input type="text" id="cs-name" maxlength="80" autocomplete="name" required placeholder="e.g. Kumar"></label>
+        <label>Phone / WhatsApp number <input type="tel" id="cs-phone" inputmode="tel" autocomplete="tel" required placeholder="e.g. 077 123 4567"></label>
+        <label>Email (optional) <input type="email" id="cs-email" autocomplete="email" placeholder="e.g. kumar@example.com"></label>
+        <button type="submit" class="primary-link coming-soon-btn" id="cs-submit">Get my discount code 🎁</button>
+        <p class="coming-soon-msg" id="cs-msg" role="status" aria-live="polite"></p>
+      </form>
+      <div id="cs-done" hidden>
+        <p>✅ Thank you! Your special code:</p>
+        <p class="coming-soon-code" id="cs-code"></p>
+        <p id="cs-done-text"></p>
+        <button type="button" class="primary-link coming-soon-btn" id="cs-copy">Copy code</button>
+      </div>
+      <p class="coming-soon-note">Shop open aana WhatsApp-la solluvom. Code-a save panni vechukungo!</p>
+    </div>
+  </section>
   <div class="announce-bar"><span data-i18n="announce">FREE delivery on orders of LKR 5,000 or more • Islandwide delivery in 4–7 days • Cash on delivery &amp; bank transfer</span></div>
   <header class="topbar">
     <div class="topbar-inner">
