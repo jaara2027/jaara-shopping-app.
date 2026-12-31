@@ -636,3 +636,24 @@ og:image and twitter:image in index.html, with og width/height/alt.
 Policies page has no og image. Facebook/WhatsApp may cache the old
 preview for a while; the new filename helps. Service worker
 jaara-pwa-v58.
+
+Employee bank details + leave (2026-12-31): the Employees form
+also keeps optional bank name / branch / account name / account
+number (`employees.bank_*`) for salary payment — admin-only like
+the rest of the employees table, never shown to the employee,
+customer or shop. An employee requests leave from a "My leave"
+card in their own login (date + reason, `leave_requests` table;
+RLS: own rows only, insert pending for own email, read own,
+delete own pending to cancel, no staff update so they cannot
+approve their own leave). Admin approves/rejects in Employees →
+"Leave requests" (pending count shown); approved leave days in
+the current month deduct monthly_salary / 30 per day and the
+employee list shows leave days, deduction and pay due (salary
+total line shows the after-leave total too). Part-time hourly
+pay is unchanged (hours x rate, no leave deduction). Leave is
+matched to the employee record by login_email, so set that in
+the employee form. Run
+`supabase-employee-bank-leave-migration.sql` once in the
+Supabase SQL Editor (idempotent) BEFORE publishing SW v61;
+until it runs, bank fields will fail to save and the leave
+cards show a Tanglish hint.

@@ -170,6 +170,24 @@
       </div>
       <p class="hint" id="my-work-today"></p>
     </section>
+    <section class="card" id="my-leave-card" hidden>
+      <h2>My leave 🏖️</h2>
+      <p class="hint">Naalaikku / vera naal velai-ku vara mudiyaati, <strong>date + reason</strong> inga podunga. Raji paathu <strong>Approve / Reject</strong> pannuvaaru — inga status theriyum. Approve aana leave-ku monthly salary-la irundhu oru naal salary (monthly salary ÷ 30) kazhiyum.</p>
+      <form id="leave-form">
+        <div class="row">
+          <div>
+            <label for="leave-date">Leave date *</label>
+            <input type="date" id="leave-date" required>
+          </div>
+          <div>
+            <label for="leave-reason">Reason *</label>
+            <input type="text" id="leave-reason" maxlength="300" placeholder="e.g. Udampu sari illa" required>
+          </div>
+        </div>
+        <button type="submit" class="primary" id="leave-submit-btn">Leave request anuppunga</button>
+      </form>
+      <div id="my-leave-list"><p class="hint">Leave load aagitu irukku…</p></div>
+    </section>
     <section class="card" id="my-discount-card" hidden>
       <h2>Employee discount 🎁</h2>
       <p class="hint">Neenga shopping pannumbodhu: shop cart-la <strong>Employee? Login for discount</strong> tap panni indha login email + password podunga, apram keezha irukkura code apply pannunga. Code vera yaarukkum solladhinga — login illama andha code work aagaadhu.</p>
@@ -396,6 +414,27 @@
             <p class="hint">Employee login email inga podunga — avanga Work start/stop hours indha peru kooda serndhu report-la varum. Keela "Employee login"-layum adhe email add pannanum.</p>
           </div>
         </div>
+        <p class="hint"><strong>Bank details (salary anuppa, optional)</strong> — <strong>private, neenga mattum dhaan paakalam</strong>; employee-kum customer-kum theriyaadhu. Theriyaati empty vidunga.</p>
+        <div class="row">
+          <div>
+            <label for="e-bank-name">Bank name</label>
+            <input type="text" id="e-bank-name" maxlength="80" placeholder="e.g. Commercial Bank" autocomplete="off">
+          </div>
+          <div>
+            <label for="e-bank-branch">Branch</label>
+            <input type="text" id="e-bank-branch" maxlength="80" placeholder="e.g. Trincomalee" autocomplete="off">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="e-bank-account-name">Account name</label>
+            <input type="text" id="e-bank-account-name" maxlength="100" placeholder="Bank book-la irukkura peru" autocomplete="off">
+          </div>
+          <div>
+            <label for="e-bank-account-number">Account number</label>
+            <input type="text" id="e-bank-account-number" inputmode="numeric" maxlength="34" placeholder="Numbers mattum" autocomplete="off">
+          </div>
+        </div>
         <label for="e-notes">Notes (optional)</label>
         <textarea id="e-notes" maxlength="500" placeholder="e.g. Weekdays mattum varuvaanga"></textarea>
         <label class="check"><input type="checkbox" id="e-active" checked> Ippo velai seiraanga (active)</label>
@@ -406,6 +445,12 @@
         <button type="button" class="small" id="refresh-employees-btn">Refresh employees</button>
       </div>
       <div id="employee-list"><p class="hint">Employees load aagitu irukku…</p></div>
+      <h2 style="margin-top:22px">Leave requests 🏖️ <span class="pill pending" id="leave-pending-count"></span></h2>
+      <p class="hint">Employee avanga login-la <strong>My leave</strong>-la date + reason anuppuvaanga. Neenga <strong>Approve / Reject</strong> pannunga. Approve aana ovvoru naal-kum monthly salary-la irundhu <strong>monthly salary ÷ 30</strong> kazhinju, employee list-la <strong>pay due</strong> theriyum. Part-time hourly salary apdiye — hours × rate, leave kazhiyaadhu.</p>
+      <div class="top-actions">
+        <button type="button" class="small" id="refresh-leave-btn">Refresh leave</button>
+      </div>
+      <div id="leave-list"><p class="hint">Leave load aagitu irukku…</p></div>
       <h2 style="margin-top:22px">Work time report ⏰</h2>
       <p class="hint">Indha maasam ovvorutharum evlo hours velai senjanga, <strong>hours × hourly salary = koduka vendiya salary</strong>. Open session (Work stop pannala) ippo varaikkum hours serndhu varum. Thappana session irundha <strong>End now</strong> illa <strong>Delete</strong> pannalam.</p>
       <div class="top-actions">

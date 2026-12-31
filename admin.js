@@ -27,6 +27,8 @@
   let workTimer = null;    // elapsed-time ticker for open session
   let myWorktimeEnabled = false; // part-time only (hourly_rate set); permanent = card hidden
   let myStaffCoupons = []; // active staff-only coupons (employee view)
+  let leaveRequests = [];  // all leave rows (admin approve/reject)
+  let myLeave = [];        // own leave rows (employee view)
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -510,6 +512,7 @@
     $("#no-access-card").hidden = allowed.length > 0;
     const employee = userRole === "employee";
     $("#my-work-card").hidden = !(employee && myWorktimeEnabled);
+    $("#my-leave-card").hidden = !employee;
     $("#my-discount-card").hidden = !employee;
     $("#sales-report").hidden = employee;
     $("#top-products").hidden = employee;
@@ -564,6 +567,7 @@
         syncBillProductOptions();
       }
       await refreshMyWork();
+      await refreshMyLeave();
       await refreshMyDiscount();
       if (myPerms.orders || myPerms.bills) await refreshBills();
       if (myPerms.help) await refreshHelp();
@@ -1232,11 +1236,20 @@
     const joined = String(v.joined_date || "").trim();
     const rateRaw = String(v.hourly_rate == null ? "" : v.hourly_rate).trim();
     const loginEmail = String(v.login_email || "").trim().toLowerCase().slice(0, 120);
+    // Bank details: admin-only (employees table RLS), for salary
+    // payment. Never shown to employee/customer/shop.
+    const bankName = String(v.bank_name || "").trim().slice(0, 80);
+    const bankBranch = String(v.bank_branch || "").trim().slice(0, 80);
+    const bankAccountName = String(v.bank_account_name || "").trim().slice(0, 100);
+    const bankAccountNumber = String(v.bank_account_number || "").trim().slice(0, 34);
     return {
       name, phone, role,
       monthly_salary: salary,
       hourly_rate: rateRaw === "" ? null : Math.round(Number(rateRaw)),
       login_email: loginEmail || null,
+      bank_name: bankName, bank_branch: bankBranch,
+      bank_account_name: bankAccountName,
+      bank_account_number: bankAccountNumber,
       joined_date: /^\d{4}-\d{2}-\d{2}$/.test(joined) ? joined : null,
       active: v.active !== false,
       notes: String(v.notes || "").trim().slice(0, 500)
@@ -1260,6 +1273,11 @@
     const loginEmail = String(v.login_email || "").trim();
     if (loginEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail))
       return "Login email sariya podunga (e.g. kumar@example.com), illa empty vidunga.";
+    const bankAccountNumber = String(v.bank_account_number || "").trim();
+    if (bankAccountNumber &&
+        (!/^[0-9][0-9 -]*$/.test(bankAccountNumber) ||
+         bankAccountNumber.replace(/\D/g, "").length < 4))
+      return "Bank account number sariya podunga (numbers mattum), illa empty vidunga.";
     return "";
   }
   // Monthly salary bill: active employees only, missing salary = 0.
@@ -1268,26 +1286,85 @@
       .filter((e) => e && e.active !== false)
       .reduce((sum, e) => sum + Math.max(0, Math.round(Number(e.monthly_salary) || 0)), 0);
   }
+  // ---------- leave + salary deduction ----------
+  // Employee requests leave (date + reason) from own login; admin
+  // approves/rejects. Approved leave days in the current month
+  // deduct monthly_salary / 30 per day from a monthly-salary
+  // employee. Part-time hourly pay is unchanged (hours x rate).
+  const LEAVE_STATUSES = ["pending", "approved", "rejected"];
+  const cleanLeaveStatus = (s) =>
+    LEAVE_STATUSES.includes(String(s || "").trim().toLowerCase())
+      ? String(s).trim().toLowerCase() : "pending";
+  function cleanLeaveInput(input) {
+    const v = input || {};
+    const date = String(v.leave_date || "").trim();
+    return {
+      leave_date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
+      reason: String(v.reason || "").trim().slice(0, 300)
+    };
+  }
+  function leaveError(input) {
+    const v = cleanLeaveInput(input);
+    if (!v.leave_date) return "Leave date select pannunga.";
+    if (!v.reason) return "Leave reason podunga.";
+    return "";
+  }
+  // Approved leave days for one login email in a given month
+  // (default: current local month). leave_date is YYYY-MM-DD.
+  function approvedLeaveDays(rows, email, nowMs) {
+    const now = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
+    const prefix = now.getFullYear() + "-" +
+      String(now.getMonth() + 1).padStart(2, "0") + "-";
+    const who = String(email || "").trim().toLowerCase();
+    if (!who) return 0;
+    return (Array.isArray(rows) ? rows : []).filter((r) => r &&
+      String(r.employee_email || "").trim().toLowerCase() === who &&
+      cleanLeaveStatus(r.status) === "approved" &&
+      String(r.leave_date || "").startsWith(prefix)).length;
+  }
+  // Monthly pay after approved-leave deduction. No monthly salary
+  // (part-time hourly) = null here; hourly report stays as before.
+  function monthlyPayDue(employee, rows, nowMs) {
+    const e = employee || {};
+    if (e.monthly_salary == null) return null;
+    const salary = Math.max(0, Math.round(Number(e.monthly_salary) || 0));
+    const days = approvedLeaveDays(rows, e.login_email, nowMs);
+    const deduction = Math.min(salary, Math.round(salary / 30 * days));
+    return { salary, days, deduction, payDue: salary - deduction };
+  }
   const sortEmployees = (list) => [...(Array.isArray(list) ? list : [])].sort((a, b) => {
     if ((a.active !== false) !== (b.active !== false)) return a.active !== false ? -1 : 1;
     return String(a.name || "").localeCompare(String(b.name || ""));
   });
   window.JAARA_ADMIN_EMPLOYEES = { EMPLOYEE_ROLES, employeeRoleLabel,
-    cleanEmployeeInput, employeeError, salaryTotal, sortEmployees };
+    cleanEmployeeInput, employeeError, salaryTotal, sortEmployees,
+    LEAVE_STATUSES, cleanLeaveStatus, cleanLeaveInput, leaveError,
+    approvedLeaveDays, monthlyPayDue };
   function renderEmployees() {
     const active = employees.filter((e) => e.active !== false).length;
     $("#employee-count").textContent = employees.length
       ? active + " active / " + employees.length + " total" : "";
+    const payDueTotal = employees.filter((e) => e.active !== false)
+      .reduce((sum, e) => {
+        const p = monthlyPayDue(e, leaveRequests);
+        return sum + (p ? p.payDue : 0);
+      }, 0);
     $("#salary-total").textContent = employees.length
-      ? "Maasa salary total (active mattum): " + money(salaryTotal(employees)) : "";
+      ? "Maasa salary total (active mattum): " + money(salaryTotal(employees)) +
+        " • Leave kazhinju koduka vendiyadhu: " + money(payDueTotal) : "";
     $("#employee-list").innerHTML = employees.length ? sortEmployees(employees).map((e) => {
       const phone = normalizePhone(e.phone);
+      const pay = monthlyPayDue(e, leaveRequests);
+      const bankLine = [e.bank_name, e.bank_branch, e.bank_account_name,
+        e.bank_account_number].filter((x) => String(x || "").trim()).join(" • ");
       return `
       <div class="review">
         <strong>${esc(e.name)}</strong>
         <span class="pill ${e.active !== false ? "live" : "off"}">${e.active !== false ? "Active" : "Inactive"}</span>
         <span class="pill">${esc(employeeRoleLabel(e.role))}</span><br>
         <small>${esc(e.phone || "")}${e.monthly_salary != null ? " • Salary " + money(e.monthly_salary) + " / maasam" : ""}${e.hourly_rate != null ? " • " + money(e.hourly_rate) + " / hour" : ""}${e.login_email ? " • Login: " + esc(e.login_email) : ""}${e.joined_date ? " • Join: " + esc(e.joined_date) : ""}</small>
+        ${bankLine ? `<br><small>🏦 Bank: ${esc(bankLine)}</small>` : ""}
+        ${pay ? `<br><small>🏖️ Indha maasam approved leave: ${pay.days} naal${pay.deduction ? " • Kazhivu " + money(pay.deduction) : ""} • <strong>Pay due: ${money(pay.payDue)}</strong></small>` : ""}
         ${e.notes ? `<p>${esc(e.notes)}</p>` : ""}
         <div class="top-actions">
           ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
@@ -1309,6 +1386,7 @@
   async function refreshEmployees() {
     try {
       employees = await api("/rest/v1/employees?select=*&order=created_at.desc&limit=500");
+      await refreshLeaveRequests();
       renderEmployees();
       await refreshWorkSessions();
       await refreshStaffLogins();
@@ -1322,7 +1400,7 @@
   }
   function resetEmployeeForm() {
     editingEmployeeId = null;
-    ["#e-name", "#e-phone", "#e-role-text", "#e-salary", "#e-hourly-rate", "#e-login-email", "#e-joined", "#e-notes"]
+    ["#e-name", "#e-phone", "#e-role-text", "#e-salary", "#e-hourly-rate", "#e-login-email", "#e-joined", "#e-notes", "#e-bank-name", "#e-bank-branch", "#e-bank-account-name", "#e-bank-account-number"]
       .forEach((sel) => { $(sel).value = ""; });
     $("#e-role").value = "packing";
     $("#e-active").checked = true;
@@ -1341,6 +1419,10 @@
     $("#e-salary").value = e.monthly_salary == null ? "" : e.monthly_salary;
     $("#e-hourly-rate").value = e.hourly_rate == null ? "" : e.hourly_rate;
     $("#e-login-email").value = e.login_email || "";
+    $("#e-bank-name").value = e.bank_name || "";
+    $("#e-bank-branch").value = e.bank_branch || "";
+    $("#e-bank-account-name").value = e.bank_account_name || "";
+    $("#e-bank-account-number").value = e.bank_account_number || "";
     $("#e-joined").value = e.joined_date || "";
     $("#e-notes").value = e.notes || "";
     $("#e-active").checked = e.active !== false;
@@ -1354,6 +1436,9 @@
       role: $("#e-role").value, role_text: $("#e-role-text").value,
       monthly_salary: $("#e-salary").value, hourly_rate: $("#e-hourly-rate").value,
       login_email: $("#e-login-email").value, joined_date: $("#e-joined").value,
+      bank_name: $("#e-bank-name").value, bank_branch: $("#e-bank-branch").value,
+      bank_account_name: $("#e-bank-account-name").value,
+      bank_account_number: $("#e-bank-account-number").value,
       notes: $("#e-notes").value, active: $("#e-active").checked
     };
     const error = employeeError(input);
@@ -1399,6 +1484,135 @@
       await refreshEmployees();
       showMsg("Employee delete panniyachu.", true);
     } catch (err) { showMsg(err.message, false); }
+  }
+
+  // ---------- leave requests ----------
+  // Employee: own rows only (RLS: insert pending for own email,
+  // read own, delete own pending; cannot approve own leave).
+  // Admin: sees all, approve/reject; approved days deduct from
+  // monthly salary in renderEmployees (monthlyPayDue).
+  const leaveStatusPill = (status) => {
+    const st = cleanLeaveStatus(status);
+    return st === "approved" ? '<span class="pill live">Approved ✅</span>'
+      : st === "rejected" ? '<span class="pill out">Rejected ❌</span>'
+      : '<span class="pill pending">Pending — Raji paakanum</span>';
+  };
+  function renderMyLeave() {
+    $("#my-leave-list").innerHTML = myLeave.length ? myLeave.map((r) => `
+      <div class="review">
+        <strong>${esc(r.leave_date)}</strong> ${leaveStatusPill(r.status)}<br>
+        <small>${esc(r.reason || "")}</small>
+        ${cleanLeaveStatus(r.status) === "pending" ? `<div class="top-actions">
+          <button type="button" class="small danger" data-leave-cancel="${esc(r.id)}">Cancel request</button>
+        </div>` : ""}
+      </div>`).join("")
+      : '<p class="hint">Innum leave request illa.</p>';
+    $("#my-leave-list").querySelectorAll("[data-leave-cancel]").forEach((b) =>
+      b.addEventListener("click", () => cancelMyLeave(b.dataset.leaveCancel)));
+  }
+  async function refreshMyLeave() {
+    if (userRole !== "employee") return;
+    try {
+      myLeave = await api(
+        "/rest/v1/leave_requests?select=*&order=leave_date.desc&limit=100");
+    } catch (e) {
+      myLeave = [];
+      $("#my-leave-list").innerHTML =
+        '<p class="hint">Leave innum set aagala. Raji kitta sollunga.</p>';
+      return;
+    }
+    renderMyLeave();
+  }
+  async function submitLeave(event) {
+    event.preventDefault();
+    const input = { leave_date: $("#leave-date").value,
+      reason: $("#leave-reason").value };
+    const error = leaveError(input);
+    if (error) { showMsg(error, false); return; }
+    const row = cleanLeaveInput(input);
+    const btn = $("#leave-submit-btn");
+    btn.disabled = true;
+    try {
+      await api("/rest/v1/leave_requests", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({
+          employee_email: String(session.email || "").toLowerCase(),
+          leave_date: row.leave_date, reason: row.reason,
+          status: "pending"
+        })
+      });
+      $("#leave-date").value = "";
+      $("#leave-reason").value = "";
+      await refreshMyLeave();
+      showMsg("Leave request poayiduchu 🏖️ Raji approve panna inga theriyum.", true);
+    } catch (e) {
+      showMsg("Leave request pogala. Andha date-ku already request irukkalam — list paarunga.", false);
+    } finally { btn.disabled = false; }
+  }
+  async function cancelMyLeave(id) {
+    if (!window.confirm("Indha leave request cancel pannalama?")) return;
+    try {
+      await api("/rest/v1/leave_requests?id=eq." + encodeURIComponent(id),
+        { method: "DELETE" });
+      await refreshMyLeave();
+      showMsg("Leave request cancel panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  function renderLeaveRequests() {
+    const pending = leaveRequests.filter(
+      (r) => cleanLeaveStatus(r.status) === "pending").length;
+    $("#leave-pending-count").textContent = pending
+      ? pending + " pending" : "";
+    const nameFor = (email) => {
+      const e = employees.find((x) =>
+        String(x.login_email || "").toLowerCase() ===
+          String(email || "").toLowerCase());
+      return e ? e.name : email;
+    };
+    $("#leave-list").innerHTML = leaveRequests.length
+      ? leaveRequests.map((r) => `
+      <div class="review">
+        <strong>${esc(nameFor(r.employee_email))}</strong>
+        ${leaveStatusPill(r.status)}<br>
+        <small>${esc(r.leave_date)} • ${esc(r.employee_email || "")}</small>
+        <p>${esc(r.reason || "")}</p>
+        <div class="top-actions">
+          ${cleanLeaveStatus(r.status) !== "approved" ? `<button type="button" class="small" data-leave-approve="${esc(r.id)}">Approve ✅</button>` : ""}
+          ${cleanLeaveStatus(r.status) !== "rejected" ? `<button type="button" class="small danger" data-leave-reject="${esc(r.id)}">Reject ❌</button>` : ""}
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum leave request varala. Employee avanga login-la My leave-la anuppuvaanga.</p>';
+    $("#leave-list").querySelectorAll("[data-leave-approve]").forEach((b) =>
+      b.addEventListener("click", () => decideLeave(b.dataset.leaveApprove, "approved")));
+    $("#leave-list").querySelectorAll("[data-leave-reject]").forEach((b) =>
+      b.addEventListener("click", () => decideLeave(b.dataset.leaveReject, "rejected")));
+  }
+  async function refreshLeaveRequests() {
+    if (userRole !== "admin") return;
+    try {
+      leaveRequests = await api(
+        "/rest/v1/leave_requests?select=*&order=leave_date.desc,created_at.desc&limit=500");
+    } catch (e) {
+      leaveRequests = [];
+      $("#leave-pending-count").textContent = "";
+      $("#leave-list").innerHTML =
+        '<p class="hint">Leave innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+      return;
+    }
+    renderLeaveRequests();
+  }
+  async function decideLeave(id, status) {
+    try {
+      await api("/rest/v1/leave_requests?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ status })
+      });
+      await refreshLeaveRequests();
+      renderEmployees();
+      showMsg(status === "approved"
+        ? "Leave approve panniyachu ✅ Salary-la irundhu oru naal kazhiyum."
+        : "Leave reject panniyachu. Salary kazhiyaadhu.", true);
+    } catch (e) { showMsg(e.message, false); }
   }
 
   // ---------- employee logins (staff_users, admin manages) ----------
@@ -2588,6 +2802,12 @@
     $("#work-stop-btn").addEventListener("click", stopWork);
     $("#refresh-work-btn").addEventListener("click", async () => {
       try { await refreshWorkSessions(); } catch (e) { showMsg(e.message, false); }
+    });
+    $("#leave-form").addEventListener("submit", submitLeave);
+    $("#refresh-leave-btn").addEventListener("click", async () => {
+      await refreshLeaveRequests();
+      renderEmployees();
+      showMsg("Leave refresh aayiduchu.", true);
     });
     $("#refresh-employees-btn").addEventListener("click", async () => {
       await refreshEmployees();
