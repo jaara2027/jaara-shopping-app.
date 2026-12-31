@@ -474,6 +474,8 @@ window.JAARA_DB = (() => {
              discountType: clean.discount_type, discountValue: clean.discount_value,
              minSubtotal: clean.min_subtotal, active: row.active !== false,
              staffOnly: clean.staff_only, launchOnly: clean.launch_only,
+             usedAt: row.used_at || row.usedAt || null,
+             usedBillId: row.used_bill_id || row.usedBillId || null,
              startsOn: clean.starts_on, endsOn: clean.ends_on,
              createdAt: String(row.created_at || "") };
   }
@@ -491,11 +493,15 @@ window.JAARA_DB = (() => {
       ? { code: coupon.code, discount_type: coupon.discountType,
           discount_value: coupon.discountValue, min_subtotal: coupon.minSubtotal,
           active: coupon.active, staff_only: coupon.staffOnly === true, launch_only: coupon.launchOnly === true,
+          used_at: coupon.usedAt || null,
           starts_on: coupon.startsOn || null, ends_on: coupon.endsOn || null }
       : coupon);
     const sub = Math.max(0, Math.round(Number(subtotal) || 0));
     if (!c) return { ok: false, discount: 0, reason: "invalid" };
     if (!c.active) return { ok: false, discount: 0, reason: "inactive" };
+    // Launch (Coming Soon) codes are one-use: once used on a bill
+    // they never validate again. Normal coupons stay reusable.
+    if (c.launchOnly && c.usedAt) return { ok: false, discount: 0, reason: "used" };
     const dateStatus = couponDateStatus(c, today);
     if (dateStatus !== "active")
       return { ok: false, discount: 0, reason: dateStatus };

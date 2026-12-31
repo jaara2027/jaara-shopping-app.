@@ -733,3 +733,20 @@ after the shop is open. The Coming Soon page is trilingual
 (English / Tamil / Sinhala, SW v69): it follows the shop
 language and has its own language buttons; a custom message
 typed in Settings shows as typed in every language.
+
+Launch codes are **one-use** (SW v71): when Raji saves a bill
+with the customer's launch code typed in Bills → Coupon code,
+the database marks that code used (`coupons.used_at` /
+`used_bill_id`, AFTER trigger on `bills.coupon_code`) in the same
+transaction; a second bill with the same launch code is rejected
+and `validate_coupon` stops returning it, so it no longer works
+in the cart. Normal coupons stay reusable, and an unknown code
+typed on a bill is rejected so a typo cannot leave a launch code
+unused. Cancelling or deleting the bill releases the code;
+un-cancelling re-claims it. The signup list shows Code used /
+use pannala with a **Reset code** button (admin only). Note the
+WhatsApp order itself does not consume the code — there is no
+server order until the bill is made, so the code is consumed
+when the bill is saved. Run
+`supabase-launch-code-one-use-migration.sql` once in the
+Supabase SQL Editor (idempotent) BEFORE publishing SW v71.

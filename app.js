@@ -2216,6 +2216,6 @@
   loadCoupons();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     let swReloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded||!navigator.serviceWorker.controller)return; try{if(sessionStorage.getItem("jaara-sw-v70"))return;sessionStorage.setItem("jaara-sw-v70","1");}catch(e){} swReloaded=true; location.reload();});
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=70").then(r=>r.update()).catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=71").then(r=>r.update()).catch(() => {}));
   }
 })();

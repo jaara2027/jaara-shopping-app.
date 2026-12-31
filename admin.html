@@ -321,6 +321,11 @@
             <p class="hint">Coupon discount irundha inga podunga.</p>
           </div>
           <div>
+            <label for="b-coupon">Coupon code (optional)</label>
+            <input type="text" id="b-coupon" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="e.g. JRABC123">
+            <p class="hint">Customer launch code use panna, code inga podunga. Bill save panna andha code <strong>used</strong> aagum — marupadiyum work aagaadhu (oru thadavai mattum). Normal coupon marupadiyum work aagum.</p>
+          </div>
+          <div>
             <label for="b-payment">Payment</label>
             <select id="b-payment">
               <option value="Cash on Delivery">Cash on Delivery</option>
@@ -649,7 +654,7 @@
       </form>
       <p class="hint" id="settings-status">Settings load aagitu irukku…</p>
       <h3 style="margin-top:24px">Coming Soon signup list 📋 <span class="pill live" id="launch-count"></span></h3>
-      <p class="hint">Signup panna customer ellaarum inga varuvaanga — <strong>private, neenga mattum</strong>. Shop open pannum podhu ovvorutharukum <strong>WhatsApp</strong> tap panni sollunga (automatic SMS/email illa — cost varum, adhaan manual). Solliyacha <strong>Notified ✓</strong> tap pannunga.</p>
+      <p class="hint">Signup panna customer ellaarum inga varuvaanga — <strong>private, neenga mattum</strong>. Shop open pannum podhu ovvorutharukum <strong>WhatsApp</strong> tap panni sollunga (automatic SMS/email illa — cost varum, adhaan manual). Solliyacha <strong>Notified ✓</strong> tap pannunga. Launch code <strong>oru thadavai mattum</strong>: bill-la code potta <strong>Used ✓</strong> aagum, marupadiyum work aagaadhu. Thappa used aana <strong>Reset code</strong> tap pannunga.</p>
       <div class="top-actions"><button type="button" class="small" id="refresh-launch-btn">Refresh list</button></div>
       <div id="launch-list"><p class="hint">List load aagitu irukku…</p></div>
     </section>
@@ -752,7 +757,7 @@
     </section>
   </div>
 </main>
-<script src="./supabase-config.js"></script>
-<script src="./admin.js"></script>
+<script src="./supabase-config.js?v=71"></script>
+<script src="./admin.js?v=71"></script>
 </body>
 </html>

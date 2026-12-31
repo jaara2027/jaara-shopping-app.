@@ -781,31 +781,60 @@
     const text = `Assalamu alaikum ${row.name}! JAARA shop ippo OPEN 🎉 https://jaara.lk — unga special code ${row.code} cart-la potta discount varum. Cash on Delivery, islandwide delivery!`;
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
   };
+  // Launch codes are one-use: used_at is set by the database when
+  // a bill with that code is saved. Admin can reset a used code.
+  const launchCodeUsed = (row) => !!(row && row.used_at);
+  const launchResetPatch = () => ({ used_at: null, used_bill_id: null });
   function renderLaunchList() {
     const box = $("#launch-list"); if (!box) return;
     const pending = launchSignups.filter((r) => !r.notified_at).length;
+    const used = launchSignups.filter(launchCodeUsed).length;
     const count = $("#launch-count");
-    if (count) count.textContent = launchSignups.length ? `${launchSignups.length} signup • ${pending} notify pannanum` : "";
+    if (count) count.textContent = launchSignups.length ? `${launchSignups.length} signup • ${pending} notify pannanum • ${used} code used` : "";
     box.innerHTML = launchSignups.length ? launchSignups.map((r) => `
       <div class="review">
-        <strong>${esc(r.name)}</strong> <span class="pill ${r.notified_at ? "live" : "pending"}">${r.notified_at ? "Notified ✓" : "Notify pannanum"}</span><br>
+        <strong>${esc(r.name)}</strong> <span class="pill ${r.notified_at ? "live" : "pending"}">${r.notified_at ? "Notified ✓" : "Notify pannanum"}</span>
+        <span class="pill ${launchCodeUsed(r) ? "off" : "live"}">${launchCodeUsed(r) ? "Code used ✓ " + esc(String(r.used_at).slice(0, 10)) : "Code use pannala"}</span><br>
         <small>${esc(r.phone)}${r.email ? " • " + esc(r.email) : ""} • Code <strong>${esc(r.code)}</strong> • ${esc(String(r.created_at || "").slice(0, 10))}</small>
         <div class="top-actions">
           <a class="small" href="${esc(launchWaLink(r))}" target="_blank" rel="noopener">WhatsApp 💬</a>
           ${r.notified_at ? "" : `<button type="button" class="small" data-launch-notified="${esc(r.id)}">Notified ✓</button>`}
+          ${launchCodeUsed(r) ? `<button type="button" class="small" data-launch-reset="${esc(r.code)}">Reset code ↩️</button>` : ""}
           <button type="button" class="small danger" data-launch-delete="${esc(r.id)}">Delete</button>
         </div>
       </div>`).join("")
       : '<p class="hint">Innum signup varala. Coming Soon mode ON panni link share pannunga.</p>';
     box.querySelectorAll("[data-launch-notified]").forEach((b) =>
       b.addEventListener("click", () => markLaunchNotified(b.dataset.launchNotified)));
+    box.querySelectorAll("[data-launch-reset]").forEach((b) =>
+      b.addEventListener("click", () => resetLaunchCode(b.dataset.launchReset)));
     box.querySelectorAll("[data-launch-delete]").forEach((b) =>
       b.addEventListener("click", () => deleteLaunchSignup(b.dataset.launchDelete)));
+  }
+  async function resetLaunchCode(code) {
+    if (!confirm("Code " + code + " reset pannalama? Apram customer marupadiyum oru thadavai use panna mudiyum.")) return;
+    try {
+      await api("/rest/v1/coupons?code=eq." + encodeURIComponent(code), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(launchResetPatch())
+      });
+      await refreshLaunchList();
+      showMsg("Code " + code + " reset aachu ✅ Marupadiyum oru thadavai work aagum.", true);
+    } catch (e) { showMsg("Reset mudiyala: " + e.message, false); }
   }
   async function refreshLaunchList() {
     if (userRole !== "admin") return;
     try {
       launchSignups = await api("/rest/v1/launch_signups?select=*&order=created_at.desc&limit=1000");
+      // Merge one-use state from coupons (pre-migration: skip).
+      try {
+        const rows = await api("/rest/v1/coupons?select=code,used_at,used_bill_id&launch_only=eq.true&limit=1000");
+        const byCode = {};
+        (Array.isArray(rows) ? rows : []).forEach((c) => { byCode[c.code] = c; });
+        launchSignups = launchSignups.map((r) => ({ ...r,
+          used_at: byCode[r.code] ? byCode[r.code].used_at : null,
+          used_bill_id: byCode[r.code] ? byCode[r.code].used_bill_id : null }));
+      } catch (e) { /* used state not set up yet */ }
     } catch (e) { launchSignups = []; }
     renderLaunchList();
   }
@@ -827,7 +856,7 @@
       await refreshLaunchList();
     } catch (e) { showMsg("Delete mudiyala: " + e.message, false); }
   }
-  window.JAARA_ADMIN_LAUNCH = { launchWaLink };
+  window.JAARA_ADMIN_LAUNCH = { launchWaLink, launchCodeUsed, launchResetPatch };
 
   // Delete Coming Soon mode after launch: permanent OFF +
   // section hidden. Signup list + launch coupons preserved
@@ -1024,7 +1053,7 @@
     $("#coupon-list").innerHTML = coupons.length ? coupons.map((c) => `
       <div class="coupon">
         <code>${esc(c.code)}</code>
-        <span class="pill ${c.active ? "live" : "off"}">${c.active ? "ON — shop-la work aagum" : "OFF"}</span>${isStaffCoupon(c) ? ' <span class="pill pending">Employee only 🎁</span>' : ""}${couponDatePill(c)}<br>
+        <span class="pill ${c.active ? "live" : "off"}">${c.active ? "ON — shop-la work aagum" : "OFF"}</span>${isStaffCoupon(c) ? ' <span class="pill pending">Employee only 🎁</span>' : ""}${c.launch_only ? ' <span class="pill pending">Launch code 🎉 oru thadavai</span>' : ""}${c.launch_only && c.used_at ? ' <span class="pill off">Used ✓ ' + esc(String(c.used_at).slice(0, 10)) + "</span>" : ""}${couponDatePill(c)}<br>
         <small>${esc(couponLabel(c))}${Number(c.min_subtotal) > 0
           ? " • minimum order " + esc(money(c.min_subtotal)) : " • minimum illa"}${esc(couponDates(c))}</small>
         <div class="top-actions">
@@ -2371,6 +2400,7 @@
     lines.push("");
     lines.push("Subtotal: " + money(t.subtotal));
     if (t.discount > 0) lines.push("Discount: -" + money(t.discount));
+    if (bill.coupon_code) lines.push("Coupon: " + bill.coupon_code);
     lines.push("Delivery: " + (t.deliveryFee === 0 ? "FREE" : money(t.deliveryFee)));
     lines.push("Total: " + money(t.total));
     lines.push("Payment: " + (bill.payment_method || "Cash on Delivery"));
@@ -2385,16 +2415,27 @@
     if (!phone) return "";
     return "https://wa.me/" + phone + "?text=" + encodeURIComponent(billText(bill));
   }
+  // Optional coupon code on a bill. A launch (Coming Soon) code
+  // entered here is marked used by the database on save and can
+  // never be used again; normal coupons stay reusable.
+  const cleanBillCoupon = (raw) => {
+    const code = DB.normalizeCouponCode ? DB.normalizeCouponCode(raw)
+      : String(raw || "").trim().toUpperCase().replace(/[\s-]/g, "");
+    return code || null;
+  };
   function billError(input) {
     const v = input || {};
     if (!String(v.customer_name || "").trim()) return "Customer name podunga.";
     if (!normalizePhone(v.customer_phone))
       return "Customer WhatsApp number sariya podunga (e.g. 0771234567).";
     if (!cleanBillItems(v.items).length) return "Kurainjadhu oru item add pannunga.";
+    const code = cleanBillCoupon(v.coupon_code);
+    if (code && !/^[A-Z0-9]{3,20}$/.test(code))
+      return "Coupon code sariya podunga (3-20 letters/numbers), illa empty vidunga.";
     return "";
   }
   window.JAARA_ADMIN_BILLS = { normalizePhone, cleanBillItems, billTotals,
-    makeBillNo, billText, whatsappBillUrl, billError };
+    makeBillNo, billText, whatsappBillUrl, billError, cleanBillCoupon };
 
   // ---------- orders & sales (bills are the orders) ----------
   const ORDER_STATUSES = [
@@ -2936,6 +2977,7 @@
           <td>${esc(money(it.qty * it.price))}</td></tr>`).join("")}
         <tr><td>Subtotal</td><td>${esc(money(t.subtotal))}</td></tr>
         ${t.discount ? `<tr><td>Discount</td><td>-${esc(money(t.discount))}</td></tr>` : ""}
+        ${bill.coupon_code ? `<tr><td>Coupon</td><td>${esc(bill.coupon_code)}</td></tr>` : ""}
         <tr><td>Delivery</td><td>${t.deliveryFee === 0 ? "FREE" : esc(money(t.deliveryFee))}</td></tr>
         <tr class="btotal"><td>Total</td><td>${esc(money(t.total))}</td></tr>
       </table>
@@ -2974,7 +3016,7 @@
       <div class="bill-row">
         <strong>${esc(b.bill_no)}</strong>
         <span class="pill live">${esc(money(b.total))}</span><br>
-        <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}</small>
+        <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}${b.coupon_code ? " • Coupon " + esc(b.coupon_code) : ""}</small>
         ${userRole === "admin" && sellerGroupsForItems(b.items).some((g) => g.sellerName !== "JAARA own")
           ? `<br><small>${sellerGroupsForItems(b.items).map((g) => esc(sellerGroupLine(g))).join("<br>")}</small>` : ""}
         <div class="top-actions">
@@ -3078,6 +3120,7 @@
       const b = bills.find((x) => String(x.id) === String(id));
       if (b) b.status = patch.status;
       renderOrders();
+      if (b && b.coupon_code) await refreshLaunchList();
       showMsg("Order status: " + orderStatusLabel(patch.status), true);
     } catch (e) { showMsg(e.message, false); await refreshBills(); }
   }
@@ -3102,6 +3145,7 @@
       customer_phone: $("#b-phone").value.trim(),
       customer_address: $("#b-address").value.trim(),
       items,
+      coupon_code: cleanBillCoupon($("#b-coupon") ? $("#b-coupon").value : ""),
       payment_method: $("#b-payment").value
     };
     const error = billError(input);
@@ -3126,6 +3170,9 @@
               items,
               subtotal: t.subtotal,
               discount: t.discount,
+              // Only sent when typed, so bills keep saving before
+              // the one-use migration adds the column.
+              ...(input.coupon_code ? { coupon_code: input.coupon_code } : {}),
               delivery_fee: t.deliveryFee,
               total: t.total,
               payment_method: input.payment_method
@@ -3138,7 +3185,9 @@
         }
       }
       if (!saved) throw lastError || new Error("Bill save panna mudiyala.");
+      if ($("#b-coupon")) $("#b-coupon").value = "";
       await refreshBills();
+      if (input.coupon_code) await refreshLaunchList();
       renderBillPreview(saved);
       showMsg("Bill " + saved.bill_no + " ready! WhatsApp-la anupunga button tap pannunga.", true);
     } catch (e) { showMsg(e.message, false); }
@@ -3154,6 +3203,7 @@
         $("#bill-preview").hidden = true;
       }
       await refreshBills();
+      if (b && b.coupon_code) await refreshLaunchList();
       showMsg("Bill delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
   }
