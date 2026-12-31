@@ -624,10 +624,12 @@ window.JAARA_DB = (() => {
   function cleanComingSoon(input) {
     const v = input && typeof input === "object" && !Array.isArray(input) ? input : {};
     const pct = Math.round(Number(v.discountPercent !== undefined ? v.discountPercent : v.discount_percent));
+    const removed = v.removed === true;
     return {
-      enabled: v.enabled === true,
+      enabled: !removed && v.enabled === true,
       discountPercent: Number.isInteger(pct) && pct >= 1 && pct <= 50 ? pct : 10,
-      message: cleanDesignText(v.message, 160)
+      message: cleanDesignText(v.message, 160),
+      removed
     };
   }
   const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500, festivalDates: {}, design: cleanDesign(null), comingSoon: cleanComingSoon(null) };

@@ -2036,7 +2036,7 @@
     if (!overlay) return;
     const cs = shopSettings.comingSoon || { enabled: false, discountPercent: 10, message: "" };
     const preview = new URLSearchParams(location.search || "").get("comingsoon") === "1";
-    overlay.hidden = !(cs.enabled || preview);
+    overlay.hidden = cs.removed === true || !(cs.enabled || preview);
     if (overlay.hidden) return;
     const text = $("#coming-soon-text");
     if (text && cs.message) text.textContent = cs.message;

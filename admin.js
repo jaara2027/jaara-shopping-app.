@@ -756,6 +756,8 @@
     if ($("#s-coming-soon")) $("#s-coming-soon").checked = cs.enabled;
     if ($("#s-coming-discount")) $("#s-coming-discount").value = cs.discountPercent;
     if ($("#s-coming-message")) $("#s-coming-message").value = cs.message;
+    const csSection = $("#coming-soon-section");
+    if (csSection) csSection.hidden = cs.removed === true;
     const billDelivery = $("#b-delivery");
     if (billDelivery && shopSettings) billDelivery.value = v.deliveryFee;
     $("#settings-status").textContent = shopSettings
@@ -827,6 +829,33 @@
   }
   window.JAARA_ADMIN_LAUNCH = { launchWaLink };
 
+  // Delete Coming Soon mode after launch: permanent OFF +
+  // section hidden. Signup list + launch coupons preserved
+  // (codes keep working: validate_coupon needs mode OFF).
+  const comingSoonRemovedPayload = (cs) => {
+    const clean = DB.cleanComingSoon ? DB.cleanComingSoon(cs) : { discountPercent: 10, message: "" };
+    return { enabled: false, discountPercent: clean.discountPercent, message: clean.message, removed: true };
+  };
+  async function deleteComingSoon() {
+    if (userRole !== "admin") return;
+    if (!confirm("Coming Soon delete pannalama? Indha section marupadiyum varadhu, shop normal-a open aagum. Signup list-um avanga discount code-um delete aagaadhu.")) return;
+    const btn = $("#delete-coming-soon-btn"); if (btn) btn.disabled = true;
+    try {
+      const payload = comingSoonRemovedPayload(shopSettings && shopSettings.comingSoon);
+      await api("/rest/v1/shop_settings?id=eq.1", {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ coming_soon: payload })
+      });
+      if (shopSettings) shopSettings.comingSoon = payload;
+      renderSettings();
+      showMsg("Coming Soon delete aachu ✅ Shop normal-a open aagum. Signup code ellaame work aagum.", true);
+    } catch (e) {
+      showMsg("Delete mudiyala: " + e.message, false);
+      if (btn) btn.disabled = false;
+    }
+  }
+  window.JAARA_ADMIN_COMING_SOON = { comingSoonRemovedPayload, deleteComingSoon };
+
   async function saveSettings(event) {
     event.preventDefault();
     const clean = DB.cleanShopSettingsInput({
@@ -842,7 +871,8 @@
       comingSoon: {
         enabled: $("#s-coming-soon") ? $("#s-coming-soon").checked : false,
         discountPercent: $("#s-coming-discount") ? $("#s-coming-discount").value : 10,
-        message: $("#s-coming-message") ? $("#s-coming-message").value : ""
+        message: $("#s-coming-message") ? $("#s-coming-message").value : "",
+        removed: !!(shopSettings && shopSettings.comingSoon && shopSettings.comingSoon.removed)
       }
     });
     if (!clean) { showMsg("Settings sariya podunga: number ellaame 0 illa adhuku mela whole number venum. Festival date line ipdi venum: eid-ul-fitr 2028-02-28", false); return; }
@@ -3416,6 +3446,7 @@
     });
     $("#settings-form").addEventListener("submit", saveSettings);
     { const b = $("#refresh-launch-btn"); if (b) b.addEventListener("click", refreshLaunchList); }
+    { const b = $("#delete-coming-soon-btn"); if (b) b.addEventListener("click", deleteComingSoon); }
     $("#coupon-form").addEventListener("submit", (e) => {
       e.preventDefault();
       createCoupon();

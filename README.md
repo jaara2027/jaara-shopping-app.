@@ -724,4 +724,9 @@ with a WhatsApp notify button per customer (manual send — no
 automatic SMS/email, that would cost money) and a Notified mark.
 Preview without turning on: `jaara.lk/?comingsoon=1`. Run
 `supabase-coming-soon-migration.sql` once in the Supabase SQL
-Editor (idempotent) BEFORE publishing SW v67.
+Editor (idempotent) BEFORE publishing SW v67. After launch,
+**🗑️ Coming Soon delete** button in Settings permanently turns
+the mode OFF and hides that section (SW v68, no SQL needed);
+the signup list and customers' launch codes are preserved and
+codes keep working. There is no restore button — delete only
+after the shop is open.
