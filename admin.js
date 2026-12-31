@@ -20,7 +20,7 @@
   let userRole = null;     // "admin" | "employee" | null (unknown = no access)
   // Per-employee permissions (admin toggles per login).
   // Defaults: Orders + Help ON, Products + Bills OFF.
-  let myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false };
+  let myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false };
   let staffLogins = [];    // staff_users rows (admin manages these)
   let workSessions = [];   // all work_sessions rows (admin report)
   let myWorkSessions = []; // own work_sessions rows (employee view)
@@ -514,9 +514,13 @@
         try {
           let rows;
           try {
-            rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills,can_delete_products&limit=1");
+            rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills,can_delete_products,can_gps&limit=1");
           } catch (e) {
-            rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills&limit=1");
+            try {
+              rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills,can_delete_products&limit=1");
+            } catch (e2) {
+              rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills&limit=1");
+            }
           }
           if (Array.isArray(rows) && rows.length) myPerms = cleanPerms(rows[0]);
         } catch (e) { /* defaults stay */ }
@@ -559,14 +563,16 @@
     { key: "bills", col: "can_bills", label: "Bills", tab: "bills" },
     { key: "orders", col: "can_orders", label: "Orders", tab: "orders" },
     { key: "help", col: "can_help", label: "Help", tab: "help" },
-    { key: "deleteProducts", col: "can_delete_products", label: "Product Delete" }
+    { key: "deleteProducts", col: "can_delete_products", label: "Product Delete" },
+    { key: "gps", col: "can_gps", label: "GPS \u{1F4CD}" }
   ];
   const cleanPerms = (row) => ({
     products: !!(row && (row.can_products === true || row.products === true)),
     orders: !(row && (row.can_orders === false || row.orders === false)),
     help: !(row && (row.can_help === false || row.help === false)),
     bills: !!(row && (row.can_bills === true || row.bills === true)),
-    deleteProducts: !!(row && (row.can_delete_products === true || row.deleteProducts === true))
+    deleteProducts: !!(row && (row.can_delete_products === true || row.deleteProducts === true)),
+    gps: !!(row && (row.can_gps === true || row.gps === true))
   });
   const staffPermLabel = (row) => {
     const perms = cleanPerms(row);
@@ -715,6 +721,7 @@
         syncBillProductOptions();
       }
       await refreshMyWork();
+      renderMyGps();
       await refreshMySalary();
       await refreshMyLeave();
       await refreshMyDiscount();
@@ -732,6 +739,7 @@
     await refreshHelp();
     await refreshSellers();
     await refreshEmployees();
+    await refreshGpsLocations();
     await refreshExpenses();
     renderTools();
     await refreshSettings();
@@ -2009,13 +2017,17 @@
   async function refreshStaffLogins() {
     try {
       try {
-        staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,can_delete_products,created_at&order=created_at.asc&limit=100");
+        staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,can_delete_products,can_gps,created_at&order=created_at.asc&limit=100");
       } catch (e) {
         try {
-          staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,created_at&order=created_at.asc&limit=100");
+          staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,can_delete_products,created_at&order=created_at.asc&limit=100");
         } catch (e2) {
+          try {
+          staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,created_at&order=created_at.asc&limit=100");
+          } catch (e3) {
           // Pre-migration database: permission columns illa yet.
           staffLogins = await api("/rest/v1/staff_users?select=email,role,created_at&order=created_at.asc&limit=100");
+          }
         }
       }
       renderStaffLogins();
@@ -2325,6 +2337,139 @@
         { method: "DELETE" });
       await refreshWorkSessions();
       showMsg("Work session delete panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+
+
+  // ---------- employee GPS (per-employee ON/OFF) ----------
+  // Raji turns GPS ON only for promotion/leaflet staff (staff_users
+  // .can_gps, default OFF). Employee sees "My location" card, taps
+  // Start, phone asks Allow location (consent), then a small ping
+  // saves every 60 seconds WHILE THIS PAGE IS OPEN. Stop / logout /
+  // page close = no more pings (browser limit, no background GPS).
+  // Admin reads last location per employee in Employees tab.
+  // RLS: staff insert own rows only + can_gps; admin read/delete.
+  const GPS_PING_MS = 60000;
+  let gpsWatchId = null;
+  let gpsLastPingMs = 0;
+  let gpsLocations = [];
+  const cleanLocation = (lat, lng, accuracy) => {
+    const la = Number(lat), ln = Number(lng);
+    if (!Number.isFinite(la) || !Number.isFinite(ln) ||
+        la < -90 || la > 90 || ln < -180 || ln > 180) return null;
+    const acc = Math.round(Number(accuracy));
+    return { lat: Math.round(la * 1e6) / 1e6, lng: Math.round(ln * 1e6) / 1e6,
+      accuracy: Number.isFinite(acc) && acc > 0 ? Math.min(acc, 100000) : null };
+  };
+  const gpsVisible = (role, perms) => role === "employee" && !!(perms && perms.gps);
+  const gpsMapUrl = (lat, lng) => {
+    const loc = cleanLocation(lat, lng, null);
+    return loc ? "https://www.google.com/maps?q=" + loc.lat + "," + loc.lng : "";
+  };
+  // Latest ping per employee email (rows newest first or any order).
+  function latestLocations(rows) {
+    const byEmail = new Map();
+    (Array.isArray(rows) ? rows : []).forEach((r) => {
+      const email = String((r && r.employee_email) || "").trim().toLowerCase();
+      const loc = cleanLocation(r && r.lat, r && r.lng, r && r.accuracy);
+      if (!email || !loc) return;
+      const at = Date.parse((r && r.recorded_at) || "") || 0;
+      if (!byEmail.has(email) || at > byEmail.get(email).at)
+        byEmail.set(email, { email, ...loc, at, recorded_at: r.recorded_at || "" });
+    });
+    return [...byEmail.values()].sort((a, b) => b.at - a.at);
+  }
+  window.JAARA_ADMIN_GPS = { cleanLocation, gpsVisible, gpsMapUrl, latestLocations, GPS_PING_MS };
+  function renderMyGps() {
+    const card = $("#my-gps-card");
+    if (!card) return;
+    card.hidden = !gpsVisible(userRole, myPerms);
+    $("#gps-start-btn").hidden = gpsWatchId !== null;
+    $("#gps-stop-btn").hidden = gpsWatchId === null;
+  }
+  async function sendGpsPing(pos) {
+    const loc = cleanLocation(pos.coords.latitude, pos.coords.longitude, pos.coords.accuracy);
+    if (!loc) return;
+    const now = Date.now();
+    if (now - gpsLastPingMs < GPS_PING_MS) return;
+    gpsLastPingMs = now;
+    try {
+      await api("/rest/v1/employee_locations", {
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ employee_email: String(session.email || "").toLowerCase(), ...loc })
+      });
+      $("#my-gps-status").textContent =
+        "📍 Location anuppiyachu — " + new Date().toLocaleTimeString("en-LK",
+          { hour: "numeric", minute: "2-digit" }) +
+        ". Indha page open-la vechirunga; Stop panna niruthidum.";
+    } catch (e) {
+      gpsLastPingMs = 0;
+      $("#my-gps-status").textContent = "Location save aagala: " + e.message;
+    }
+  }
+  function startGps() {
+    if (!navigator.geolocation) {
+      showMsg("Indha phone browser-la location illa.", false); return;
+    }
+    if (gpsWatchId !== null) return;
+    gpsLastPingMs = 0;
+    $("#my-gps-status").textContent = "Location permission ketkum — Allow location tap pannunga…";
+    gpsWatchId = navigator.geolocation.watchPosition(sendGpsPing, (err) => {
+      $("#my-gps-status").textContent = err && err.code === 1
+        ? "Location permission kodukala. Phone settings-la Allow location panni marubadiyum Start pannunga."
+        : "Location kidaikala. Veliya / signal irukkura edathula marubadiyum try pannunga.";
+      stopGps();
+    }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 });
+    renderMyGps();
+  }
+  function stopGps() {
+    if (gpsWatchId !== null && navigator.geolocation)
+      navigator.geolocation.clearWatch(gpsWatchId);
+    gpsWatchId = null;
+    renderMyGps();
+  }
+  function renderGpsLocations() {
+    const box = $("#gps-location-list");
+    if (!box) return;
+    const latest = latestLocations(gpsLocations);
+    const nameFor = (email) => {
+      const e = employees.find((x) =>
+        String(x.login_email || "").toLowerCase() === email);
+      return e ? e.name : email;
+    };
+    box.innerHTML = latest.length ? latest.map((r) => `
+      <div class="review">
+        <strong>${esc(nameFor(r.email))}</strong>
+        <span class="pill live">📍 Last location</span><br>
+        <small>${esc(r.email)} • ${esc(fmtSessionTime(r.recorded_at))}${r.accuracy ? " • ±" + r.accuracy + "m" : ""}</small>
+        <div class="top-actions">
+          <a class="small" href="${esc(gpsMapUrl(r.lat, r.lng))}" target="_blank" rel="noopener" style="text-decoration:none">🗺️ Map-la paarunga</a>
+          <button type="button" class="small danger" data-gps-delete="${esc(r.email)}">Delete locations</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum location varala. GPS ON panna employee avanga login-la <strong>My location → Start</strong> panna inga varum.</p>';
+    box.querySelectorAll("[data-gps-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteGpsLocations(b.dataset.gpsDelete)));
+  }
+  async function refreshGpsLocations() {
+    try {
+      gpsLocations = await api(
+        "/rest/v1/employee_locations?select=*&order=recorded_at.desc&limit=200");
+      renderGpsLocations();
+    } catch (e) {
+      gpsLocations = [];
+      const box = $("#gps-location-list");
+      if (box) box.innerHTML =
+        '<p class="hint">GPS innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+    }
+  }
+  async function deleteGpsLocations(email) {
+    if (!window.confirm(email + " location ellaam delete pannalama?")) return;
+    try {
+      await api("/rest/v1/employee_locations?employee_email=eq." +
+        encodeURIComponent(email), { method: "DELETE" });
+      await refreshGpsLocations();
+      showMsg("Location delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
   }
 
@@ -3537,6 +3682,14 @@
     });
     $("#work-start-btn").addEventListener("click", startWork);
     $("#work-stop-btn").addEventListener("click", stopWork);
+    $("#gps-start-btn").addEventListener("click", startGps);
+    $("#gps-stop-btn").addEventListener("click", () => {
+      stopGps();
+      $("#my-gps-status").textContent = "Location niruthiyachu. Marubadiyum venumna Start pannunga.";
+    });
+    { const b = $("#refresh-gps-btn"); if (b) b.addEventListener("click", async () => {
+      try { await refreshGpsLocations(); } catch (e) { showMsg(e.message, false); }
+    }); }
     $("#refresh-work-btn").addEventListener("click", async () => {
       try { await refreshWorkSessions(); } catch (e) { showMsg(e.message, false); }
     });
@@ -3600,10 +3753,11 @@
     $("#poster-download-btn").addEventListener("click", downloadPoster);
     drawPoster();
     $("#logout-btn").addEventListener("click", async () => {
+      stopGps();
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
       userRole = null;
-      myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false };
+      myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false };
       myWorktimeEnabled = false;
       myStaffCoupons = [];
       expenses = []; editingExpenseId = null;

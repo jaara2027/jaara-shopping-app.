@@ -1,4 +1,4 @@
-const CACHE_NAME = "jaara-pwa-v74";
+const CACHE_NAME = "jaara-pwa-v75";
 const APP_FILES = [
   "./",
   "./index.html",

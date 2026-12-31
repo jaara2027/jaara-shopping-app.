@@ -429,6 +429,18 @@ SW v60. Bill delete, salary, sales, coupons, reviews, employees,
 sellers and settings stay admin-only; employee cannot toggle
 own permissions. Deleted products do not come back.
 
+Employee GPS (2026-12-31): sixth per-login toggle, GPS
+(`staff_users.can_gps`, default OFF) for promotion/leaflet staff
+only. Employee sees a "My location" card, taps Start and allows
+location on the phone (consent); while that page stays open a
+small ping saves to `employee_locations` every 60 seconds.
+Stop/logout/page close stops pings (no background tracking).
+Admin Employees tab shows last location + time per employee with
+a Google Maps link and per-employee delete. RLS: staff insert
+own rows only when can_gps ON; admin read/delete only; no
+staff/anon read. Run `supabase-employee-gps-migration.sql`
+BEFORE publishing SW v75.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current
