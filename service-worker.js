@@ -1,4 +1,4 @@
-const CACHE_NAME = "jaara-pwa-v69";
+const CACHE_NAME = "jaara-pwa-v70";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -77,7 +77,13 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static files: cache-first, refreshed in the background.
+  // Code/style: network-first so fixes reach phones immediately
+  // (stale app.js/style.css caused old Coming Soon text).
+  if (/\.(?:js|css)$/.test(url.pathname)) {
+    event.respondWith(fetch(request).then((response)=>{if(response&&response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(c=>c.put(request,copy));}return response;}).catch(()=>caches.match(request)));
+    return;
+  }
+  // Other static files: cache-first, refreshed in background.
   event.respondWith(
     caches.match(request).then((cached) => {
       const network = fetch(request)
