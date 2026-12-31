@@ -588,3 +588,12 @@ touch), `icon-32.png` (favicon). Admin header/bill preview use
 logo still points at `icon-512.png` (now the JR mark); og/twitter
 image unchanged (WhatsApp preview change deferred). Service
 worker jaara-pwa-v55.
+
+Share image JR logo (2026-12-31): Raji approved changing the
+Facebook/WhatsApp share photo from the floral dress to the JR
+queen/king logo. New cache-busted `assets/share-jr-logo-v56.jpg`
+(1200x630, ~77 KB, plum/gold, JR mark + JAARA + jaara.lk) is the
+og:image and twitter:image in index.html, with og width/height/alt.
+Policies page has no og image. Facebook/WhatsApp may cache the old
+preview for a while; the new filename helps. Service worker
+jaara-pwa-v56.
