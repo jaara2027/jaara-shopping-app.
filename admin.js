@@ -651,8 +651,30 @@
     try { history.replaceState(null, "", location.pathname + location.search); }
     catch (e) { /* older browser: hash stays, harmless */ }
   }
+  // Low stock: tracked stock 1-5 (0 = out, empty = unlimited).
+  const LOW_STOCK_MAX = 5;
+  function isLowStock(stock) {
+    return stock !== null && stock !== undefined &&
+      Number.isFinite(Number(stock)) && Number(stock) >= 1 && Number(stock) <= LOW_STOCK_MAX;
+  }
+  function lowStockCount(list) {
+    return (list || []).filter((row) => {
+      const p = DB.mapRow(row);
+      return p && isLowStock(p.stock);
+    }).length;
+  }
+  if (typeof window !== "undefined")
+    window.JAARA_LOW_STOCK = { LOW_STOCK_MAX, isLowStock };
   function renderList() {
     $("#product-count").textContent = products.length + " products";
+    const lowN = lowStockCount(products);
+    const lowEl = $("#low-stock-warning");
+    if (lowEl) {
+      lowEl.hidden = lowN === 0;
+      lowEl.textContent = lowN
+        ? `⚠️ Low stock: ${lowN} product${lowN === 1 ? "" : "s"}-la stock ${LOW_STOCK_MAX} illa kammi irukku — keezha red pill paarunga, stock add pannunga.`
+        : "";
+    }
     $("#product-list").innerHTML = products.length ? products.map((row) => {
       const p = DB.mapRow(row) || { name: { en: row.id }, price: row.price, image: row.image, category: { en: "" } };
       return `<div class="product">
@@ -663,6 +685,7 @@
           <span class="pill${row.active ? "" : " off"}">${row.active ? "Shop-la irukku" : "Hidden"}</span>
           ${row.is_new ? '<span class="pill">NEW</span>' : ""}
           ${p.stock === 0 ? '<span class="pill out">Out of stock</span>'
+            : isLowStock(p.stock) ? `<span class="pill low">⚠️ Low stock: ${esc(p.stock)} mattum</span>`
             : p.stock !== null && p.stock !== undefined ? `<span class="pill stock">Stock: ${esc(p.stock)}</span>` : ""}
           ${DB.discountPercent && DB.discountPercent(p) ? `<span class="pill discount">-${DB.discountPercent(p)}% (${money(p.oldPrice)})</span>` : ""}
           ${userRole === "admin" && sellerNameFor(row.seller_id) ? `<span class="pill">🏪 ${esc(sellerNameFor(row.seller_id))}</span>` : ""}

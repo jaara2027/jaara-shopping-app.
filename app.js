@@ -1363,6 +1363,7 @@
           <button type="button" class="product-name product-name-button" data-detail="${escapeHtml(p.id)}">${escapeHtml(localized(p.name))}</button>
           ${starsHtml(p, "card-stars")}
           <div class="product-desc">${escapeHtml(localized(p.description))}</div>
+          ${outOfStock(p) ? "" : lowStockHtml(p)}
           ${colours.length ? `
           <div class="variant-row">
             <span class="variant-label">${escapeHtml(tr("colour"))}</span>

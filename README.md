@@ -688,3 +688,11 @@ stock 0 (Out of stock), bank account (unusual digit count,
 repeated digits, missing bank/account name), and coupon dates
 (end date already passed, offer over a year). Clearly invalid
 values still hard-error as before. No SQL needed. SW v64.
+
+Low stock warning (2026-12-31): admin Products shows a red
+warning banner + count when any product has tracked stock
+1-5, and each such product gets a red "Low stock: N mattum"
+pill (stock 0 stays Out of stock, empty stock = unlimited,
+no warning). Shop product cards and detail show the truthful
+trilingual "Only N left" line only for stock 1-5. No SQL
+needed. SW v65.
