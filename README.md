@@ -679,3 +679,12 @@ and similar). A Tanglish warning suggests the correction
 (e.g. gmail.com) and save/invite stops until Raji fixes the
 spelling or confirms the email is correct as typed. Unknown
 company domains are never guessed. No SQL needed. SW v63.
+
+Save warnings (2026-12-31): suspicious-but-possible values warn
+in Tanglish before saving — OK saves as typed, Cancel stops to
+fix. Phone (employee/seller/bill: not 07 mobile, example or
+repeated number), product price 0 (incl. size/colour price 0),
+stock 0 (Out of stock), bank account (unusual digit count,
+repeated digits, missing bank/account name), and coupon dates
+(end date already passed, offer over a year). Clearly invalid
+values still hard-error as before. No SQL needed. SW v64.

@@ -123,6 +123,84 @@
       "\n\nOK = indha email apdiye use pannunga. Cancel = sari pannuren.");
   }
 
+  // ---------- save warnings (confirm / cancel) ----------
+  // Suspicious-but-possible values warn in Tanglish before save:
+  // OK = apdiye save, Cancel = sari pannuren. Clearly invalid
+  // values still hard-error in each form's own validation.
+  function phoneWarning(raw) {
+    const text = String(raw || "").trim();
+    if (!text) return "";
+    let d = text.replace(/\D/g, "");
+    if (d.startsWith("0094")) d = d.slice(2);
+    if (/^0\d{9}$/.test(d)) d = "94" + d.slice(1);
+    else if (/^7\d{8}$/.test(d)) d = "94" + d;
+    if (!/^94\d{9}$/.test(d))
+      return "⚠️ Phone number thappu pola: " + text +
+        " — Sri Lanka number 10 digits (0771234567 pola) irukkanum.";
+    const sub = d.slice(2);
+    if (!sub.startsWith("7"))
+      return "⚠️ Phone number mobile illa pola: " + text +
+        " — 07-la start aaganum, WhatsApp varuma check pannunga.";
+    if (/^(\d)\1{8}$/.test(sub) || sub === "771234567" || sub === "712345678")
+      return "⚠️ Phone number example / thappu pola: " + text +
+        " — sariyana number dhaana check pannunga.";
+    return "";
+  }
+  function priceStockWarnings(price, stock, variantPrices) {
+    const out = [];
+    if (Number(price) === 0)
+      out.push("⚠️ Price LKR 0 potrukkinga — customer-ku free-nu theriyum. Sariyana price dhaana?");
+    (Array.isArray(variantPrices) ? variantPrices : []).forEach((v) => {
+      if (v !== "" && v != null && Number(v) === 0)
+        out.push("⚠️ Size/colour price LKR 0 irukku — andha option free aayidum. Sariya?");
+    });
+    if (stock === 0)
+      out.push("⚠️ Stock 0 potrukkinga — shop-la Out of stock kaatum, order panna mudiyaadhu. Stock irundha number podunga, illa empty vidunga.");
+    return out;
+  }
+  function bankWarning(input) {
+    const v = input || {};
+    const num = String(v.bank_account_number || "").trim();
+    const digits = num.replace(/\D/g, "");
+    const out = [];
+    if (num && (digits.length < 10 || digits.length > 18))
+      out.push("⚠️ Bank account number " + digits.length +
+        " digits irukku — sariyana number dhaana check pannunga (salary thappa pogalam).");
+    if (num && /^(\d)\1+$/.test(digits))
+      out.push("⚠️ Bank account number thappu pola — ella digits-um onne irukku.");
+    if (num && (!String(v.bank_name || "").trim() ||
+        !String(v.bank_account_name || "").trim()))
+      out.push("⚠️ Bank name / account name empty irukku — salary anuppa rendu-me venum pola.");
+    return out;
+  }
+  function couponDateWarning(input, today) {
+    const v = input || {};
+    const starts = String(v.starts_on || "").trim();
+    const ends = String(v.ends_on || "").trim();
+    const now = today || new Date().toLocaleDateString("en-CA",
+      { timeZone: "Asia/Colombo" });
+    const out = [];
+    if (ends && /^\d{4}-\d{2}-\d{2}$/.test(ends) && ends < now)
+      out.push("⚠️ Coupon end date mudinjiduchu (" + ends +
+        ") — code work aagaadhu. Date sariya?");
+    if (starts && ends && /^\d{4}-\d{2}-\d{2}$/.test(starts) &&
+        /^\d{4}-\d{2}-\d{2}$/.test(ends) &&
+        (Date.parse(ends) - Date.parse(starts)) > 366 * 86400000)
+      out.push("⚠️ Coupon offer oru varushathuku mela irukku (" +
+        starts + " – " + ends + ") — date sariya?");
+    return out;
+  }
+  // true = proceed (no warning, or Raji confirmed OK).
+  function confirmWarnings(warnings) {
+    const list = (Array.isArray(warnings) ? warnings : [warnings])
+      .filter(Boolean);
+    if (!list.length) return true;
+    return window.confirm(list.join("\n\n") +
+      "\n\nOK = apdiye save pannunga. Cancel = sari pannuren.");
+  }
+  window.JAARA_ADMIN_WARNINGS = { phoneWarning, priceStockWarnings,
+    bankWarning, couponDateWarning, confirmWarnings };
+
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = (n) => "LKR " + Number(n || 0).toLocaleString("en-LK");
@@ -863,6 +941,9 @@
     };
     const error = couponError(input);
     if (error) { showMsg(error, false); return; }
+    if (!confirmWarnings(couponDateWarning(input))) {
+      showMsg(couponDateWarning(input).join(" "), false); return;
+    }
     const row = DB.cleanCouponInput(input);
     if (!row) { showMsg("Coupon details check pannunga.", false); return; }
     if (coupons.some((c) => DB.normalizeCouponCode(c.code) === row.code)) {
@@ -1220,6 +1301,9 @@
     };
     const error = sellerError(input);
     if (error) { showMsg(error, false); return; }
+    if (!confirmWarnings([phoneWarning(input.phone)])) {
+      showMsg(phoneWarning(input.phone), false); return;
+    }
     const row = cleanSellerInput(input);
     try {
       if (editingSellerId) {
@@ -1512,6 +1596,10 @@
     if (error) { showMsg(error, false); return; }
     if (!confirmEmailTypo(input.login_email)) {
       showMsg(emailTypoWarning(input.login_email), false); return;
+    }
+    const empWarnings = [phoneWarning(input.phone)].concat(bankWarning(input));
+    if (!confirmWarnings(empWarnings)) {
+      showMsg(empWarnings.filter(Boolean).join(" "), false); return;
     }
     const row = cleanEmployeeInput(input);
     try {
@@ -2531,6 +2619,9 @@
     };
     const error = billError(input);
     if (error) { showMsg(error, false); return; }
+    if (!confirmWarnings([phoneWarning(input.customer_phone)])) {
+      showMsg(phoneWarning(input.customer_phone), false); return;
+    }
     const t = billTotals(items, $("#b-discount").value, $("#b-delivery").value);
     $("#bill-save-btn").disabled = true;
     try {
@@ -2709,6 +2800,12 @@
     const oldPrice = oldRaw === "" ? null : Number(oldRaw);
     if (oldPrice !== null && (!Number.isFinite(oldPrice) || oldPrice <= price))
       throw new Error("Old price, price vida adhigama irukkanum (discount illana empty vidunga).");
+    const variantPriceValues = [];
+    document.querySelectorAll(".sp-price, .c-price").forEach((i) =>
+      variantPriceValues.push(i.value.trim()));
+    const prodWarnings = priceStockWarnings(price, stock, variantPriceValues);
+    if (!confirmWarnings(prodWarnings))
+      throw new Error(prodWarnings.join(" "));
     let image = $("#f-image").value.trim();
     const mainFile = chosenPhotoFile($("#f-image-file"));
     if (mainFile) image = await uploadPhoto(mainFile, nameEn);
