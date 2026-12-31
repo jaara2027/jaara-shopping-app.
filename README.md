@@ -38,7 +38,12 @@ are sent to JAARA on WhatsApp.
   offline or paused, so customers never see an empty shop
 - Product detail view (tap a photo or name): larger photo with tap-to-zoom,
   size/colour choices, quantity, delivery/exchange/tax details, and
-  "You may also like" related products
+  "You may also like" related products. A **Highlights** bullet list
+  (Daraz-style) shows under the description when the admin has typed
+  highlight points for that product — in the admin product form, one
+  point per line (max 10 points); empty means no Highlights section.
+  The heading is trilingual; the points show as typed. Highlights are
+  small plain text (`products.highlights`), so storage is not an issue
 - Wishlist (heart on products, saved on the customer's phone) and a
   "Recently viewed" row on the homepage
 - Automatic festival wishes: on a Sri Lanka / world festival day

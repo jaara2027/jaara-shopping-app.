@@ -186,6 +186,23 @@ window.JAARA_DB = (() => {
   // product shape: mapRow strips seller_id so customers (and the
   // WhatsApp order message) never see a seller. Admin reads the
   // raw row's seller_id directly.
+  // Product highlights: small plain text, one point per line
+  // (Daraz-style bullet points). Max 10 points, 160 chars each.
+  // Empty = no highlights section on the product page.
+  const HIGHLIGHTS_MAX_POINTS = 10;
+  const HIGHLIGHTS_POINT_MAX = 160;
+  const cleanHighlights = (value) => {
+    const lines = (Array.isArray(value) ? value : String(value || "").split(/\r?\n/))
+      .map((s) => String(s || "").replace(/^\s*[-•*]\s*/, "").trim().slice(0, HIGHLIGHTS_POINT_MAX))
+      .filter(Boolean)
+      .slice(0, HIGHLIGHTS_MAX_POINTS);
+    return lines.join("\n");
+  };
+  const highlightPoints = (value) => {
+    const clean = cleanHighlights(value);
+    return clean ? clean.split("\n") : [];
+  };
+
   const cleanSellerId = (value) => {
     const s = String(value || "").trim().toLowerCase();
     return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s) ? s : null;
@@ -221,6 +238,7 @@ window.JAARA_DB = (() => {
       name,
       category,
       description: localized(row.description),
+      highlights: cleanHighlights(row.highlights),
       price,
       stock: cleanStock(row.stock),
       oldPrice: cleanOldPrice(row.old_price !== undefined ? row.old_price : row.oldPrice, price),
@@ -249,6 +267,7 @@ window.JAARA_DB = (() => {
       name: localized(p.name),
       category: categoryOf(p.category),
       description: localized(p.description),
+      highlights: cleanHighlights(p.highlights) || null,
       price: Math.max(0, Math.round(Number(p.price) || 0)),
       stock: cleanStock(p.stock),
       old_price: cleanOldPrice(p.oldPrice !== undefined ? p.oldPrice : p.old_price,
@@ -731,6 +750,7 @@ window.JAARA_DB = (() => {
            mapRow, toRow, categoryIsLive, fetchActiveProducts,
            MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos,
            cleanStock, cleanOldPrice, discountPercent, isOutOfStock, cleanSellerId,
+           HIGHLIGHTS_MAX_POINTS, HIGHLIGHTS_POINT_MAX, cleanHighlights, highlightPoints,
            cleanSizePrices, priceForSize, cleanColourPrice, priceForVariant, minPrice, hasVaryingSizePrices, hasVaryingPrices,
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview,

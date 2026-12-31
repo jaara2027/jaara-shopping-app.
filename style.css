@@ -399,6 +399,11 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
 .detail-name{font-family:var(--serif);font-size:clamp(28px,4vw,40px);line-height:1.15;color:var(--plum-dark);margin:8px 0 10px}
 .detail-price{font-size:30px;font-weight:800;color:var(--plum)}
 .detail-desc{font-size:15px;color:var(--muted);line-height:1.65;margin:16px 0 4px}
+.detail-highlights{margin:18px 0 4px;background:var(--rose);border:1px solid var(--rose-line);border-radius:16px;padding:16px 18px}
+.detail-highlights h3{margin:0 0 10px;font-size:15px;color:var(--plum-dark)}
+.detail-highlights ul{margin:0;padding-left:20px}
+.detail-highlights li{font-size:14.5px;line-height:1.6;color:var(--plum-dark);margin:0 0 6px}
+.detail-highlights li:last-child{margin-bottom:0}
 .detail-qty{display:inline-flex}
 .detail-qty button{width:42px;height:42px;font-size:20px}
 .detail-qty span{min-width:36px;font-size:16px}

@@ -2262,6 +2262,7 @@
     $("#f-desc").value = p ? p.description.en : "";
     $("#f-desc-ta").value = p && p.description.ta !== p.description.en ? p.description.ta : "";
     $("#f-desc-si").value = p && p.description.si !== p.description.en ? p.description.si : "";
+    $("#f-highlights").value = p ? (p.highlights || "") : "";
     $("#f-sizes").value = p ? p.sizes.join(", ") : "";
     renderSizePriceRows(p ? p.sizePrices : {});
     $("#f-image").value = p ? p.image : "";
@@ -2351,6 +2352,7 @@
         ta: $("#f-desc-ta").value.trim() || $("#f-desc").value.trim(),
         si: $("#f-desc-si").value.trim() || $("#f-desc").value.trim()
       },
+      highlights: $("#f-highlights") ? $("#f-highlights").value : "",
       price,
       stock,
       oldPrice,
