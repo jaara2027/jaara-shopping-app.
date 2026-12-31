@@ -18,7 +18,9 @@
   let editingSellerId = null;
   let editingEmployeeId = null;
   let userRole = null;     // "admin" | "employee" | null (unknown = no access)
-  let myCanProducts = false; // employee product permission (admin toggles, default off)
+  // Per-employee permissions (admin toggles per login).
+  // Defaults: Orders + Help ON, Products + Bills OFF.
+  let myPerms = { products: false, orders: true, help: true, bills: false };
   let staffLogins = [];    // staff_users rows (admin manages these)
   let workSessions = [];   // all work_sessions rows (admin report)
   let myWorkSessions = []; // own work_sessions rows (employee view)
@@ -365,8 +367,7 @@
     $("#admin-area").hidden = false;
     const roleLabel = userRole === "admin" ? " (full admin)"
       : userRole === "employee"
-        ? (myCanProducts ? " (employee — Products + Orders + Help)"
-                         : " (employee — Orders + Help mattum)") : "";
+        ? " (employee — " + (staffPermLabel(myPerms) || "permission illa") + ")" : "";
     $("#who").textContent = session && session.email
       ? "Login: " + session.email + roleLabel : "";
     applyRoleUI();
@@ -376,19 +377,19 @@
   // Role comes from the database (is_admin / is_staff), never from
   // anything the browser can fake. Unknown role = no tabs at all.
   async function determineRole() {
-    myCanProducts = false;
+    myPerms = { products: false, orders: true, help: true, bills: false };
     try {
       if ((await api("/rest/v1/rpc/is_admin", { method: "POST", body: "{}" })) === true)
         return "admin";
     } catch (e) { /* fall through to staff check */ }
     try {
       if ((await api("/rest/v1/rpc/is_staff", { method: "POST", body: "{}" })) === true) {
-        // Product permission is a separate admin-controlled switch
-        // (default off). Missing RPC/column = off, never on.
+        // Per-employee switches (admin-controlled). Missing
+        // RPC/columns (pre-migration) = defaults Orders+Help.
         try {
-          myCanProducts =
-            (await api("/rest/v1/rpc/is_product_staff", { method: "POST", body: "{}" })) === true;
-        } catch (e) { myCanProducts = false; }
+          const rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills&limit=1");
+          if (Array.isArray(rows) && rows.length) myPerms = cleanPerms(rows[0]);
+        } catch (e) { /* defaults stay */ }
         return "employee";
       }
     } catch (e) { /* staff table/function not migrated yet */ }
@@ -418,17 +419,33 @@
   let currentTab = "products";
   let formOpen = false;
   const cleanAdminTab = (t) => ADMIN_TABS.includes(String(t || "")) ? String(t) : "products";
-  // Employee: Orders + Help. Product permission ON (admin toggle,
-  // default off): Products + Orders + Help. Unknown role: no tabs.
-  // Bills/salary/sales/coupons/reviews/employees/sellers/settings
-  // never show for an employee; RLS enforces the same.
+  // Employee tabs follow per-login permissions (Products/Bills/
+  // Orders/Help). Salary/sales/coupons/reviews/employees/
+  // sellers/settings never show; RLS enforces the same.
   const EMPLOYEE_TABS = ["orders", "help"];
   const EMPLOYEE_PRODUCT_TABS = ["products", "orders", "help"];
-  const tabsForRole = (role, canProducts) => role === "admin" ? ADMIN_TABS.slice()
+  const PERM_DEFS = [
+    { key: "products", col: "can_products", label: "Products", tab: "products" },
+    { key: "bills", col: "can_bills", label: "Bills", tab: "bills" },
+    { key: "orders", col: "can_orders", label: "Orders", tab: "orders" },
+    { key: "help", col: "can_help", label: "Help", tab: "help" }
+  ];
+  const cleanPerms = (row) => ({
+    products: !!(row && (row.can_products === true || row.products === true)),
+    orders: !(row && (row.can_orders === false || row.orders === false)),
+    help: !(row && (row.can_help === false || row.help === false)),
+    bills: !!(row && (row.can_bills === true || row.bills === true))
+  });
+  const staffPermLabel = (row) => {
+    const perms = cleanPerms(row);
+    return PERM_DEFS.filter((d) => perms[d.key]).map((d) => d.label).join(" + ");
+  };
+  const tabsForRole = (role, perms) => role === "admin" ? ADMIN_TABS.slice()
     : role === "employee"
-      ? (canProducts ? EMPLOYEE_PRODUCT_TABS.slice() : EMPLOYEE_TABS.slice()) : [];
-  function cleanTabForRole(tab, role, canProducts) {
-    const allowed = tabsForRole(role, canProducts);
+      ? PERM_DEFS.filter((d) => cleanPerms(perms === true ? { can_products: true } : perms)[d.key])
+          .map((d) => d.tab) : [];
+  function cleanTabForRole(tab, role, perms) {
+    const allowed = tabsForRole(role, perms);
     if (!allowed.length) return "";
     return allowed.includes(String(tab || "")) ? String(tab) : allowed[0];
   }
@@ -440,7 +457,7 @@
     };
   }
   window.JAARA_ADMIN_TABS = { ADMIN_TABS, EMPLOYEE_TABS, EMPLOYEE_PRODUCT_TABS, cleanAdminTab,
-    tabsForRole, cleanTabForRole, tabBadges, TAB_KEY };
+    tabsForRole, cleanTabForRole, tabBadges, TAB_KEY, PERM_DEFS, cleanPerms, staffPermLabel };
   function updateTabBadges() {
     const counts = tabBadges(reviews, helpMessages, typeof bills !== "undefined" ? bills : []);
     [["reviews", counts.reviews], ["orders", counts.orders], ["help", counts.help]].forEach(([name, n]) => {
@@ -451,7 +468,7 @@
     });
   }
   function selectAdminTab(tab, save) {
-    currentTab = cleanTabForRole(tab, userRole, myCanProducts);
+    currentTab = cleanTabForRole(tab, userRole, myPerms);
     document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
       const active = btn.dataset.adminTab === currentTab;
       btn.classList.toggle("active", active);
@@ -472,13 +489,13 @@
   function restoreAdminTab() {
     let saved = null;
     try { saved = localStorage.getItem(TAB_KEY); } catch (e) { /* private mode */ }
-    selectAdminTab(cleanTabForRole(saved, userRole, myCanProducts), false);
+    selectAdminTab(cleanTabForRole(saved, userRole, myPerms), false);
   }
   // Hide every tab/panel the role may not use. This is only the
   // visible half — RLS + triggers enforce the same limits in the
   // database even if someone calls the API directly.
   function applyRoleUI() {
-    const allowed = tabsForRole(userRole, myCanProducts);
+    const allowed = tabsForRole(userRole, myPerms);
     document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
       btn.hidden = !allowed.includes(btn.dataset.adminTab);
     });
@@ -532,14 +549,17 @@
   }
   async function refreshList() {
     if (userRole === "employee") {
-      // Orders + Help + own work time + own discount only — plus
-      // Products when Raji switched product permission ON.
-      // Never fetch bills/salary/sales/coupons/etc. beyond orders.
-      if (myCanProducts) { products = await fetchProducts(); renderList(); }
+      // Only permitted sections + own work time + own discount.
+      // Never fetch salary/sales/coupons/etc. for an employee.
+      if (myPerms.products || myPerms.bills) {
+        try { products = await fetchProducts(); } catch (e) { products = []; }
+        if (myPerms.products) renderList();
+        syncBillProductOptions();
+      }
       await refreshMyWork();
       await refreshMyDiscount();
-      await refreshBills();
-      await refreshHelp();
+      if (myPerms.orders || myPerms.bills) await refreshBills();
+      if (myPerms.help) await refreshHelp();
       return;
     }
     if (userRole !== "admin") return;
@@ -1411,31 +1431,31 @@
     // "not deployed" fallback — show the code so it can be fixed.
     return { kind: "error", message: "Invitation pogala (" + (data.error || ("status " + status)) + "). Muse kitta indha message sollunga." };
   }
-  const staffProductLabel = (row) => row && row.can_products === true
-    ? "Products + Orders + Help" : "Orders + Help";
-  window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError, inviteOutcome, staffProductLabel };
+  const staffProductLabel = (row) => staffPermLabel(row) || "Permission illa";
+  window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError, inviteOutcome, staffProductLabel, staffPermLabel, cleanPerms, PERM_DEFS };
   function renderStaffLogins() {
     $("#staff-login-list").innerHTML = staffLogins.length ? staffLogins.map((row) => `
       <div class="review">
         <strong>${esc(row.email)}</strong>
         <span class="pill live">Employee — ${esc(staffProductLabel(row))}</span>
         <div class="top-actions">
-          <button type="button" class="small" data-staff-products="${esc(row.email)}">${row.can_products === true ? "Product permission OFF pannunga" : "Product add/edit permission kodunga"}</button>
+          ${PERM_DEFS.map((d) => `<button type="button" class="small" data-staff-perm="${esc(d.key)}" data-staff-email="${esc(row.email)}">${d.label}: ${cleanPerms(row)[d.key] ? "ON ✓" : "OFF"}</button>`).join("")}
           <button type="button" class="small danger" data-staff-delete="${esc(row.email)}">Remove login</button>
         </div>
+        <p class="hint">Permission tap panna ON/OFF maarum. Employee refresh / marubadi login panna dhaan theriyum.</p>
       </div>`).join("")
       : '<p class="hint">Innum employee login illa. Mela email add pannunga — invitation email thanaaga pogum.</p>';
     $("#staff-login-list").querySelectorAll("[data-staff-delete]").forEach((b) =>
       b.addEventListener("click", () => deleteStaffLogin(b.dataset.staffDelete)));
-    $("#staff-login-list").querySelectorAll("[data-staff-products]").forEach((b) =>
-      b.addEventListener("click", () => toggleStaffProducts(b.dataset.staffProducts)));
+    $("#staff-login-list").querySelectorAll("[data-staff-perm]").forEach((b) =>
+      b.addEventListener("click", () => toggleStaffPerm(b.dataset.staffEmail, b.dataset.staffPerm)));
   }
   async function refreshStaffLogins() {
     try {
       try {
-        staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,created_at&order=created_at.asc&limit=100");
+        staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,created_at&order=created_at.asc&limit=100");
       } catch (e) {
-        // Pre-migration database: no can_products column yet.
+        // Pre-migration database: permission columns illa yet.
         staffLogins = await api("/rest/v1/staff_users?select=email,role,created_at&order=created_at.asc&limit=100");
       }
       renderStaffLogins();
@@ -1492,21 +1512,22 @@
     } catch (e) { showMsg(e.message, false); }
     finally { if (btn) btn.disabled = false; }
   }
-  // Raji-only switch: product add/edit for one employee login.
-  // Default off; employee must log in again / refresh to see the
-  // Products tab. Bills/salary/sales stay closed either way.
-  async function toggleStaffProducts(email) {
+  // Raji-only switches: per-employee Products/Bills/Orders/Help.
+  // Defaults Orders+Help ON, Products+Bills OFF. Employee cannot
+  // toggle own row (admin-only update policy in database).
+  async function toggleStaffPerm(email, key) {
+    const def = PERM_DEFS.find((d) => d.key === key);
+    if (!def) return;
     const row = staffLogins.find((r) => cleanStaffEmail(r.email) === cleanStaffEmail(email));
-    const next = !(row && row.can_products === true);
+    const next = !cleanPerms(row)[key];
     try {
       await api("/rest/v1/staff_users?email=eq." + encodeURIComponent(email), {
         method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ can_products: next })
+        body: JSON.stringify({ [def.col]: next })
       });
       await refreshStaffLogins();
-      showMsg(next
-        ? email + " ku product add/edit permission koduthachu. Avanga refresh / marubadi login panna Products tab varum."
-        : email + " product permission OFF panniyachu. Products tab inime varadhu.", true);
+      showMsg(email + " — " + def.label + " permission " + (next ? "ON ✓" : "OFF") +
+        ". Avanga refresh / marubadi login panna theriyum.", true);
     } catch (e) { showMsg(e.message, false); }
   }
   async function deleteStaffLogin(email) {
@@ -1976,7 +1997,7 @@
       const qty = Math.max(1, Math.round(Number(div.querySelector(".bi-qty").value) || 1));
       const price = Math.max(0, Math.round(Number(div.querySelector(".bi-price").value) || 0));
       div.querySelector(".bi-line").textContent = "Line total: " + money(qty * price) +
-        (div.dataset.sellerName
+        (userRole === "admin" && div.dataset.sellerName
           ? " • 🏪 " + div.dataset.sellerName + " • commission " +
             (div.dataset.commissionPercent || 0) + "% = " +
             money(commissionFor(qty * price, div.dataset.commissionPercent))
@@ -2047,18 +2068,18 @@
     });
   }
   function renderBills() {
-    if (userRole !== "admin") return; // bills/sales amounts: admin only
+    if (userRole !== "admin" && !(userRole === "employee" && myPerms.bills)) return;
     $("#bill-count").textContent = bills.length ? bills.length + " bills" : "bill illa";
     $("#bill-list").innerHTML = bills.length ? bills.map((b) => `
       <div class="bill-row">
         <strong>${esc(b.bill_no)}</strong>
         <span class="pill live">${esc(money(b.total))}</span><br>
         <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}</small>
-        ${sellerGroupsForItems(b.items).some((g) => g.sellerName !== "JAARA own")
+        ${userRole === "admin" && sellerGroupsForItems(b.items).some((g) => g.sellerName !== "JAARA own")
           ? `<br><small>${sellerGroupsForItems(b.items).map((g) => esc(sellerGroupLine(g))).join("<br>")}</small>` : ""}
         <div class="top-actions">
           <button type="button" class="small" data-bill-view="${esc(b.id)}">View / marubadiyum anupunga</button>
-          <button type="button" class="small danger" data-bill-delete="${esc(b.id)}">Delete</button>
+          ${userRole === "admin" ? `<button type="button" class="small danger" data-bill-delete="${esc(b.id)}">Delete</button>` : ""}
         </div>
       </div>`).join("")
       : '<p class="hint">Innum bill illa. Order vandha mela form-la first bill ready pannunga.</p>';
@@ -2554,7 +2575,7 @@
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
       userRole = null;
-      myCanProducts = false;
+      myPerms = { products: false, orders: true, help: true, bills: false };
       myWorktimeEnabled = false;
       myStaffCoupons = [];
       closeForm();
@@ -2573,8 +2594,7 @@
         $("#login-password").value = "";
         if (await enterAdmin()) {
           showMsg(userRole === "employee"
-            ? (myCanProducts ? "Login ok! Products + Orders + Help inga paakalam."
-                             : "Login ok! Orders + Help inga paakalam.")
+            ? "Login ok! " + (staffPermLabel(myPerms) || "Permission illa") + " inga paakalam."
             : "Login ok! Products inga edit pannalam.", true);
         }
       } catch (err) {
@@ -2653,8 +2673,7 @@
         try {
           if (await enterAdmin()) {
             showMsg(userRole === "employee"
-              ? (myCanProducts ? "Password set aayiduchu! Login ok — Products + Orders + Help inga paakalam."
-                               : "Password set aayiduchu! Login ok — Orders + Help inga paakalam.")
+              ? "Password set aayiduchu! Login ok — " + (staffPermLabel(myPerms) || "Permission illa") + " inga paakalam."
               : "Password set aayiduchu! Login ok — products inga edit pannalam.", true);
           }
         } catch (err) { showMsg(err.message, false); return; }

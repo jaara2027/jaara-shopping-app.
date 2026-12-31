@@ -403,6 +403,21 @@ admin-only — a DB trigger blocks an employee setting/changing
 employees. Bills, salary, sales, coupons, reviews, employees,
 sellers and settings stay closed. Service worker jaara-pwa-v58.
 
+Per-employee permissions (2026-12-31): Raji toggles Products /
+Bills / Orders / Help separately for each employee login
+(Employees tab → login list; defaults Orders + Help ON,
+Products + Bills OFF; `staff_users.can_products/can_orders/
+can_help/can_bills`). Run
+`supabase-staff-permissions-migration.sql` BEFORE publishing
+SW v59. RLS: bills read needs Orders or Bills, bill create/edit
+needs Bills, order status-only needs Orders, help read/reply
+needs Help; bill/product delete admin-only; employee cannot
+toggle own permissions. Salary, sales report, coupons, reviews,
+employees, sellers and settings stay admin-only. Note: a bill
+created by a Bills employee does not snapshot seller commission
+(sellers stay hidden), so it counts as JAARA own. Service
+worker jaara-pwa-v59.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current
