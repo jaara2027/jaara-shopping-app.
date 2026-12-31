@@ -237,6 +237,18 @@ values change materially. Needs
 `supabase-shop-settings-migration.sql` run once BEFORE
 publishing. SW jaara-pwa-v40.
 
+Design settings (2026-12-31): admin Settings → Design edits the
+website look with no coding — theme colour preset (Plum JAARA
+default, Emerald, Navy, Maroon, Royal purple; presets only so
+contrast stays safe), home welcome text and the 3 offer-banner
+slide texts. Empty text keeps the built-in English/Tamil/Sinhala
+default; typed text shows in every language. Stored in
+`shop_settings.design` jsonb (nullable); shop applies it
+fail-safe (unknown theme → plum, offline/pre-migration → plum +
+defaults). Crown logo and gold accents unchanged. Needs
+`supabase-design-settings-migration.sql` run once BEFORE
+publishing. SW jaara-pwa-v52.
+
 Bills / invoices (2026-12-29): the admin page "Bills" section
 makes one bill per WhatsApp order in about a minute — customer
 name, WhatsApp number (07x is auto-corrected to +94), optional

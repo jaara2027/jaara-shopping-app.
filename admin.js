@@ -542,6 +542,10 @@
     $("#s-min-order").value = v.minOrder;
     const festBox = $("#s-festival-dates");
     if (festBox) festBox.value = DB.festivalDatesToText ? DB.festivalDatesToText(v.festivalDates) : "";
+    const design = DB.cleanDesign ? DB.cleanDesign(v.design) : { theme: "plum", welcome: "", offers: ["", "", ""] };
+    if ($("#s-theme")) $("#s-theme").value = design.theme;
+    if ($("#s-welcome")) $("#s-welcome").value = design.welcome;
+    design.offers.forEach((text, i) => { const el = $("#s-offer-" + (i + 1)); if (el) el.value = text; });
     const billDelivery = $("#b-delivery");
     if (billDelivery && shopSettings) billDelivery.value = v.deliveryFee;
     $("#settings-status").textContent = shopSettings
@@ -563,7 +567,12 @@
       deliveryFee: $("#s-delivery-fee").value,
       freeDeliveryThreshold: $("#s-free-threshold").value,
       minOrder: $("#s-min-order").value,
-      festivalDates: $("#s-festival-dates") ? $("#s-festival-dates").value : ""
+      festivalDates: $("#s-festival-dates") ? $("#s-festival-dates").value : "",
+      design: {
+        theme: $("#s-theme") ? $("#s-theme").value : "plum",
+        welcome: $("#s-welcome") ? $("#s-welcome").value : "",
+        offers: [1, 2, 3].map((n) => { const el = $("#s-offer-" + n); return el ? el.value : ""; })
+      }
     });
     if (!clean) { showMsg("Settings sariya podunga: number ellaame 0 illa adhuku mela whole number venum. Festival date line ipdi venum: eid-ul-fitr 2028-02-28", false); return; }
     const btn = $("#settings-save-btn"); btn.disabled = true;
@@ -571,7 +580,7 @@
       await api("/rest/v1/shop_settings?id=eq.1", {
         method: "PATCH",
         headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ delivery_fee: clean.deliveryFee, free_delivery_threshold: clean.freeDeliveryThreshold, min_order: clean.minOrder, festival_dates: clean.festivalDates })
+        body: JSON.stringify({ delivery_fee: clean.deliveryFee, free_delivery_threshold: clean.freeDeliveryThreshold, min_order: clean.minOrder, festival_dates: clean.festivalDates, design: clean.design })
       });
       shopSettings = clean;
       renderSettings();

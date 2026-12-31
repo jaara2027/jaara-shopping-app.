@@ -570,7 +570,31 @@ window.JAARA_DB = (() => {
   // Defaults = values live before the settings table existed.
   // Shop falls back to these if the table is missing / offline,
   // so checkout never breaks.
-  const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500, festivalDates: {} };
+  // Design settings (admin Settings, 2026-12-31): theme preset +
+  // home welcome text + 3 offer-slide texts. Empty text = built-in
+  // trilingual default. Presets only (no free colour picker), so
+  // contrast stays safe on every phone.
+  const THEME_PRESETS = {
+    plum:   { label: "Plum (JAARA)", plum: "#5e123d", plumDeep: "#3d0a28", plumDark: "#2b1220", pink: "#c2185b", pinkBright: "#e91e7f", rose: "#fbeaf2", roseLine: "#f0d3e0" },
+    emerald:{ label: "Emerald green", plum: "#065f46", plumDeep: "#064e3b", plumDark: "#122b24", pink: "#059669", pinkBright: "#10b981", rose: "#e6f4ee", roseLine: "#c3e2d4" },
+    navy:   { label: "Navy blue", plum: "#1e3a8a", plumDeep: "#172554", plumDark: "#141c33", pink: "#2563eb", pinkBright: "#3b82f6", rose: "#e8eefb", roseLine: "#c7d4f2" },
+    maroon: { label: "Maroon red", plum: "#7f1d1d", plumDeep: "#450a0a", plumDark: "#2b1212", pink: "#b91c1c", pinkBright: "#dc2626", rose: "#fbeaea", roseLine: "#f0cccc" },
+    purple: { label: "Royal purple", plum: "#5b21b6", plumDeep: "#3b0764", plumDark: "#221133", pink: "#7c3aed", pinkBright: "#8b5cf6", rose: "#f0eafb", roseLine: "#d9c8f5" }
+  };
+  const DEFAULT_DESIGN = { theme: "plum", welcome: "", offers: ["", "", ""] };
+  const cleanDesignText = (v, max) =>
+    String(v === null || v === undefined ? "" : v).replace(/[<>]/g, "").trim().slice(0, max);
+  function cleanDesign(input) {
+    const v = input && typeof input === "object" && !Array.isArray(input) ? input : {};
+    const theme = Object.prototype.hasOwnProperty.call(THEME_PRESETS, v.theme) ? v.theme : "plum";
+    const offersIn = Array.isArray(v.offers) ? v.offers : [];
+    return {
+      theme,
+      welcome: cleanDesignText(v.welcome, 120),
+      offers: [0, 1, 2].map((i) => cleanDesignText(offersIn[i], 160))
+    };
+  }
+  const DEFAULT_SHOP_SETTINGS = { deliveryFee: 450, freeDeliveryThreshold: 5000, minOrder: 1500, festivalDates: {}, design: cleanDesign(null) };
   // Festival date overrides (admin Settings): { id: ["YYYY-MM-DD"] }.
   // Also accepts admin textarea lines "eid-ul-fitr 2028-02-28".
   // Returns {} for empty, null for a bad line/value (admin input),
@@ -623,7 +647,8 @@ window.JAARA_DB = (() => {
       freeDeliveryThreshold: pick("freeDeliveryThreshold", "free_delivery_threshold", DEFAULT_SHOP_SETTINGS.freeDeliveryThreshold),
       minOrder: pick("minOrder", "min_order", DEFAULT_SHOP_SETTINGS.minOrder),
       festivalDates: cleanFestivalDates(
-        v.festivalDates !== undefined ? v.festivalDates : v.festival_dates) || {}
+        v.festivalDates !== undefined ? v.festivalDates : v.festival_dates) || {},
+      design: cleanDesign(v.design)
     };
   }
   // Admin form validation: all three whole numbers >= 0.
@@ -641,12 +666,13 @@ window.JAARA_DB = (() => {
       v.festivalDates !== undefined ? v.festivalDates : v.festival_dates);
     if (festivalDates === null) return null;
     out.festivalDates = festivalDates;
+    out.design = cleanDesign(v.design);
     return out;
   }
   async function fetchShopSettings(fetchFn, timeoutMs) {
-    if (!isConfigured()) return { ...DEFAULT_SHOP_SETTINGS };
+    if (!isConfigured()) return cleanShopSettings(null);
     const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
-    if (!doFetch) return { ...DEFAULT_SHOP_SETTINGS };
+    if (!doFetch) return cleanShopSettings(null);
     const url = baseUrl() + "/rest/v1/shop_settings?select=*&id=eq.1";
     const options = { headers: { apikey: config().anonKey, Authorization: "Bearer " + config().anonKey, Accept: "application/json" } };
     let timer = null;
@@ -657,12 +683,12 @@ window.JAARA_DB = (() => {
     }
     try {
       const res = await doFetch(url, options);
-      if (!res || !res.ok) return { ...DEFAULT_SHOP_SETTINGS };
+      if (!res || !res.ok) return cleanShopSettings(null);
       const rows = await res.json();
-      if (!Array.isArray(rows) || !rows.length) return { ...DEFAULT_SHOP_SETTINGS };
+      if (!Array.isArray(rows) || !rows.length) return cleanShopSettings(null);
       return cleanShopSettings(rows[0]);
     } catch (e) {
-      return { ...DEFAULT_SHOP_SETTINGS };
+      return cleanShopSettings(null);
     } finally { if (timer) clearTimeout(timer); }
   }
 
@@ -712,5 +738,6 @@ window.JAARA_DB = (() => {
            cleanCouponDate, colomboToday, couponDateStatus,
            validateCoupon, couponDiscount, fetchActiveCoupons, validateCouponRpc,
            HELP_TOPICS, cleanHelpInput, submitHelpMessage,
-           DEFAULT_SHOP_SETTINGS, cleanShopSettings, cleanShopSettingsInput, fetchShopSettings, cleanFestivalDates, festivalDatesToText };
+           DEFAULT_SHOP_SETTINGS, cleanShopSettings, cleanShopSettingsInput, fetchShopSettings, cleanFestivalDates, festivalDatesToText,
+           THEME_PRESETS, DEFAULT_DESIGN, cleanDesign };
 })();
