@@ -521,3 +521,20 @@ background stays, only the light improves (hint says so in
 Tanglish). Before/after preview with "Azhagu photo use pannunga"
 or "Original use pannunga"; the chosen version is uploaded on
 save. Service worker jaara-pwa-v48.
+
+Crown-J logo (2026-12-31): Raji chose the gold crown + plum
+"JAARA SHOPPING" wordmark. `assets/logo.png` (640x375, transparent,
+~34 KB) is the header logo on the shop and policies pages
+(48px tall, 40px on phones; footer keeps the square icon + JAARA
+text because the plum letters would vanish on the dark footer).
+Square crown-J icons on a soft cream background replace the old
+JR bag icon everywhere: `icon-512.png` / `icon-192.png` (any),
+`icon-maskable-512.png` (maskable, extra padding), `icon-180.png`
+(apple touch), `icon-32.png` (favicon; the old `icon.svg` is no
+longer referenced). Manifest lists the three PWA icons, plum
+theme `#5e123d` unchanged. JSON-LD logo still points at
+`icon-512.png` (now the crown-J). The og/twitter image is still
+the floral dress photo (not logo-based; WhatsApp preview change
+was deferred by Raji). Admin header/bill preview use `icon-192.png`
+and pick up the new mark automatically. Service worker
+jaara-pwa-v50.

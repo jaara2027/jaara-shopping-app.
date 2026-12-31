@@ -1,4 +1,4 @@
-const CACHE_NAME = "jaara-pwa-v49";
+const CACHE_NAME = "jaara-pwa-v50";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -10,7 +10,8 @@ const APP_FILES = [
   "./app.js",
   "./products.js",
   "./manifest.json",
-  "./assets/icon.svg",
+  "./assets/logo.png",
+  "./assets/icon-32.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
   "./assets/icon-180.png",
