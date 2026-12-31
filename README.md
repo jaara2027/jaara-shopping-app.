@@ -696,3 +696,19 @@ pill (stock 0 stays Out of stock, empty stock = unlimited,
 no warning). Shop product cards and detail show the truthful
 trilingual "Only N left" line only for stock 1-5. No SQL
 needed. SW v65.
+
+Admin Tools (2026-12-31): new admin-only **Tools 🧰** tab —
+customer list grouped from bills (orders, total spent, last
+order, WhatsApp/call, search; cancelled excluded), profit
+calculator (cost/sell/qty/other cost → profit per piece,
+margin %, total profit), expense list (date/category/amount/
+note with today/month/all totals, edit/delete), offer poster
+maker (title/offer/price text on a 1080×1080 plum/gold canvas
+with the JR logo, download PNG to share), and stock report
+(total/active/hidden/out/low/unlimited counts, tracked pieces,
+stock value, out/low first). Employee never sees Tools;
+expenses are admin-only in the database too. Run
+`supabase-expenses-migration.sql` once in the Supabase SQL
+Editor (idempotent) BEFORE publishing SW v66; until it runs
+the expense list shows a Tanglish "not set yet" hint and the
+other tools still work.

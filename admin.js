@@ -544,7 +544,7 @@
   // ---------- admin tabs ----------
   // One section at a time so the phone page stays short. All data
   // still loads on login regardless of the selected tab.
-  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "sellers", "settings"];
+  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "sellers", "tools", "settings"];
   const TAB_KEY = "jaara-admin-tab";
   let currentTab = "products";
   let formOpen = false;
@@ -703,6 +703,7 @@
       b.addEventListener("click", () => toggleActive(b.dataset.toggle)));
     $("#product-list").querySelectorAll("[data-delete]").forEach((b) =>
       b.addEventListener("click", () => deleteProduct(b.dataset.delete)));
+    if (userRole === "admin") { syncToolProductOptions(); renderStockReport(); }
   }
   async function refreshList() {
     if (userRole === "employee") {
@@ -731,6 +732,8 @@
     await refreshHelp();
     await refreshSellers();
     await refreshEmployees();
+    await refreshExpenses();
+    renderTools();
     await refreshSettings();
   }
 
@@ -2370,6 +2373,370 @@
   window.JAARA_ADMIN_ORDERS = { ORDER_STATUSES, cleanOrderStatus,
     orderStatusLabel, orderStatusPatch, filterOrders, salesReport, topProducts };
 
+  // ---------- tools (admin only): customers / profit / expenses /
+  // poster / stock report. Employee never sees the Tools tab and
+  // expenses RLS is admin-only in the database too.
+  let expenses = [];       // raw expense rows (private, admin only)
+  let editingExpenseId = null;
+  // Customers grouped from bills by phone (fallback name).
+  // Cancelled bills never count in orders/total.
+  function customerSummary(list) {
+    const byKey = new Map();
+    (Array.isArray(list) ? list : []).slice()
+      .sort((a, b) => String(b && b.created_at || "").localeCompare(String(a && a.created_at || "")))
+      .forEach((b) => {
+        if (!b) return;
+        const phone = normalizePhone(b.customer_phone);
+        const name = String(b.customer_name || "").trim();
+        const key = phone || ("name:" + name.toLowerCase());
+        if (!phone && !name) return;
+        const row = byKey.get(key) || {
+          name, phone, address: String(b.customer_address || "").trim(),
+          orders: 0, total: 0, lastDate: billDate(b)
+        };
+        if (!row.name) row.name = name;
+        if (!row.address) row.address = String(b.customer_address || "").trim();
+        if (cleanOrderStatus(b.status) !== "cancelled") {
+          row.orders += 1;
+          row.total += Math.max(0, Math.round(Number(b.total) || 0));
+        }
+        byKey.set(key, row);
+      });
+    return [...byKey.values()]
+      .sort((a, b) => b.total - a.total || b.orders - a.orders ||
+        String(b.lastDate).localeCompare(String(a.lastDate)));
+  }
+  function profitCalc(input) {
+    const v = input || {};
+    const cost = Math.max(0, Math.round(Number(v.cost) || 0));
+    const sell = Math.max(0, Math.round(Number(v.sell) || 0));
+    const qty = Math.max(1, Math.round(Number(v.qty) || 1));
+    const other = Math.max(0, Math.round(Number(v.other) || 0));
+    const profitPer = sell - cost;
+    return {
+      cost, sell, qty, other, profitPer,
+      revenue: sell * qty,
+      totalProfit: profitPer * qty - other,
+      marginPercent: sell > 0 ? Math.round(profitPer / sell * 1000) / 10 : 0
+    };
+  }
+  const EXPENSE_CATEGORIES = ["Delivery", "Packing", "Salary",
+    "Stock purchase", "Transport", "Phone / Internet", "Other"];
+  function cleanExpenseInput(input) {
+    const v = input || {};
+    const category = String(v.category || "").trim();
+    return {
+      expense_date: String(v.expense_date || "").trim(),
+      category: EXPENSE_CATEGORIES.includes(category) ? category : "Other",
+      amount: Math.round(Number(v.amount) || 0),
+      note: String(v.note || "").trim().slice(0, 200)
+    };
+  }
+  function expenseError(input) {
+    const v = cleanExpenseInput(input);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v.expense_date)) return "Expense date podunga.";
+    if (!(v.amount > 0)) return "Expense amount sariya podunga (LKR).";
+    return "";
+  }
+  function expenseTotals(list, today) {
+    const now = today || new Date().toLocaleDateString("en-CA",
+      { timeZone: "Asia/Colombo" });
+    const out = { today: 0, month: 0, all: 0, count: 0 };
+    (Array.isArray(list) ? list : []).forEach((x) => {
+      if (!x) return;
+      const amount = Math.max(0, Math.round(Number(x.amount) || 0));
+      const date = String(x.expense_date || "").slice(0, 10);
+      out.all += amount; out.count += 1;
+      if (date === now) out.today += amount;
+      if (date.slice(0, 7) === now.slice(0, 7)) out.month += amount;
+    });
+    return out;
+  }
+  function stockReport(rows) {
+    const items = (Array.isArray(rows) ? rows : []).map((row) => {
+      const p = (DB && DB.mapRow && DB.mapRow(row)) ||
+        { name: { en: String((row && row.name && row.name.en) || (row && row.name) || (row && row.id) || "") },
+          price: Number(row && row.price) || 0,
+          stock: row && row.stock,
+          category: { en: String((row && row.category && row.category.en) || (row && row.category) || "") } };
+      const stock = p.stock === null || p.stock === undefined ? null : Number(p.stock);
+      return {
+        name: p.name.en, category: p.category.en || "",
+        price: Math.max(0, Math.round(Number(p.price) || 0)),
+        stock: Number.isFinite(stock) ? stock : null,
+        active: !row || row.active !== false
+      };
+    });
+    const rank = (it) => it.stock === 0 ? 0 : isLowStock(it.stock) ? 1
+      : it.stock !== null ? 2 : 3;
+    items.sort((a, b) => rank(a) - rank(b) ||
+      (a.stock === null ? 999999 : a.stock) - (b.stock === null ? 999999 : b.stock) ||
+      a.name.localeCompare(b.name));
+    return {
+      items,
+      total: items.length,
+      active: items.filter((i) => i.active).length,
+      hidden: items.filter((i) => !i.active).length,
+      out: items.filter((i) => i.stock === 0).length,
+      low: items.filter((i) => isLowStock(i.stock)).length,
+      unlimited: items.filter((i) => i.stock === null).length,
+      trackedUnits: items.reduce((s, i) => s + (i.stock === null ? 0 : i.stock), 0),
+      stockValue: items.reduce((s, i) =>
+        s + (i.stock === null ? 0 : i.stock * i.price), 0)
+    };
+  }
+  function posterLines(input) {
+    const v = input || {};
+    return {
+      title: String(v.title || "").trim().slice(0, 60) || "Special Offer!",
+      offer: String(v.offer || "").trim().slice(0, 60),
+      price: String(v.price || "").trim().slice(0, 40),
+      subtitle: String(v.subtitle || "").trim().slice(0, 70) ||
+        "Cash on Delivery • Islandwide delivery"
+    };
+  }
+  window.JAARA_ADMIN_TOOLS = { customerSummary, profitCalc,
+    EXPENSE_CATEGORIES, cleanExpenseInput, expenseError,
+    expenseTotals, stockReport, posterLines };
+
+  function renderCustomers() {
+    const listEl = $("#customer-list"); if (!listEl || userRole !== "admin") return;
+    const q = String(($("#customer-search") || {}).value || "").trim().toLowerCase();
+    const all = customerSummary(bills);
+    const rows = q ? all.filter((c) =>
+      c.name.toLowerCase().includes(q) || c.phone.includes(q.replace(/\D/g, "") || q)) : all;
+    $("#customer-count").textContent = all.length ? all.length + " customers" : "";
+    listEl.innerHTML = rows.length ? rows.map((c) => `
+      <div class="tool-row">
+        <strong>${esc(c.name || "Customer")}</strong>
+        <span class="pill live">${esc(money(c.total))}</span><br>
+        <small>${c.orders} order${c.orders === 1 ? "" : "s"} • Last order: ${esc(c.lastDate)}${c.address ? " • " + esc(c.address) : ""}</small>
+        ${c.phone ? `<div class="top-actions">
+          <a class="small" href="https://wa.me/${esc(c.phone)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="small" href="tel:+${esc(c.phone)}">Call</a></div>` : ""}
+      </div>`).join("")
+      : '<p class="hint">' + (all.length
+          ? "Indha search-la customer illa."
+          : "Innum customer illa. Bill ready panna customer inga varuvaanga.") + "</p>";
+  }
+  function renderProfit() {
+    const el = $("#profit-result"); if (!el) return;
+    const r = profitCalc({
+      cost: ($("#profit-cost") || {}).value, sell: ($("#profit-sell") || {}).value,
+      qty: ($("#profit-qty") || {}).value, other: ($("#profit-other") || {}).value
+    });
+    if (!r.cost && !r.sell) { el.textContent = "Cost + sell price podunga."; return; }
+    el.innerHTML =
+      "Oru piece profit: <strong>" + esc(money(r.profitPer)) + "</strong> (" +
+      esc(r.marginPercent) + "% margin)<br>" +
+      esc(r.qty) + " piece vithaa: revenue " + esc(money(r.revenue)) +
+      " • <strong>Total profit: " + esc(money(r.totalProfit)) + "</strong>" +
+      (r.totalProfit < 0 ? "<br>⚠️ Loss varudhu — sell price adhigam pannunga illa cost kammi pannunga." : "");
+  }
+  function syncToolProductOptions() {
+    ["#profit-product", "#poster-product"].forEach((sel) => {
+      const el = $(sel); if (!el) return;
+      const keep = el.value;
+      el.innerHTML = '<option value="">— Product select pannunga —</option>' +
+        products.map((row) => {
+          const p = DB.mapRow(row);
+          return p ? `<option value="${esc(row.id)}">${esc(p.name.en)} — ${esc(money(p.price))}</option>` : "";
+        }).join("");
+      el.value = keep;
+    });
+  }
+  function renderExpenses() {
+    const listEl = $("#expense-list"); if (!listEl || userRole !== "admin") return;
+    const t = expenseTotals(expenses);
+    $("#expense-count").textContent = t.count ? t.count + " expenses" : "";
+    $("#expense-totals").textContent = t.count
+      ? "Innakku: " + money(t.today) + " • Indha maasam: " + money(t.month) +
+        " • Ellaame: " + money(t.all)
+      : "";
+    listEl.innerHTML = expenses.length ? expenses.map((x) => `
+      <div class="tool-row">
+        <strong>${esc(x.category)}</strong>
+        <span class="pill out">${esc(money(x.amount))}</span><br>
+        <small>${esc(String(x.expense_date || "").slice(0, 10))}${x.note ? " • " + esc(x.note) : ""}</small>
+        <div class="top-actions">
+          <button type="button" class="small" data-expense-edit="${esc(x.id)}">Edit</button>
+          <button type="button" class="small danger" data-expense-delete="${esc(x.id)}">Delete</button>
+        </div>
+      </div>`).join("")
+      : '<p class="hint">Innum expense podala. Mela form-la first selavu podunga.</p>';
+    listEl.querySelectorAll("[data-expense-edit]").forEach((b) =>
+      b.addEventListener("click", () => editExpense(b.dataset.expenseEdit)));
+    listEl.querySelectorAll("[data-expense-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteExpense(b.dataset.expenseDelete)));
+  }
+  async function refreshExpenses() {
+    if (userRole !== "admin") return;
+    try {
+      expenses = await api("/rest/v1/expenses?select=*&order=expense_date.desc,created_at.desc&limit=500");
+      if (!Array.isArray(expenses)) expenses = [];
+    } catch (e) {
+      expenses = [];
+      const listEl = $("#expense-list");
+      if (listEl) listEl.innerHTML =
+        '<p class="hint">Expenses innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+      return;
+    }
+    renderExpenses();
+  }
+  function resetExpenseForm() {
+    editingExpenseId = null;
+    $("#x-date").value = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" });
+    $("#x-category").value = "Delivery";
+    $("#x-amount").value = ""; $("#x-note").value = "";
+    $("#expense-save-btn").textContent = "Save expense";
+    $("#expense-cancel-btn").hidden = true;
+  }
+  function editExpense(id) {
+    const x = expenses.find((r) => String(r.id) === String(id));
+    if (!x) return;
+    editingExpenseId = x.id;
+    $("#x-date").value = String(x.expense_date || "").slice(0, 10);
+    $("#x-category").value = EXPENSE_CATEGORIES.includes(x.category) ? x.category : "Other";
+    $("#x-amount").value = x.amount; $("#x-note").value = x.note || "";
+    $("#expense-save-btn").textContent = "Update expense";
+    $("#expense-cancel-btn").hidden = false;
+    $("#expense-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  async function saveExpense() {
+    const input = cleanExpenseInput({
+      expense_date: $("#x-date").value, category: $("#x-category").value,
+      amount: $("#x-amount").value, note: $("#x-note").value
+    });
+    const error = expenseError(input);
+    if (error) { showMsg(error, false); return; }
+    $("#expense-save-btn").disabled = true;
+    try {
+      if (editingExpenseId) {
+        await api("/rest/v1/expenses?id=eq." + encodeURIComponent(editingExpenseId), {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(input)
+        });
+      } else {
+        await api("/rest/v1/expenses", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(input)
+        });
+      }
+      resetExpenseForm();
+      await refreshExpenses();
+      showMsg("Expense save aayiduchu.", true);
+    } catch (e) { showMsg(e.message, false); }
+    finally { $("#expense-save-btn").disabled = false; }
+  }
+  async function deleteExpense(id) {
+    if (!window.confirm("Indha expense delete pannalama? Marubadiyum varaadhu.")) return;
+    try {
+      await api("/rest/v1/expenses?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      if (String(editingExpenseId) === String(id)) resetExpenseForm();
+      await refreshExpenses();
+      showMsg("Expense delete panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  function wrapPosterText(ctx, text, maxWidth) {
+    const words = String(text || "").split(/\s+/).filter(Boolean);
+    const lines = []; let line = "";
+    words.forEach((w) => {
+      const next = line ? line + " " + w : w;
+      if (ctx.measureText(next).width > maxWidth && line) { lines.push(line); line = w; }
+      else line = next;
+    });
+    if (line) lines.push(line);
+    return lines.slice(0, 3);
+  }
+  function drawPoster() {
+    const canvas = $("#poster-canvas"); if (!canvas) return;
+    const ctx = canvas.getContext("2d"); if (!ctx) return;
+    const lines = posterLines({
+      title: ($("#poster-title") || {}).value, offer: ($("#poster-offer") || {}).value,
+      price: ($("#poster-price") || {}).value, subtitle: ($("#poster-subtitle") || {}).value
+    });
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1080);
+    grad.addColorStop(0, "#5e123d"); grad.addColorStop(1, "#b83a6e");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1080, 1080);
+    ctx.strokeStyle = "#c9a24b"; ctx.lineWidth = 10;
+    ctx.strokeRect(36, 36, 1008, 1008);
+    ctx.textAlign = "center"; ctx.fillStyle = "#fff";
+    ctx.font = "800 84px system-ui, sans-serif";
+    ctx.fillText("JAARA", 540, 300);
+    ctx.fillStyle = "#f3d98b"; ctx.font = "600 40px system-ui, sans-serif";
+    ctx.fillText("Online Shopping Sri Lanka", 540, 356);
+    ctx.fillStyle = "#fff"; ctx.font = "800 76px system-ui, sans-serif";
+    let y = 500;
+    wrapPosterText(ctx, lines.title, 900).forEach((l) => { ctx.fillText(l, 540, y); y += 88; });
+    if (lines.offer) {
+      ctx.fillStyle = "#f3d98b"; ctx.font = "800 64px system-ui, sans-serif";
+      wrapPosterText(ctx, lines.offer, 900).forEach((l) => { ctx.fillText(l, 540, y + 20); y += 76; });
+    }
+    if (lines.price) {
+      ctx.fillStyle = "#fff"; ctx.font = "800 72px system-ui, sans-serif";
+      ctx.fillText(lines.price, 540, y + 60); y += 84;
+    }
+    ctx.fillStyle = "#ffe9f2"; ctx.font = "600 40px system-ui, sans-serif";
+    wrapPosterText(ctx, lines.subtitle, 900).forEach((l) => { ctx.fillText(l, 540, 920); });
+    ctx.fillStyle = "#f3d98b"; ctx.font = "800 52px system-ui, sans-serif";
+    ctx.fillText("jaara.lk", 540, 1000);
+    const img = new Image();
+    img.onload = () => {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(540, 150, 82, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      ctx.drawImage(img, 458, 68, 164, 164);
+      ctx.restore();
+    };
+    img.src = "./assets/logo.png";
+  }
+  function downloadPoster() {
+    drawPoster();
+    const canvas = $("#poster-canvas"); if (!canvas) return;
+    const done = (href) => {
+      const a = document.createElement("a");
+      a.href = href; a.download = "jaara-offer-poster.png";
+      document.body.appendChild(a); a.click(); a.remove();
+      showMsg("Poster download aagudhu. WhatsApp / Facebook-la share pannunga.", true);
+    };
+    if (canvas.toBlob) canvas.toBlob((blob) => {
+      if (blob) done(URL.createObjectURL(blob));
+      else done(canvas.toDataURL("image/png"));
+    }, "image/png");
+    else done(canvas.toDataURL("image/png"));
+  }
+  function renderStockReport() {
+    const el = $("#stock-report"); if (!el || userRole !== "admin") return;
+    const r = stockReport(products);
+    const card = (label, value) => `<div class="sales-card"><small>${label}</small><strong>${esc(value)}</strong></div>`;
+    el.innerHTML =
+      '<div class="sales-grid">' +
+      card("Products ellaame", r.total) + card("Shop-la irukku", r.active) +
+      card("Hidden", r.hidden) + card("Out of stock", r.out) +
+      card("Low stock (1–5)", r.low) + card("Unlimited stock", r.unlimited) +
+      card("Tracked pieces", r.trackedUnits) +
+      card("Stock value", money(r.stockValue)) + "</div>" +
+      (r.items.length ? r.items.map((i) => `
+        <div class="tool-row">
+          <strong>${esc(i.name)}</strong>
+          ${i.stock === 0 ? '<span class="pill out">Out of stock</span>'
+            : isLowStock(i.stock) ? `<span class="pill low">⚠️ Low stock: ${esc(i.stock)} mattum</span>`
+            : i.stock !== null ? `<span class="pill stock">Stock: ${esc(i.stock)}</span>`
+            : '<span class="pill">Unlimited</span>'}
+          ${i.active ? "" : '<span class="pill off">Hidden</span>'}<br>
+          <small>${esc(i.category)} • ${esc(money(i.price))}${i.stock !== null ? " • value " + esc(money(i.stock * i.price)) : ""}</small>
+        </div>`).join("")
+        : '<p class="hint">Products illa.</p>');
+  }
+  function renderTools() {
+    if (userRole !== "admin") return;
+    syncToolProductOptions();
+    renderCustomers();
+    renderProfit();
+    renderExpenses();
+    renderStockReport();
+    drawPoster();
+  }
+
   function billItemRow(item = {}) {
     const div = document.createElement("div");
     div.className = "bill-item";
@@ -2527,6 +2894,7 @@
       }));
     $("#bill-list").querySelectorAll("[data-bill-delete]").forEach((btn) =>
       btn.addEventListener("click", () => deleteBill(btn.dataset.billDelete)));
+    renderCustomers();
   }
   function renderOrders() {
     const countEl = $("#order-count"), listEl = $("#order-list");
@@ -3052,6 +3420,37 @@
       try { await refreshList(); showMsg("List refresh aayiduchu.", true); }
       catch (e) { showMsg(e.message, false); }
     });
+
+    $("#customer-search").addEventListener("input", renderCustomers);
+    ["#profit-cost", "#profit-sell", "#profit-qty", "#profit-other"].forEach((sel) =>
+      $(sel).addEventListener("input", renderProfit));
+    $("#profit-product").addEventListener("change", (e) => {
+      const row = products.find((r) => String(r.id) === String(e.target.value));
+      const prod = row ? DB.mapRow(row) : null;
+      if (prod) { $("#profit-sell").value = prod.price; renderProfit(); }
+    });
+    $("#expense-form").addEventListener("submit", (e) => {
+      e.preventDefault(); saveExpense();
+    });
+    $("#expense-cancel-btn").addEventListener("click", resetExpenseForm);
+    $("#refresh-expenses-btn").addEventListener("click", async () => {
+      await refreshExpenses();
+      showMsg("Expenses refresh aayiduchu.", true);
+    });
+    resetExpenseForm();
+    ["#poster-title", "#poster-offer", "#poster-price", "#poster-subtitle"].forEach((sel) =>
+      $(sel).addEventListener("input", drawPoster));
+    $("#poster-product").addEventListener("change", (e) => {
+      const row = products.find((r) => String(r.id) === String(e.target.value));
+      const prod = row ? DB.mapRow(row) : null;
+      if (prod) {
+        $("#poster-title").value = prod.name.en;
+        $("#poster-price").value = money(prod.price) + " mattum";
+        drawPoster();
+      }
+    });
+    $("#poster-download-btn").addEventListener("click", downloadPoster);
+    drawPoster();
     $("#logout-btn").addEventListener("click", async () => {
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
@@ -3059,6 +3458,7 @@
       myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false };
       myWorktimeEnabled = false;
       myStaffCoupons = [];
+      expenses = []; editingExpenseId = null;
       closeForm();
       showLogin();
       showMsg("Logout aayiduchu.", true);

@@ -98,6 +98,10 @@
   .tab-badge{display:none;background:var(--rose);color:#fff;font-size:12px;font-weight:800;min-width:22px;height:22px;line-height:22px;text-align:center;border-radius:99px;padding:0 6px}
   .tab-badge.show{display:inline-block}
   [hidden]{display:none!important}
+  .tool-row{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:#fff}
+  .tool-row small{color:var(--muted)}
+  #poster-canvas{width:100%;max-width:520px;height:auto;display:block;margin:12px auto;border-radius:14px;border:1px solid var(--line);background:var(--plum)}
+  .profit-result{font-size:17px;color:var(--plum);font-weight:700;line-height:1.6}
 </style>
 </head>
 <body>
@@ -209,6 +213,7 @@
       <button type="button" class="admin-tab" data-admin-tab="help" aria-selected="false">Help <span class="tab-badge" id="tab-badge-help"></span></button>
       <button type="button" class="admin-tab" data-admin-tab="employees" aria-selected="false">Employees</button>
       <button type="button" class="admin-tab" data-admin-tab="sellers" aria-selected="false">Sellers 🏪</button>
+      <button type="button" class="admin-tab" data-admin-tab="tools" aria-selected="false">Tools 🧰</button>
       <button type="button" class="admin-tab" data-admin-tab="settings" aria-selected="false">Settings ⚙️</button>
     </nav>
     <p class="hint">Mela tab tap panna andha section mattum theriyum.</p>
@@ -509,6 +514,86 @@
         <button type="button" class="small" id="refresh-sellers-btn">Refresh sellers</button>
       </div>
       <div id="seller-list"><p class="hint">Sellers load aagitu irukku…</p></div>
+    </section>
+
+
+    <section class="card" id="tools-card" data-tab-panel="tools">
+      <h2>Tools 🧰</h2>
+      <p class="hint"><strong>Private — Raji mattum dhaan.</strong> Customer list, profit, expenses, poster, stock report ellaame inga. Employee-ku indha tab theriyaadhu.</p>
+
+      <h2 style="margin-top:20px">Customer list 👥 <span class="pill live" id="customer-count"></span></h2>
+      <p class="hint">Bill ready panna customer ellaarum inga varuvaanga (latest 200 bills). Cancelled order total-la serkaadhu.</p>
+      <label for="customer-search">Customer search</label>
+      <input type="text" id="customer-search" placeholder="Name illa phone number type pannunga">
+      <div id="customer-list"><p class="hint">Customers load aagitu irukku…</p></div>
+
+      <h2 style="margin-top:24px">Profit calculator 💹</h2>
+      <p class="hint">Vaangina price + vikkura price podunga — profit evlo-nu theriyum. Example prices dhaan, unga real price podunga.</p>
+      <label for="profit-product">Product select (optional — sell price fill aagum)</label>
+      <select id="profit-product"><option value="">— Product select pannunga —</option></select>
+      <div class="row">
+        <div><label for="profit-cost">Cost price — vaanginadhu (LKR) *</label>
+        <input type="number" id="profit-cost" min="0" step="1" placeholder="e.g. 400"></div>
+        <div><label for="profit-sell">Sell price — vikkuradhu (LKR) *</label>
+        <input type="number" id="profit-sell" min="0" step="1" placeholder="e.g. 549"></div>
+      </div>
+      <div class="row">
+        <div><label for="profit-qty">Quantity (piece)</label>
+        <input type="number" id="profit-qty" min="1" step="1" value="1"></div>
+        <div><label for="profit-other">Other cost — packing/delivery (LKR, optional)</label>
+        <input type="number" id="profit-other" min="0" step="1" placeholder="e.g. 50"></div>
+      </div>
+      <p class="profit-result" id="profit-result">Cost + sell price podunga.</p>
+
+      <h2 style="margin-top:24px">Expenses — selavu 📒 <span class="pill live" id="expense-count"></span></h2>
+      <p class="hint">Kadai selavu inga podunga: delivery, packing, salary, stock vaanginadhu. <strong>Private — neenga mattum paakalam.</strong></p>
+      <p class="hint" id="expense-totals" style="font-size:16px;color:var(--plum);font-weight:700"></p>
+      <form id="expense-form">
+        <div class="row">
+          <div><label for="x-date">Date *</label><input type="date" id="x-date" required></div>
+          <div><label for="x-category">Category *</label>
+            <select id="x-category">
+              <option value="Delivery">Delivery</option>
+              <option value="Packing">Packing</option>
+              <option value="Salary">Salary</option>
+              <option value="Stock purchase">Stock purchase — porul vaanginadhu</option>
+              <option value="Transport">Transport</option>
+              <option value="Phone / Internet">Phone / Internet</option>
+              <option value="Other">Other — vera selavu</option>
+            </select></div>
+        </div>
+        <div class="row">
+          <div><label for="x-amount">Amount (LKR) *</label>
+          <input type="number" id="x-amount" min="1" step="1" placeholder="e.g. 1000" required></div>
+          <div><label for="x-note">Note (optional)</label>
+          <input type="text" id="x-note" maxlength="200" placeholder="e.g. Post office parcel"></div>
+        </div>
+        <button type="submit" class="primary" id="expense-save-btn">Save expense</button>
+        <button type="button" id="expense-cancel-btn" style="width:100%;margin-top:10px" hidden>Cancel edit</button>
+      </form>
+      <div class="top-actions"><button type="button" class="small" id="refresh-expenses-btn">Refresh expenses</button></div>
+      <div id="expense-list"><p class="hint">Expenses load aagitu irukku…</p></div>
+
+      <h2 style="margin-top:24px">Offer poster maker 🎨</h2>
+      <p class="hint">Offer text podunga, poster ready aagum. <strong>Download poster</strong> tap panni WhatsApp / Facebook-la share pannunga.</p>
+      <label for="poster-product">Product select (optional — name + price fill aagum)</label>
+      <select id="poster-product"><option value="">— Product select pannunga —</option></select>
+      <label for="poster-title">Poster title *</label>
+      <input type="text" id="poster-title" maxlength="60" value="Special Offer!">
+      <label for="poster-offer">Offer text *</label>
+      <input type="text" id="poster-offer" maxlength="60" placeholder="e.g. FREE delivery LKR 5,000+">
+      <div class="row">
+        <div><label for="poster-price">Price text (optional)</label>
+        <input type="text" id="poster-price" maxlength="40" placeholder="e.g. LKR 549 mattum"></div>
+        <div><label for="poster-subtitle">Keela text (optional)</label>
+        <input type="text" id="poster-subtitle" maxlength="70" value="Cash on Delivery • Islandwide delivery"></div>
+      </div>
+      <canvas id="poster-canvas" width="1080" height="1080" aria-label="Offer poster preview"></canvas>
+      <button type="button" class="primary" id="poster-download-btn">⬇ Download poster</button>
+
+      <h2 style="margin-top:24px">Stock report 📦</h2>
+      <p class="hint">Ella product stock-um oru paarvaiyila. Low stock (1–5) + Out of stock munnadi varum.</p>
+      <div id="stock-report"><p class="hint">Stock load aagitu irukku…</p></div>
     </section>
 
     <section class="card" id="settings-card" data-tab-panel="settings">
