@@ -683,7 +683,7 @@ html.js-reveal [data-reveal].is-visible,html.js-reveal .reveal-card.is-visible{t
 /* Coming Soon overlay (admin toggle, default off) */
 .coming-soon-overlay{position:fixed;inset:0;z-index:90;overflow-y:auto;background:linear-gradient(160deg,var(--plum-deep,#3d0a28),var(--plum,#5e123d) 55%,#8a1c5c);display:flex;align-items:center;justify-content:center;padding:22px 16px}
 .coming-soon-overlay[hidden]{display:none}
-.coming-soon-card{background:#fff;border-radius:26px;max-width:460px;width:100%;padding:30px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.coming-soon-card{position:relative;background:#fff;border-radius:26px;max-width:460px;width:100%;padding:30px 26px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 .coming-soon-logo{width:92px;height:92px;object-fit:contain;border-radius:20px}
 .coming-soon-card h1{font-family:var(--serif);color:var(--plum);font-size:40px;margin:6px 0 8px}
 .coming-soon-offer{font-weight:800;color:var(--pink,#c2185b);font-size:17px}
@@ -694,4 +694,5 @@ html.js-reveal [data-reveal].is-visible,html.js-reveal .reveal-card.is-visible{t
 .coming-soon-msg{min-height:20px;text-align:center;font-weight:700;color:#b91c1c;margin:0}
 .coming-soon-code{font-size:34px;font-weight:900;letter-spacing:.08em;color:var(--plum);background:var(--rose);border:2px dashed var(--pink,#c2185b);border-radius:16px;padding:14px;margin:10px 0}
 .coming-soon-note{color:#7a5a6d;font-size:13.5px;margin-top:16px}
-.cs-lang{display:flex;gap:8px;justify-content:center;margin-bottom:14px}.cs-lang button{border:1.5px solid var(--rose-line);background:#fff;color:var(--plum);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}.cs-lang button.active{background:var(--plum);color:#fff;border-color:var(--plum)}
+.cs-lang{display:flex;gap:8px;justify-content:center;margin-bottom:14px;padding:0 46px;box-sizing:border-box}.cs-lang button{border:1.5px solid var(--rose-line);background:#fff;color:var(--plum);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}.cs-lang button.active{background:var(--plum);color:#fff;border-color:var(--plum)}
+.cs-close{position:absolute;top:14px;right:14px;width:42px;height:42px;border-radius:999px;border:1.5px solid var(--rose-line);background:#fff;color:var(--plum);font-size:26px;line-height:1;cursor:pointer;display:grid;place-items:center;z-index:2}.cs-close:hover{background:var(--rose)}.cs-reopen{position:fixed;right:16px;bottom:92px;z-index:80;border:0;border-radius:999px;background:var(--plum);color:#fff;font-weight:800;font-size:14px;padding:12px 18px;box-shadow:0 12px 30px rgba(0,0,0,.35);cursor:pointer}.cs-reopen[hidden]{display:none}@media(min-width:769px){.cs-reopen{bottom:22px}}

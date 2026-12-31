@@ -750,3 +750,12 @@ server order until the bill is made, so the code is consumed
 when the bill is saved. Run
 `supabase-launch-code-one-use-migration.sql` once in the
 Supabase SQL Editor (idempotent) BEFORE publishing SW v71.
+
+Coming Soon **✕ close** (SW v72, no SQL): the card has a top-right
+× button (and Escape) so a customer who does not want the offer
+can close it and browse the shop. Closing is remembered for that
+day (Asia/Colombo, `jaara-cs-closed` in localStorage) so it does
+not pop up again on every load; a small **🎁 Opening offer** pill
+(trilingual) stays at the bottom-right to reopen it and sign up.
+The `?comingsoon=1` preview closes for that visit only. Turning
+the mode OFF or deleting it hides both overlay and pill.
