@@ -390,6 +390,19 @@ Edge Function environment variable — never in this repo/site.
 Removing the email in admin revokes access immediately. An
 email with neither admin nor staff permission sees no tabs.
 
+Employee product permission (2026-12-31): Raji can switch ON
+product add/edit for one employee login (Employees tab → login
+list → "Product add/edit permission kodunga"); default OFF for
+everyone. That employee then sees Products + Orders + Help and
+can add/edit products incl. photo upload (`staff_users.can_products`
++ `is_product_staff()` RLS on products and the product-photos
+bucket; run `supabase-product-staff-migration.sql` BEFORE
+publishing). Product DELETE and seller/commission stay
+admin-only — a DB trigger blocks an employee setting/changing
+`products.seller_id`, and the seller picker/pill never show for
+employees. Bills, salary, sales, coupons, reviews, employees,
+sellers and settings stay closed. Service worker jaara-pwa-v58.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current
@@ -596,4 +609,4 @@ queen/king logo. New cache-busted `assets/share-jr-logo-v56.jpg`
 og:image and twitter:image in index.html, with og width/height/alt.
 Policies page has no og image. Facebook/WhatsApp may cache the old
 preview for a while; the new filename helps. Service worker
-jaara-pwa-v57.
+jaara-pwa-v58.

@@ -125,7 +125,7 @@
   <!-- Login -->
   <section class="card" id="login-card" hidden>
     <h2>JAARA login</h2>
-    <p class="hint">Raji full admin. Employee login potta Orders + Help mattum dhaan theriyum.</p>
+    <p class="hint">Raji full admin. Employee login potta Orders + Help theriyum; product permission ON panna employee-ku Products-um theriyum.</p>
     <form id="login-form">
       <label for="login-email">Email</label>
       <input type="email" id="login-email" autocomplete="username" required>
@@ -414,7 +414,7 @@
       <div id="work-report"><p class="hint">Work time load aagitu irukku…</p></div>
       <div id="work-session-list"></div>
       <h2 style="margin-top:22px">Employee login 🔐</h2>
-      <p class="hint">Employee-ku thani login kodukalam. Avanga <strong>Orders + Help mattum</strong> paapanga, order status maathalam, help-ku reply pannalam. <strong>Hourly salary set panna part-time employee-ku mattum</strong> My work time (Work start/stop) theriyum; permanent (monthly salary) employee-ku work time theriyaadhu. Products add/edit, Bills, Reviews, Coupons, salary, sales total — <strong>paaka mudiyaadhu</strong>. Database level-layum lock irukku.</p>
+      <p class="hint">Employee-ku thani login kodukalam. Avanga <strong>Orders + Help</strong> paapanga, order status maathalam, help-ku reply pannalam. Keezha login list-la <strong>Product add/edit permission</strong> ON panna, andha employee mattum <strong>Products</strong> add/edit-um pannalam (default OFF). <strong>Hourly salary set panna part-time employee-ku mattum</strong> My work time (Work start/stop) theriyum; permanent (monthly salary) employee-ku work time theriyaadhu. Bills, Reviews, Coupons, salary, sales total, sellers, settings — <strong>paaka mudiyaadhu</strong>. Product delete-um Raji mattum dhaan. Database level-layum lock irukku.</p>
       <p class="hint"><strong>Steps:</strong> 1) Employee login email inga add pannunga — invitation email <strong>thanaaga</strong> pogum. 2) Employee email link-la password set panni, jaara.lk/admin.html-la login pannuvanga. Avlo dhaan! Login nirutha inga <strong>Remove</strong> tap pannunga.</p>
       <form id="staff-login-form">
         <label for="staff-email">Employee login email</label>
@@ -523,9 +523,9 @@
             <select id="f-category"></select>
           </div>
         </div>
-        <label for="f-seller">Seller (vera kadai product-na)</label>
+        <label for="f-seller" id="f-seller-label">Seller (vera kadai product-na)</label>
         <select id="f-seller"></select>
-        <p class="hint"><strong>JAARA own product</strong>-na apdiye vidunga. Vera kadai product-na <strong>Sellers tab</strong>-la mudhal-la seller add panni, inga select pannunga. Customer-ku seller theriyaadhu — order vandha ungalukku mattum pirichu theriyum.</p>
+        <p class="hint" id="f-seller-hint"><strong>JAARA own product</strong>-na apdiye vidunga. Vera kadai product-na <strong>Sellers tab</strong>-la mudhal-la seller add panni, inga select pannunga. Customer-ku seller theriyaadhu — order vandha ungalukku mattum pirichu theriyum.</p>
         <div class="row">
           <div>
             <label for="f-old-price">Old price — discount (LKR, optional)</label>
