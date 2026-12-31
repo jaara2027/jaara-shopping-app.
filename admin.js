@@ -1383,7 +1383,10 @@
       return { kind: "error", message: "Idhu unga admin email. Employee email vera podunga." };
     if (data.error === "bad-email")
       return { kind: "error", message: "Email sariya podunga (e.g. kumar@example.com)." };
-    return { kind: "fallback", message: "" };
+    // Function replied but with a server error (server-config,
+    // admin-check, staff-save, bad-login...). Do NOT mask this as
+    // "not deployed" fallback — show the code so it can be fixed.
+    return { kind: "error", message: "Invitation pogala (" + (data.error || ("status " + status)) + "). Muse kitta indha message sollunga." };
   }
   window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError, inviteOutcome };
   function renderStaffLogins() {
@@ -1435,10 +1438,8 @@
       } catch (e) { status = 0; data = null; }
       const outcome = inviteOutcome(status, data, email);
       if (outcome.kind !== "fallback") {
-        if (outcome.kind !== "error") {
-          $("#staff-email").value = "";
-          await refreshStaffLogins();
-        }
+        if (outcome.kind !== "error") $("#staff-email").value = "";
+        await refreshStaffLogins();
         showMsg(outcome.message, outcome.kind !== "error");
         return;
       }

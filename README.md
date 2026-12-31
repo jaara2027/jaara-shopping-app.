@@ -596,4 +596,4 @@ queen/king logo. New cache-busted `assets/share-jr-logo-v56.jpg`
 og:image and twitter:image in index.html, with og width/height/alt.
 Policies page has no og image. Facebook/WhatsApp may cache the old
 preview for a while; the new filename helps. Service worker
-jaara-pwa-v56.
+jaara-pwa-v57.
