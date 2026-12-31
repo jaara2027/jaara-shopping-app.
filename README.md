@@ -418,6 +418,17 @@ created by a Bills employee does not snapshot seller commission
 (sellers stay hidden), so it counts as JAARA own. Service
 worker jaara-pwa-v59.
 
+Employee product-delete permission (2026-12-31): fifth per-login
+toggle, Product Delete (`staff_users.can_delete_products`,
+default OFF). Employee delete button shows only when Products
+AND Product Delete are ON; `is_product_delete_staff()` RLS
+allows product delete + product-photos storage delete (uploaded
+photos cleaned up best-effort after row delete). Run
+`supabase-product-delete-staff-migration.sql` BEFORE publishing
+SW v60. Bill delete, salary, sales, coupons, reviews, employees,
+sellers and settings stay admin-only; employee cannot toggle
+own permissions. Deleted products do not come back.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current

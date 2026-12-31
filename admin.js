@@ -20,7 +20,7 @@
   let userRole = null;     // "admin" | "employee" | null (unknown = no access)
   // Per-employee permissions (admin toggles per login).
   // Defaults: Orders + Help ON, Products + Bills OFF.
-  let myPerms = { products: false, orders: true, help: true, bills: false };
+  let myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false };
   let staffLogins = [];    // staff_users rows (admin manages these)
   let workSessions = [];   // all work_sessions rows (admin report)
   let myWorkSessions = []; // own work_sessions rows (employee view)
@@ -377,7 +377,7 @@
   // Role comes from the database (is_admin / is_staff), never from
   // anything the browser can fake. Unknown role = no tabs at all.
   async function determineRole() {
-    myPerms = { products: false, orders: true, help: true, bills: false };
+    myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false };
     try {
       if ((await api("/rest/v1/rpc/is_admin", { method: "POST", body: "{}" })) === true)
         return "admin";
@@ -387,7 +387,12 @@
         // Per-employee switches (admin-controlled). Missing
         // RPC/columns (pre-migration) = defaults Orders+Help.
         try {
-          const rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills&limit=1");
+          let rows;
+          try {
+            rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills,can_delete_products&limit=1");
+          } catch (e) {
+            rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills&limit=1");
+          }
           if (Array.isArray(rows) && rows.length) myPerms = cleanPerms(rows[0]);
         } catch (e) { /* defaults stay */ }
         return "employee";
@@ -428,13 +433,15 @@
     { key: "products", col: "can_products", label: "Products", tab: "products" },
     { key: "bills", col: "can_bills", label: "Bills", tab: "bills" },
     { key: "orders", col: "can_orders", label: "Orders", tab: "orders" },
-    { key: "help", col: "can_help", label: "Help", tab: "help" }
+    { key: "help", col: "can_help", label: "Help", tab: "help" },
+    { key: "deleteProducts", col: "can_delete_products", label: "Product Delete" }
   ];
   const cleanPerms = (row) => ({
     products: !!(row && (row.can_products === true || row.products === true)),
     orders: !(row && (row.can_orders === false || row.orders === false)),
     help: !(row && (row.can_help === false || row.help === false)),
-    bills: !!(row && (row.can_bills === true || row.bills === true))
+    bills: !!(row && (row.can_bills === true || row.bills === true)),
+    deleteProducts: !!(row && (row.can_delete_products === true || row.deleteProducts === true))
   });
   const staffPermLabel = (row) => {
     const perms = cleanPerms(row);
@@ -442,7 +449,7 @@
   };
   const tabsForRole = (role, perms) => role === "admin" ? ADMIN_TABS.slice()
     : role === "employee"
-      ? PERM_DEFS.filter((d) => cleanPerms(perms === true ? { can_products: true } : perms)[d.key])
+      ? PERM_DEFS.filter((d) => d.tab && cleanPerms(perms === true ? { can_products: true } : perms)[d.key])
           .map((d) => d.tab) : [];
   function cleanTabForRole(tab, role, perms) {
     const allowed = tabsForRole(role, perms);
@@ -536,7 +543,7 @@
         <div>
           <button type="button" class="small" data-edit="${esc(row.id)}">Edit</button>
           <button type="button" class="small" data-toggle="${esc(row.id)}">${row.active ? "Hide" : "Show"}</button>
-          ${userRole === "admin" ? `<button type="button" class="small danger" data-delete="${esc(row.id)}">Delete</button>` : ""}
+          ${userRole === "admin" || (myPerms.products && myPerms.deleteProducts) ? `<button type="button" class="small danger" data-delete="${esc(row.id)}">Delete</button>` : ""}
         </div>
       </div>`;
     }).join("") : '<p class="hint">Products illa. "+ New product" tap pannunga.</p>';
@@ -1453,10 +1460,14 @@
   async function refreshStaffLogins() {
     try {
       try {
-        staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,created_at&order=created_at.asc&limit=100");
+        staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,can_delete_products,created_at&order=created_at.asc&limit=100");
       } catch (e) {
-        // Pre-migration database: permission columns illa yet.
-        staffLogins = await api("/rest/v1/staff_users?select=email,role,created_at&order=created_at.asc&limit=100");
+        try {
+          staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,created_at&order=created_at.asc&limit=100");
+        } catch (e2) {
+          // Pre-migration database: permission columns illa yet.
+          staffLogins = await api("/rest/v1/staff_users?select=email,role,created_at&order=created_at.asc&limit=100");
+        }
       }
       renderStaffLogins();
     } catch (e) {
@@ -1512,8 +1523,8 @@
     } catch (e) { showMsg(e.message, false); }
     finally { if (btn) btn.disabled = false; }
   }
-  // Raji-only switches: per-employee Products/Bills/Orders/Help.
-  // Defaults Orders+Help ON, Products+Bills OFF. Employee cannot
+  // Raji-only switches: per-employee Products/Bills/Orders/Help/
+  // Product Delete. Defaults Orders+Help ON, rest OFF. Employee cannot
   // toggle own row (admin-only update policy in database).
   async function toggleStaffPerm(email, key) {
     const def = PERM_DEFS.find((d) => d.key === key);
@@ -2465,12 +2476,41 @@
       showMsg(row.active ? "Product hide panniyachu. Shop-la theriyaadhu." : "Product shop-la kaattiyachu.", true);
     } catch (e) { showMsg(e.message, false); }
   }
+  const productPhotoPaths = (row) => {
+    const urls = [];
+    const collect = (v) => {
+      if (!v) return;
+      if (typeof v === "string") urls.push(v);
+      else if (Array.isArray(v)) v.forEach(collect);
+      else if (typeof v === "object") Object.values(v).forEach(collect);
+    };
+    if (row) [row.image, row.gallery, row.colors, row.colours].forEach(collect);
+    const marker = "/storage/v1/object/public/product-photos/";
+    return [...new Set(urls.filter((u) => u.includes(marker))
+      .map((u) => decodeURIComponent(u.split(marker)[1].split("?")[0])))];
+  };
+  async function deleteProductPhotos(row) {
+    const paths = productPhotoPaths(row);
+    if (!paths.length || !(await ensureFreshSession())) return;
+    try {
+      await fetch(DB.baseUrl() + "/storage/v1/object/product-photos", {
+        method: "DELETE",
+        headers: {
+          apikey: cfg.anonKey,
+          Authorization: "Bearer " + session.access_token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ prefixes: paths })
+      });
+    } catch (e) { /* product row already gone; photo cleanup best-effort */ }
+  }
   async function deleteProduct(id) {
     const row = products.find((r) => r.id === id);
     const name = row ? DB.localized(row.name).en : id;
     if (!window.confirm('"' + name + '" delete pannalama? Idhu marubadiyum varaadhu.')) return;
     try {
       await api("/rest/v1/products?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      await deleteProductPhotos(row);
       if (editingId === id) closeForm();
       await refreshList();
       showMsg("Product delete panniyachu.", true);
@@ -2575,7 +2615,7 @@
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
       userRole = null;
-      myPerms = { products: false, orders: true, help: true, bills: false };
+      myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false };
       myWorktimeEnabled = false;
       myStaffCoupons = [];
       closeForm();
