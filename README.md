@@ -729,4 +729,7 @@ Editor (idempotent) BEFORE publishing SW v67. After launch,
 the mode OFF and hides that section (SW v68, no SQL needed);
 the signup list and customers' launch codes are preserved and
 codes keep working. There is no restore button — delete only
-after the shop is open.
+after the shop is open. The Coming Soon page is trilingual
+(English / Tamil / Sinhala, SW v69): it follows the shop
+language and has its own language buttons; a custom message
+typed in Settings shows as typed in every language.

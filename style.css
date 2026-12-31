@@ -694,3 +694,4 @@ html.js-reveal [data-reveal].is-visible,html.js-reveal .reveal-card.is-visible{t
 .coming-soon-msg{min-height:20px;text-align:center;font-weight:700;color:#b91c1c;margin:0}
 .coming-soon-code{font-size:34px;font-weight:900;letter-spacing:.08em;color:var(--plum);background:var(--rose);border:2px dashed var(--pink,#c2185b);border-radius:16px;padding:14px;margin:10px 0}
 .coming-soon-note{color:#7a5a6d;font-size:13.5px;margin-top:16px}
+.cs-lang{display:flex;gap:8px;justify-content:center;margin-bottom:14px}.cs-lang button{border:1.5px solid var(--rose-line);background:#fff;color:var(--plum);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;cursor:pointer}.cs-lang button.active{background:var(--plum);color:#fff;border-color:var(--plum)}
