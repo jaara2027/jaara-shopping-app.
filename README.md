@@ -270,7 +270,7 @@ order reads as New, and the status select is disabled with a hint.
 
 Admin tabs (2026-12-30): after login the admin page shows a sticky
 tab bar — Products | Reviews | Coupons | Bills | Orders | Help |
-Employees —
+Employees | Sellers | Settings —
 and only the selected section is visible, so the page stays short
 on the phone. Badges on Reviews / Orders / Help show pending
 reviews, new orders and unread help messages. The last tab is
@@ -306,6 +306,30 @@ at all), like bills. Run `supabase-employees-migration.sql` once
 in the Supabase SQL Editor (idempotent, touches no existing
 rows). Until it runs, the tab shows a Tanglish hint and the rest
 of the admin works as before.
+
+Sellers / marketplace (2026-12-31): the admin "Sellers" tab keeps
+other shops Raji sells for on commission — name, phone, commission
+%, active, notes; unlimited sellers (small text rows, no storage
+issue). Product add/edit has a Seller select (empty = JAARA's own
+product, stored as `products.seller_id`, null when own). When a
+bill is made from the product picker, each item snapshots seller
+name + commission % into `bills.items`; Bills and Orders group
+items by seller (subtotal + commission due, cancelled excluded,
+commission on item subtotal only — discount/delivery not
+allocated), and the Sellers tab shows per-seller sold/commission
+totals from the latest 200 bills. Privacy: the `sellers` table is
+admin-only (RLS `is_admin()`, grants to authenticated only, no
+anon/staff access); the shop strips `seller_id` in `mapRow`, and
+customer bill text/preview and the WhatsApp order never show a
+seller. Deleting a seller keeps its products (seller_id set null)
+and past bill snapshots. Run `supabase-sellers-migration.sql` once
+in the Supabase SQL Editor (idempotent) BEFORE publishing; until
+it runs, the Sellers tab shows a Tanglish hint and product saves
+with a seller selected will fail, so run it first. Note: staff
+can read `bills` rows for Orders, so a technically skilled
+employee calling the API directly could read the seller snapshot
+inside items (same known limitation as bill totals); the employee
+UI never shows it. Service worker jaara-pwa-v49.
 
 Employee limited login (2026-12-30): an employee can have their
 own login that sees only Orders + Help — change order status,

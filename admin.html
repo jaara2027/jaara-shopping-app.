@@ -183,6 +183,7 @@
       <button type="button" class="admin-tab" data-admin-tab="orders" aria-selected="false">Orders <span class="tab-badge" id="tab-badge-orders"></span></button>
       <button type="button" class="admin-tab" data-admin-tab="help" aria-selected="false">Help <span class="tab-badge" id="tab-badge-help"></span></button>
       <button type="button" class="admin-tab" data-admin-tab="employees" aria-selected="false">Employees</button>
+      <button type="button" class="admin-tab" data-admin-tab="sellers" aria-selected="false">Sellers 🏪</button>
       <button type="button" class="admin-tab" data-admin-tab="settings" aria-selected="false">Settings ⚙️</button>
     </nav>
     <p class="hint">Mela tab tap panna andha section mattum theriyum.</p>
@@ -313,6 +314,7 @@
       <p class="hint">Bill ready panna order inga varum. Order mudinja alavukku <strong>status</strong> maathunga: New → Packed → Sent → Delivered. Cancel aana <strong>Cancelled</strong> podunga — sales total-la varadhu.</p>
       <div id="sales-report"><p class="hint">Sales load aagitu irukku…</p></div>
       <div id="top-products"></div>
+      <div id="seller-summary"></div>
       <label for="order-filter">Status filter</label>
       <select id="order-filter">
         <option value="all">All orders — ellaame</option>
@@ -424,6 +426,38 @@
     </section>
 
 
+
+    <section class="card" id="sellers-card" data-tab-panel="sellers">
+      <h2>Sellers 🏪 <span class="pill live" id="seller-count"></span></h2>
+      <p class="hint">Vera kadai product-a JAARA website-la vikka: mudhal-la seller add pannunga, apram product add/edit panna <strong>Seller</strong> select pannunga. <strong>Unlimited seller</strong> add pannalam — chinna text dhaan, storage prachanai illa. <strong>Private</strong> — seller peru, phone, commission customer-kum employee-kum theriyaadhu, neenga mattum dhaan paakalam.</p>
+      <p class="hint">Order vandha bill ready pannunga — bill item-la seller peru + commission automatic save aagum. Orders tab-la seller pirichu <strong>evlo vithadhu, commission evlo</strong> theriyum. Commission = item price × % (discount / delivery serkaadhu).</p>
+      <form id="seller-form">
+        <div class="row">
+          <div>
+            <label for="seller-name">Seller / kadai name *</label>
+            <input type="text" id="seller-name" maxlength="80" placeholder="e.g. Kinniya Dress Kadai" required>
+          </div>
+          <div>
+            <label for="seller-phone">Phone number</label>
+            <input type="text" id="seller-phone" inputmode="tel" maxlength="20" placeholder="e.g. 0771234567">
+            <p class="hint">07x number potta Call / WhatsApp button varum.</p>
+          </div>
+        </div>
+        <label for="seller-commission">Commission % (JAARA-ku)</label>
+        <input type="number" id="seller-commission" min="0" max="100" step="0.5" placeholder="e.g. 10">
+        <p class="hint">Example: 10 potta, LKR 1,000 product vithaa JAARA commission LKR 100, seller-ku LKR 900. Empty / 0 = commission illa.</p>
+        <label for="seller-notes">Notes (optional)</label>
+        <textarea id="seller-notes" maxlength="500" placeholder="e.g. Dress mattum, vaaram oru thadava parcel tharuvaanga"></textarea>
+        <label class="check"><input type="checkbox" id="seller-active" checked> Ippo active seller</label>
+        <button type="submit" class="primary" id="seller-save-btn">Save seller</button>
+        <button type="button" id="seller-cancel-btn" style="width:100%;margin-top:10px" hidden>Cancel edit</button>
+      </form>
+      <div class="top-actions">
+        <button type="button" class="small" id="refresh-sellers-btn">Refresh sellers</button>
+      </div>
+      <div id="seller-list"><p class="hint">Sellers load aagitu irukku…</p></div>
+    </section>
+
     <section class="card" id="settings-card" data-tab-panel="settings">
       <h2>Shop settings ⚙️</h2>
       <p class="hint">Delivery fee, FREE delivery amount, minimum order — inga maathina shop-la udane maarum. <strong>Coding venaam.</strong> Employee-ku indha tab theriyaadhu.</p>
@@ -470,6 +504,9 @@
             <select id="f-category"></select>
           </div>
         </div>
+        <label for="f-seller">Seller (vera kadai product-na)</label>
+        <select id="f-seller"></select>
+        <p class="hint"><strong>JAARA own product</strong>-na apdiye vidunga. Vera kadai product-na <strong>Sellers tab</strong>-la mudhal-la seller add panni, inga select pannunga. Customer-ku seller theriyaadhu — order vandha ungalukku mattum pirichu theriyum.</p>
         <div class="row">
           <div>
             <label for="f-old-price">Old price — discount (LKR, optional)</label>

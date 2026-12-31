@@ -14,6 +14,8 @@
   let coupons = [];        // raw coupon rows
   let helpMessages = [];   // raw help message rows (newest first)
   let employees = [];      // raw employee rows (private, admin only)
+  let sellers = [];        // raw seller rows (private, admin only)
+  let editingSellerId = null;
   let editingEmployeeId = null;
   let userRole = null;     // "admin" | "employee" | null (unknown = no access)
   let staffLogins = [];    // staff_users rows (admin manages these)
@@ -400,7 +402,7 @@
   // ---------- admin tabs ----------
   // One section at a time so the phone page stays short. All data
   // still loads on login regardless of the selected tab.
-  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "settings"];
+  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "sellers", "settings"];
   const TAB_KEY = "jaara-admin-tab";
   let currentTab = "products";
   let formOpen = false;
@@ -491,6 +493,7 @@
           ${p.stock === 0 ? '<span class="pill out">Out of stock</span>'
             : p.stock !== null && p.stock !== undefined ? `<span class="pill stock">Stock: ${esc(p.stock)}</span>` : ""}
           ${DB.discountPercent && DB.discountPercent(p) ? `<span class="pill discount">-${DB.discountPercent(p)}% (${money(p.oldPrice)})</span>` : ""}
+          ${sellerNameFor(row.seller_id) ? `<span class="pill">🏪 ${esc(sellerNameFor(row.seller_id))}</span>` : ""}
         </div>
         <div>
           <button type="button" class="small" data-edit="${esc(row.id)}">Edit</button>
@@ -524,6 +527,7 @@
     syncBillProductOptions();
     await refreshBills();
     await refreshHelp();
+    await refreshSellers();
     await refreshEmployees();
     await refreshSettings();
   }
@@ -893,6 +897,262 @@
     } catch (e) { showMsg(e.message, false); }
   }
 
+
+  // ---------- sellers / marketplace (private, admin only) ----------
+  // Other shops' products sold on JAARA for a commission. The
+  // sellers table has no anon/staff access; customers never see a
+  // seller (shop mapRow strips seller_id, bill text has no seller).
+  // A bill item snapshots seller name + commission % at bill time,
+  // so later seller edits/deletes never rewrite past commission.
+  function cleanCommissionPercent(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const n = Number(value);
+    if (!Number.isFinite(n) || n < 0 || n > 100) return null;
+    return Math.round(n * 100) / 100;
+  }
+  function cleanSellerInput(input) {
+    const v = input || {};
+    const pct = cleanCommissionPercent(v.commission_percent);
+    return {
+      name: String(v.name || "").trim().slice(0, 80),
+      phone: String(v.phone || "").trim().slice(0, 20),
+      commission_percent: pct === null ? 0 : pct,
+      active: v.active !== false,
+      notes: String(v.notes || "").trim().slice(0, 500)
+    };
+  }
+  function sellerError(input) {
+    const v = input || {};
+    if (!String(v.name || "").trim()) return "Seller / kadai name podunga.";
+    const phone = String(v.phone || "").trim();
+    if (phone && !normalizePhone(phone))
+      return "Phone number sariya podunga (e.g. 0771234567), illa empty vidunga.";
+    const raw = String(v.commission_percent == null ? "" : v.commission_percent).trim();
+    if (raw !== "" && cleanCommissionPercent(raw) === null)
+      return "Commission % 0–100 kulla podunga (e.g. 10), illa empty vidunga.";
+    return "";
+  }
+  const sortSellers = (list) => [...(Array.isArray(list) ? list : [])].sort((a, b) => {
+    if ((a.active !== false) !== (b.active !== false)) return a.active !== false ? -1 : 1;
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
+  function sellerById(id, list) {
+    const sid = DB.cleanSellerId ? DB.cleanSellerId(id) : null;
+    if (!sid) return null;
+    return (Array.isArray(list) ? list : sellers)
+      .find((s) => s && String(s.id).toLowerCase() === sid) || null;
+  }
+  function sellerNameFor(id) {
+    const s = sellerById(id);
+    return s ? String(s.name || "") : "";
+  }
+  // Snapshot for a bill item picked from a product row, or null
+  // for JAARA's own product / unknown seller.
+  function sellerSnapshotForProduct(row, list) {
+    const s = row ? sellerById(row.seller_id, list) : null;
+    if (!s) return null;
+    return {
+      seller_id: String(s.id).toLowerCase(),
+      seller_name: String(s.name || "").trim().slice(0, 80),
+      commission_percent: cleanCommissionPercent(s.commission_percent) || 0
+    };
+  }
+  const commissionFor = (amount, percent) =>
+    Math.round(Math.max(0, Number(amount) || 0) *
+      (cleanCommissionPercent(percent) || 0) / 100);
+  // Group one bill's items by seller (JAARA own = no seller).
+  // Commission is on item subtotal only: discount/delivery are
+  // not allocated to sellers.
+  function sellerGroupsForItems(items) {
+    const byKey = new Map();
+    cleanBillItems(items).forEach((it) => {
+      const own = !it.seller_name;
+      const key = own ? "__jaara__" : (it.seller_id || it.seller_name.toLowerCase());
+      const g = byKey.get(key) || {
+        sellerId: own ? null : (it.seller_id || null),
+        sellerName: own ? "JAARA own" : it.seller_name,
+        commissionPercent: own ? 0 : (it.commission_percent || 0),
+        qty: 0, subtotal: 0, commissionDue: 0
+      };
+      const line = it.qty * it.price;
+      g.qty += it.qty;
+      g.subtotal += line;
+      g.commissionDue += commissionFor(line, it.commission_percent);
+      byKey.set(key, g);
+    });
+    return [...byKey.values()]
+      .sort((a, b) => (a.sellerName === "JAARA own") - (b.sellerName === "JAARA own") ||
+        b.subtotal - a.subtotal || a.sellerName.localeCompare(b.sellerName));
+  }
+  // All-bills seller totals (cancelled excluded, latest bills as
+  // fetched). Orders = distinct bills containing that seller.
+  function sellerBillSummary(list) {
+    const byKey = new Map();
+    (Array.isArray(list) ? list : []).forEach((b) => {
+      if (!b || cleanOrderStatus(b.status) === "cancelled") return;
+      sellerGroupsForItems(b.items).forEach((g) => {
+        if (g.sellerName === "JAARA own") return;
+        const key = g.sellerId || g.sellerName.toLowerCase();
+        const row = byKey.get(key) || {
+          sellerId: g.sellerId, sellerName: g.sellerName,
+          orders: 0, qty: 0, subtotal: 0, commissionDue: 0
+        };
+        row.orders += 1;
+        row.qty += g.qty;
+        row.subtotal += g.subtotal;
+        row.commissionDue += g.commissionDue;
+        byKey.set(key, row);
+      });
+    });
+    return [...byKey.values()]
+      .sort((a, b) => b.commissionDue - a.commissionDue ||
+        b.subtotal - a.subtotal || a.sellerName.localeCompare(b.sellerName));
+  }
+  const sellerGroupLine = (g) =>
+    "🏪 " + g.sellerName + ": " + money(g.subtotal) +
+    (g.sellerName === "JAARA own" ? "" :
+      " • commission " + (g.commissionPercent || 0) + "% = " + money(g.commissionDue));
+  window.JAARA_ADMIN_SELLERS = { cleanCommissionPercent, cleanSellerInput,
+    sellerError, sortSellers, sellerById, sellerSnapshotForProduct,
+    commissionFor, sellerGroupsForItems, sellerBillSummary };
+  function syncSellerOptions(selectedId) {
+    const sel = $("#f-seller");
+    if (!sel) return;
+    const keep = selectedId !== undefined ? String(selectedId || "") : sel.value;
+    const opts = ['<option value="">JAARA own product — seller illa</option>']
+      .concat(sortSellers(sellers).map((s) =>
+        `<option value="${esc(s.id)}">${esc(s.name)} — commission ${esc(cleanCommissionPercent(s.commission_percent) || 0)}%${s.active === false ? " (inactive)" : ""}</option>`));
+    sel.innerHTML = opts.join("");
+    sel.value = sellers.some((s) => String(s.id) === keep) ? keep : "";
+  }
+  function renderSellers() {
+    const countEl = $("#seller-count"), listEl = $("#seller-list");
+    if (!countEl || !listEl) return;
+    const active = sellers.filter((s) => s.active !== false).length;
+    countEl.textContent = sellers.length
+      ? active + " active / " + sellers.length + " total" : "";
+    const summary = sellerBillSummary(typeof bills !== "undefined" ? bills : []);
+    const dueByKey = new Map(summary.map((r) =>
+      [r.sellerId || r.sellerName.toLowerCase(), r]));
+    listEl.innerHTML = sellers.length ? sortSellers(sellers).map((s) => {
+      const phone = normalizePhone(s.phone);
+      const productCount = products.filter((row) =>
+        row && String(row.seller_id || "").toLowerCase() === String(s.id).toLowerCase()).length;
+      const due = dueByKey.get(String(s.id).toLowerCase());
+      return `
+      <div class="review">
+        <strong>${esc(s.name)}</strong>
+        <span class="pill ${s.active !== false ? "live" : "off"}">${s.active !== false ? "Active" : "Inactive"}</span>
+        <span class="pill">Commission ${esc(cleanCommissionPercent(s.commission_percent) || 0)}%</span><br>
+        <small>${esc(s.phone || "")}${s.phone ? " • " : ""}${productCount} product${productCount === 1 ? "" : "s"}${due ? " • Vithadhu " + money(due.subtotal) + " • JAARA commission " + money(due.commissionDue) + " (" + due.orders + " order" + (due.orders === 1 ? "" : "s") + ", cancelled illa)" : ""}</small>
+        ${s.notes ? `<p>${esc(s.notes)}</p>` : ""}
+        <div class="top-actions">
+          ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
+          <button type="button" class="small" data-seller-edit="${esc(s.id)}">Edit</button>
+          <button type="button" class="small" data-seller-toggle="${esc(s.id)}">${s.active !== false ? "Inactive mark" : "Active mark"}</button>
+          <button type="button" class="small danger" data-seller-delete="${esc(s.id)}">Delete</button>
+        </div>
+      </div>`;
+    }).join("")
+      : '<p class="hint">Innum seller add pannala. Vera kadai product vikka, mela form-la seller name + commission % podunga, Save seller tap pannunga.</p>';
+    listEl.querySelectorAll("[data-seller-edit]").forEach((b) =>
+      b.addEventListener("click", () => editSeller(b.dataset.sellerEdit)));
+    listEl.querySelectorAll("[data-seller-toggle]").forEach((b) =>
+      b.addEventListener("click", () => toggleSeller(b.dataset.sellerToggle)));
+    listEl.querySelectorAll("[data-seller-delete]").forEach((b) =>
+      b.addEventListener("click", () => deleteSeller(b.dataset.sellerDelete)));
+    syncSellerOptions();
+  }
+  async function refreshSellers() {
+    if (userRole !== "admin") return;
+    try {
+      sellers = await api("/rest/v1/sellers?select=*&order=created_at.desc&limit=1000");
+      if (!Array.isArray(sellers)) sellers = [];
+      renderSellers();
+      renderList();
+    } catch (e) {
+      sellers = [];
+      const countEl = $("#seller-count"), listEl = $("#seller-list");
+      if (countEl) countEl.textContent = "";
+      if (listEl) listEl.innerHTML =
+        '<p class="hint">Sellers innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+      syncSellerOptions("");
+    }
+  }
+  function resetSellerForm() {
+    editingSellerId = null;
+    ["#seller-name", "#seller-phone", "#seller-commission", "#seller-notes"]
+      .forEach((sel) => { $(sel).value = ""; });
+    $("#seller-active").checked = true;
+    $("#seller-save-btn").textContent = "Save seller";
+    $("#seller-cancel-btn").hidden = true;
+  }
+  function editSeller(id) {
+    const s = sellers.find((x) => String(x.id) === String(id));
+    if (!s) return;
+    editingSellerId = s.id;
+    $("#seller-name").value = s.name || "";
+    $("#seller-phone").value = s.phone || "";
+    $("#seller-commission").value =
+      s.commission_percent == null ? "" : s.commission_percent;
+    $("#seller-notes").value = s.notes || "";
+    $("#seller-active").checked = s.active !== false;
+    $("#seller-save-btn").textContent = "Update seller";
+    $("#seller-cancel-btn").hidden = false;
+    $("#seller-form").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  async function saveSeller() {
+    const input = {
+      name: $("#seller-name").value, phone: $("#seller-phone").value,
+      commission_percent: $("#seller-commission").value,
+      notes: $("#seller-notes").value, active: $("#seller-active").checked
+    };
+    const error = sellerError(input);
+    if (error) { showMsg(error, false); return; }
+    const row = cleanSellerInput(input);
+    try {
+      if (editingSellerId) {
+        await api("/rest/v1/sellers?id=eq." + encodeURIComponent(editingSellerId), {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(row)
+        });
+      } else {
+        await api("/rest/v1/sellers", {
+          method: "POST", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(row)
+        });
+      }
+      resetSellerForm();
+      await refreshSellers();
+      showMsg(row.name + " save aayiduchu! Product add/edit panna Seller select pannunga.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function toggleSeller(id) {
+    const s = sellers.find((x) => String(x.id) === String(id));
+    if (!s) return;
+    try {
+      await api("/rest/v1/sellers?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ active: s.active === false })
+      });
+      await refreshSellers();
+      showMsg(s.active !== false
+        ? s.name + " inactive mark panniyachu."
+        : s.name + " active mark panniyachu.", true);
+    } catch (err) { showMsg(err.message, false); }
+  }
+  async function deleteSeller(id) {
+    const s = sellers.find((x) => String(x.id) === String(id));
+    if (!window.confirm((s ? s.name + " " : "") +
+      "seller delete pannalama? Avanga products JAARA own aayidum, pazhaya bill commission history apdiye irukkum.")) return;
+    try {
+      await api("/rest/v1/sellers?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      if (String(editingSellerId) === String(id)) resetSellerForm();
+      await refreshSellers();
+      showMsg("Seller delete panniyachu.", true);
+    } catch (err) { showMsg(err.message, false); }
+  }
 
   // ---------- employees (private, admin only) ----------
   // Staff details: name, phone, role, salary, joined date, notes.
@@ -1438,13 +1698,25 @@
     return /^94\d{9}$/.test(d) ? d : "";
   }
   function cleanBillItems(items) {
-    return (Array.isArray(items) ? items : []).map((it) => ({
-      name: String((it && it.name) || "").trim().slice(0, 120),
-      size: String((it && it.size) || "").trim().slice(0, 30),
-      colour: String((it && it.colour) || "").trim().slice(0, 40),
-      qty: Math.max(1, Math.round(Number(it && it.qty) || 1)),
-      price: Math.max(0, Math.round(Number(it && it.price) || 0))
-    })).filter((it) => it.name);
+    return (Array.isArray(items) ? items : []).map((it) => {
+      const sellerName = String((it && it.seller_name) || "").trim().slice(0, 80);
+      const out = {
+        name: String((it && it.name) || "").trim().slice(0, 120),
+        size: String((it && it.size) || "").trim().slice(0, 30),
+        colour: String((it && it.colour) || "").trim().slice(0, 40),
+        qty: Math.max(1, Math.round(Number(it && it.qty) || 1)),
+        price: Math.max(0, Math.round(Number(it && it.price) || 0))
+      };
+      // Seller snapshot (admin only): only when a seller name was
+      // captured from the product picker. Customer bill text and
+      // preview never print these fields.
+      if (sellerName) {
+        out.seller_id = DB.cleanSellerId ? DB.cleanSellerId(it.seller_id) : null;
+        out.seller_name = sellerName;
+        out.commission_percent = cleanCommissionPercent(it.commission_percent) || 0;
+      }
+      return out;
+    }).filter((it) => it.name);
   }
   function billTotals(items, discount, deliveryFee) {
     const clean = cleanBillItems(items);
@@ -1601,6 +1873,15 @@
       </div>
       <p class="hint bi-line"></p>
       <button type="button" class="small danger" style="margin-top:6px">Remove item</button>`;
+    const setSellerDataset = (snap) => {
+      div.dataset.sellerId = snap ? snap.seller_id : "";
+      div.dataset.sellerName = snap ? snap.seller_name : "";
+      div.dataset.commissionPercent = snap ? String(snap.commission_percent) : "";
+    };
+    setSellerDataset(item && item.seller_name ? {
+      seller_id: item.seller_id, seller_name: item.seller_name,
+      commission_percent: item.commission_percent
+    } : null);
     div.querySelector("button").addEventListener("click", () => { div.remove(); syncBillTotals(); });
     div.querySelector(".bi-product").addEventListener("change", (e) => {
       const row = products.find((r) => r.id === e.target.value);
@@ -1608,6 +1889,9 @@
       if (p) {
         div.querySelector(".bi-name").value = p.name.en;
         div.querySelector(".bi-price").value = p.price;
+        setSellerDataset(sellerSnapshotForProduct(row));
+      } else {
+        setSellerDataset(null);
       }
       syncBillTotals();
     });
@@ -1621,14 +1905,22 @@
       size: div.querySelector(".bi-size").value,
       colour: div.querySelector(".bi-colour").value,
       qty: div.querySelector(".bi-qty").value,
-      price: div.querySelector(".bi-price").value
+      price: div.querySelector(".bi-price").value,
+      seller_id: div.dataset.sellerId || null,
+      seller_name: div.dataset.sellerName || "",
+      commission_percent: div.dataset.commissionPercent || ""
     }));
   }
   function syncBillTotals() {
     document.querySelectorAll(".bill-item").forEach((div) => {
       const qty = Math.max(1, Math.round(Number(div.querySelector(".bi-qty").value) || 1));
       const price = Math.max(0, Math.round(Number(div.querySelector(".bi-price").value) || 0));
-      div.querySelector(".bi-line").textContent = "Line total: " + money(qty * price);
+      div.querySelector(".bi-line").textContent = "Line total: " + money(qty * price) +
+        (div.dataset.sellerName
+          ? " • 🏪 " + div.dataset.sellerName + " • commission " +
+            (div.dataset.commissionPercent || 0) + "% = " +
+            money(commissionFor(qty * price, div.dataset.commissionPercent))
+          : "");
     });
     const t = billTotals(collectBillItems(), $("#b-discount").value, $("#b-delivery").value);
     $("#bill-totals").textContent =
@@ -1702,6 +1994,8 @@
         <strong>${esc(b.bill_no)}</strong>
         <span class="pill live">${esc(money(b.total))}</span><br>
         <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}</small>
+        ${sellerGroupsForItems(b.items).some((g) => g.sellerName !== "JAARA own")
+          ? `<br><small>${sellerGroupsForItems(b.items).map((g) => esc(sellerGroupLine(g))).join("<br>")}</small>` : ""}
         <div class="top-actions">
           <button type="button" class="small" data-bill-view="${esc(b.id)}">View / marubadiyum anupunga</button>
           <button type="button" class="small danger" data-bill-delete="${esc(b.id)}">Delete</button>
@@ -1740,6 +2034,17 @@
       ? "<h2>Top products — adhigam vithadhu</h2>" + top.map((p, i) =>
           `<p class="hint" style="font-size:15px;color:var(--ink)">${i + 1}. <strong>${esc(p.name)}</strong> — ${p.qty} piece • ${esc(money(p.amount))}</p>`).join("")
       : "";
+    const sellerSummaryEl = $("#seller-summary");
+    if (sellerSummaryEl) {
+      const sellerRows = employee ? [] : sellerBillSummary(bills);
+      sellerSummaryEl.hidden = employee;
+      sellerSummaryEl.innerHTML = sellerRows.length
+        ? "<h2>Sellers — pirichu paarunga 🏪</h2>" +
+          '<p class="hint">Cancelled order serkaadhu. Commission item price-la dhaan, discount / delivery serkaadhu. Latest 200 bills vachu dhaan.</p>' +
+          sellerRows.map((r) =>
+            `<p class="hint" style="font-size:15px;color:var(--ink)">🏪 <strong>${esc(r.sellerName)}</strong> — vithadhu ${esc(money(r.subtotal))} • JAARA commission <strong>${esc(money(r.commissionDue))}</strong> • seller-ku kodukalam ${esc(money(r.subtotal - r.commissionDue))} (${r.orders} order${r.orders === 1 ? "" : "s"})</p>`).join("")
+        : "";
+    }
     const filterEl = $("#order-filter");
     const rows = filterOrders(bills, filterEl ? filterEl.value : "all");
     countEl.textContent = bills.length ? bills.length + " orders" : "order illa";
@@ -1752,6 +2057,8 @@
         <strong>${esc(b.bill_no)}</strong>
         ${employee ? "" : `<span class="pill ${cleanOrderStatus(b.status) === "cancelled" ? "out" : "live"}">${esc(money(b.total))}</span>`}<br>
         <small>${esc(billDate(b))} • ${esc(b.customer_name)} • ${esc(b.payment_method || "")}</small>
+        ${!employee && sellerGroupsForItems(b.items).some((g) => g.sellerName !== "JAARA own")
+          ? `<br><small>${sellerGroupsForItems(b.items).map((g) => esc(sellerGroupLine(g))).join("<br>")}</small>` : ""}
         ${employee ? `<p class="hint" style="font-size:15px;color:var(--ink)">${items.map((it) =>
           "• " + esc(it.name) + ([it.size, it.colour].filter(Boolean).length
             ? " (" + esc([it.size, it.colour].filter(Boolean).join(" / ")) + ")" : "") +
@@ -1942,6 +2249,7 @@
     $("#f-old-price").value = p && p.oldPrice ? p.oldPrice : "";
     $("#f-stock").value = p && p.stock !== null && p.stock !== undefined ? p.stock : "";
     $("#f-category").value = p ? p.category.en : "Women's Wear";
+    syncSellerOptions(row ? (row.seller_id || "") : "");
     $("#f-desc").value = p ? p.description.en : "";
     $("#f-desc-ta").value = p && p.description.ta !== p.description.en ? p.description.ta : "";
     $("#f-desc-si").value = p && p.description.si !== p.description.en ? p.description.si : "";
@@ -2028,6 +2336,7 @@
       id: editingId || DB.slugify(nameEn) + "-" + Date.now().toString(36),
       name: { en: nameEn, ta: $("#f-name-ta").value.trim() || nameEn, si: $("#f-name-si").value.trim() || nameEn },
       category: $("#f-category").value,
+      sellerId: $("#f-seller") ? $("#f-seller").value : "",
       description: {
         en: $("#f-desc").value.trim(),
         ta: $("#f-desc-ta").value.trim() || $("#f-desc").value.trim(),
@@ -2135,6 +2444,15 @@
       saveEmployee();
     });
     $("#employee-cancel-btn").addEventListener("click", resetEmployeeForm);
+    $("#seller-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveSeller();
+    });
+    $("#seller-cancel-btn").addEventListener("click", resetSellerForm);
+    $("#refresh-sellers-btn").addEventListener("click", async () => {
+      await refreshSellers();
+      showMsg("Sellers refresh aayiduchu.", true);
+    });
     $("#staff-login-form").addEventListener("submit", (e) => {
       e.preventDefault();
       addStaffLogin();

@@ -180,6 +180,17 @@ window.JAARA_DB = (() => {
   const hasVaryingPrices = (p) => new Set(allPrices(p)).size > 1;
   const hasVaryingSizePrices = hasVaryingPrices;
 
+  // Marketplace seller link: products.seller_id is a uuid or null
+  // (null = JAARA's own product). Seller name/phone/commission live
+  // in the admin-only sellers table and are NEVER put on the shop
+  // product shape: mapRow strips seller_id so customers (and the
+  // WhatsApp order message) never see a seller. Admin reads the
+  // raw row's seller_id directly.
+  const cleanSellerId = (value) => {
+    const s = String(value || "").trim().toLowerCase();
+    return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(s) ? s : null;
+  };
+
   // One database row -> the product shape app.js already renders.
   // Returns null for rows too broken to sell (no id/name/price).
   function mapRow(row) {
@@ -259,6 +270,7 @@ window.JAARA_DB = (() => {
           price: cleanColourPrice(c.price)
         }))
         .filter((c) => c.name.en),
+      seller_id: cleanSellerId(p.sellerId !== undefined ? p.sellerId : p.seller_id),
       badge: String(p.badge || "").trim() || null,
       is_new: p.isNew === true,
       active: p.active !== false,
@@ -692,7 +704,7 @@ window.JAARA_DB = (() => {
   return { CATEGORIES, isConfigured, baseUrl, slugify, localized, categoryOf,
            mapRow, toRow, categoryIsLive, fetchActiveProducts,
            MAX_GALLERY_EXTRA, cleanGallery, galleryPhotos,
-           cleanStock, cleanOldPrice, discountPercent, isOutOfStock,
+           cleanStock, cleanOldPrice, discountPercent, isOutOfStock, cleanSellerId,
            cleanSizePrices, priceForSize, cleanColourPrice, priceForVariant, minPrice, hasVaryingSizePrices, hasVaryingPrices,
            REVIEW_NAME_MAX, REVIEW_TEXT_MAX, mapReview, reviewSummary,
            starText, cleanReviewInput, fetchApprovedReviews, submitReview,
