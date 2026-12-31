@@ -29,6 +29,7 @@
   let myStaffCoupons = []; // active staff-only coupons (employee view)
   let leaveRequests = [];  // all leave rows (admin approve/reject)
   let myLeave = [];        // own leave rows (employee view)
+  let mySalary = null;     // own salary only (my_salary RPC)
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -512,6 +513,7 @@
     $("#no-access-card").hidden = allowed.length > 0;
     const employee = userRole === "employee";
     $("#my-work-card").hidden = !(employee && myWorktimeEnabled);
+    $("#my-salary-card").hidden = !employee;
     $("#my-leave-card").hidden = !employee;
     $("#my-discount-card").hidden = !employee;
     $("#sales-report").hidden = employee;
@@ -567,6 +569,7 @@
         syncBillProductOptions();
       }
       await refreshMyWork();
+      await refreshMySalary();
       await refreshMyLeave();
       await refreshMyDiscount();
       if (myPerms.orders || myPerms.bills) await refreshBills();
@@ -1332,6 +1335,25 @@
     const deduction = Math.min(salary, Math.round(salary / 30 * days));
     return { salary, days, deduction, payDue: salary - deduction };
   }
+  // Own salary (my_salary RPC row): monthly + leave deduction,
+  // and/or part-time hours x rate. RPC returns ONLY the caller's
+  // linked record (login_email = JWT email) — no bank, no others.
+  function cleanMySalary(row) {
+    const r = Array.isArray(row) ? row[0] : row;
+    if (!r || typeof r !== "object") return null;
+    const num = (x) => x == null || !Number.isFinite(Number(x)) ? null
+      : Math.max(0, Number(x));
+    const monthly = num(r.monthly_salary) == null ? null : Math.round(num(r.monthly_salary));
+    const rate = num(r.hourly_rate) == null ? null : Math.round(num(r.hourly_rate));
+    const days = Math.max(0, Math.round(num(r.approved_leave_days) || 0));
+    const hours = Math.round((num(r.work_hours_month) || 0) * 100) / 100;
+    const deduction = monthly == null ? null
+      : Math.min(monthly, Math.round(monthly / 30 * days));
+    return { linked: r.linked === true, monthlySalary: monthly,
+      hourlyRate: rate, leaveDays: days, deduction,
+      payDue: monthly == null ? null : monthly - deduction,
+      hours, hourlyPay: rate == null ? null : Math.round(hours * rate) };
+  }
   const sortEmployees = (list) => [...(Array.isArray(list) ? list : [])].sort((a, b) => {
     if ((a.active !== false) !== (b.active !== false)) return a.active !== false ? -1 : 1;
     return String(a.name || "").localeCompare(String(b.name || ""));
@@ -1339,7 +1361,7 @@
   window.JAARA_ADMIN_EMPLOYEES = { EMPLOYEE_ROLES, employeeRoleLabel,
     cleanEmployeeInput, employeeError, salaryTotal, sortEmployees,
     LEAVE_STATUSES, cleanLeaveStatus, cleanLeaveInput, leaveError,
-    approvedLeaveDays, monthlyPayDue };
+    approvedLeaveDays, monthlyPayDue, cleanMySalary };
   function renderEmployees() {
     const active = employees.filter((e) => e.active !== false).length;
     $("#employee-count").textContent = employees.length
@@ -1484,6 +1506,32 @@
       await refreshEmployees();
       showMsg("Employee delete panniyachu.", true);
     } catch (err) { showMsg(err.message, false); }
+  }
+
+  function renderMySalary() {
+    const s = mySalary;
+    if (!s) { $("#my-salary-body").innerHTML =
+      '<p class="hint">Salary innum set aagala. Raji kitta sollunga.</p>'; return; }
+    if (!s.linked) { $("#my-salary-body").innerHTML =
+      '<p class="hint">Unga employee details innum indha login-oda link aagala. Raji kitta sollunga — employee form-la unga login email podanum.</p>'; return; }
+    const lines = [];
+    if (s.monthlySalary != null) lines.push(
+      `<p class="hint" style="font-size:16px">Monthly salary: <strong>${money(s.monthlySalary)}</strong><br>` +
+      `🏖️ Approved leave: ${s.leaveDays} naal${s.deduction ? " • Kazhivu " + money(s.deduction) : ""}<br>` +
+      `<strong style="color:var(--plum);font-size:18px">Pay due: ${money(s.payDue)}</strong></p>`);
+    if (s.hourlyRate != null) lines.push(
+      `<p class="hint" style="font-size:16px">Indha maasam work: <strong>${formatHours(s.hours)}</strong> × ${money(s.hourlyRate)}/hour<br>` +
+      `<strong style="color:var(--plum);font-size:18px">Hourly pay due: ${money(s.hourlyPay)}</strong></p>`);
+    $("#my-salary-body").innerHTML = lines.length ? lines.join("") :
+      '<p class="hint">Salary innum set pannala. Raji kitta sollunga.</p>';
+  }
+  async function refreshMySalary() {
+    if (userRole !== "employee") return;
+    try {
+      mySalary = cleanMySalary(await api("/rest/v1/rpc/my_salary",
+        { method: "POST", body: "{}" }));
+    } catch (e) { mySalary = null; }
+    renderMySalary();
   }
 
   // ---------- leave requests ----------
@@ -1897,6 +1945,7 @@
         body: JSON.stringify({ employee_email: String(session.email || "").toLowerCase() })
       });
       await refreshMyWork();
+      await refreshMySalary();
       showMsg("Work start aayiduchu ⏰ Mudiyumbodhu Work stop tap pannunga.", true);
     } catch (e) {
       await refreshMyWork();
@@ -1914,6 +1963,7 @@
         body: JSON.stringify({ ended_at: new Date().toISOString() })
       });
       await refreshMyWork();
+      await refreshMySalary();
       showMsg("Work stop aayiduchu ✅ Indhaiku total: " +
         formatHours(todayHours(myWorkSessions)) + ".", true);
     } catch (e) { showMsg(e.message, false); }

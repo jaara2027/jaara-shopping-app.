@@ -657,3 +657,17 @@ the employee form. Run
 Supabase SQL Editor (idempotent) BEFORE publishing SW v61;
 until it runs, bank fields will fail to save and the leave
 cards show a Tanglish hint.
+
+Employee own salary (2026-12-31): Raji approved employees seeing
+their OWN salary. A "My salary" card in the employee login shows
+monthly salary, approved leave days this month, deduction
+(monthly / 30 per day) and pay due; part-time employees see
+work hours this month x hourly rate = hourly pay. Data comes
+only from the security-definer `my_salary()` RPC, matched by
+employees.login_email = the caller's JWT email and requiring
+is_staff() — no bank details, no other employees, no sales,
+and the employees table stays admin-only. Unlinked login shows
+a Tanglish hint to ask Raji to link the login email. Run
+`supabase-my-salary-migration.sql` once in the Supabase SQL
+Editor (idempotent) BEFORE publishing SW v62; until it runs the
+card shows a Tanglish "not set yet" hint.
