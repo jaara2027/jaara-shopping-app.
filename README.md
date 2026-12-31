@@ -575,3 +575,16 @@ fake discount/rating), product grid cards with price + Add to cart,
 and a mobile bottom nav (Home / Categories / Cart / Help). Light
 animation only. Service worker jaara-pwa-v51.
 
+
+JR queen/king logo (2026-12-31): Raji chose the plum/gold JR mark
+(J = queen crown, R = king crown) after seeing the demo, replacing
+the crown-J. `assets/logo.png` (320x320, ~41 KB, tight crop on
+cream) sits beside the JAARA text in the shop + policies header;
+footer keeps icon + JAARA. Square icons regenerated from the same
+source: `icon-512.png` / `icon-192.png` (any), `icon-maskable-512.png`
+(extra padding for maskable safe zone), `icon-180.png` (apple
+touch), `icon-32.png` (favicon). Admin header/bill preview use
+`icon-192.png` and pick up the new mark automatically. JSON-LD
+logo still points at `icon-512.png` (now the JR mark); og/twitter
+image unchanged (WhatsApp preview change deferred). Service
+worker jaara-pwa-v55.
