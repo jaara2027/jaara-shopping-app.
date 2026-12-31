@@ -759,3 +759,13 @@ not pop up again on every load; a small **🎁 Opening offer** pill
 (trilingual) stays at the bottom-right to reopen it and sign up.
 The `?comingsoon=1` preview closes for that visit only. Turning
 the mode OFF or deleting it hides both overlay and pill.
+
+Coming Soon **small box** (SW v73, no SQL): the overlay is now a
+compact card (max 400px wide, max-height `100dvh` minus margins)
+over a translucent blurred backdrop, so the shop stays visible
+behind it instead of a full plum page. The × is a big 52px plum
+button with a white ring at the card's top-right, outside the
+scroll area, so it stays visible and easy to tap; the form
+scrolls inside the card (`overscroll-behavior: contain`) on
+small phones. Logo/title/inputs are smaller so the whole offer
+fits better on mobile.

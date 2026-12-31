@@ -2245,7 +2245,7 @@
   loadReviews();
   loadCoupons();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    let swReloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded||!navigator.serviceWorker.controller)return; try{if(sessionStorage.getItem("jaara-sw-v72"))return;sessionStorage.setItem("jaara-sw-v72","1");}catch(e){} swReloaded=true; location.reload();});
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=72").then(r=>r.update()).catch(() => {}));
+    let swReloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded||!navigator.serviceWorker.controller)return; try{if(sessionStorage.getItem("jaara-sw-v73"))return;sessionStorage.setItem("jaara-sw-v73","1");}catch(e){} swReloaded=true; location.reload();});
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=73").then(r=>r.update()).catch(() => {}));
   }
 })();
