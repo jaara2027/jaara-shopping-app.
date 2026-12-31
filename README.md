@@ -769,3 +769,11 @@ scroll area, so it stays visible and easy to tap; the form
 scrolls inside the card (`overscroll-behavior: contain`) on
 small phones. Logo/title/inputs are smaller so the whole offer
 fits better on mobile.
+
+Coming Soon **phone bottom sheet** (SW v74, no SQL): on phones
+(≤600px) the card is no longer near-full-screen. It sits at the
+bottom as a sheet capped at `min(78dvh, 640px)` with the shop
+visible above it, a smaller 40px logo / 24px title, the eyebrow
+and intro line hidden, compact inputs, and a bigger 56px × at
+the top-right (outside the scroll area, safe-area padding at the
+bottom). Desktop keeps the centred 400px card.
