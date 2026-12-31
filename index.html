@@ -82,61 +82,65 @@
   <section id="festival-banner" class="festival-banner" hidden></section>
 
   <main>
-    <section class="hero" aria-label="JAARA">
-      <div class="hero-bg" aria-hidden="true">
-        <img class="hero-bg-photo" src="./assets/floral-dress.jpg" alt="" width="692" height="1199" fetchpriority="high">
-        <div class="hero-overlay"></div>
-        <div class="hero-word">JAARA</div>
-        <div class="hero-sparkles"><span></span><span></span><span></span><span></span><span></span><span></span></div>
-      </div>
-      <div class="hero-inner">
-        <div class="hero-copy hero-enter">
-          <p class="eyebrow"><span class="eyebrow-line" aria-hidden="true"></span><span data-i18n="welcome">WELCOME TO JAARA</span></p>
-          <h1 data-i18n="heroTitle">Find something<br>you’ll love.</h1>
-          <p class="hero-sub" data-i18n="heroText">Discover our collection and order simply through WhatsApp.</p>
-          <div class="hero-cta">
-            <a class="primary-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
-            <a class="ghost-link" href="https://wa.me/94753915926" target="_blank" rel="noopener" data-i18n="contactUs">Contact us on WhatsApp</a>
-          </div>
-          <ul class="hero-chips">
+    <!-- Simple Amazon/Flipkart-style home (2026-12-31): welcome,
+         category circles, offer carousel, then products. All shop
+         features below (search, cart, wishlist, detail, reviews,
+         coupons, help) are unchanged. -->
+    <section class="simple-home" id="home" aria-label="JAARA">
+      <div class="simple-welcome">
+        <div>
+          <h1 data-i18n="welcome">WELCOME TO JAARA</h1>
+          <p data-i18n="heroText">Discover our collection and order simply through WhatsApp.</p>
+          <ul class="simple-chips">
             <li data-i18n="cod">Cash on delivery</li>
             <li data-i18n="bank">Bank transfer</li>
-            <li data-i18n="easyOrder">Easy WhatsApp ordering</li>
-            <li data-i18n="languages">English • Tamil • Sinhala</li>
             <li data-i18n="deliveryChip">Islandwide delivery • 4–7 days</li>
-            <li data-i18n="offerChip">FREE delivery on LKR 5,000+ orders</li>
           </ul>
         </div>
-        <div class="hero-art hero-enter hero-enter-late" aria-hidden="true">
-          <div class="art-glow"></div>
-          <img class="hero-photo hero-photo-side hero-photo-left" src="./assets/track-pant-dark-grey.jpg" alt="" width="900" height="1624" loading="lazy" decoding="async">
-          <img class="hero-photo hero-photo-main" src="./assets/floral-dress.jpg" alt="" width="692" height="1199" fetchpriority="high">
-          <img class="hero-photo hero-photo-side hero-photo-right" src="./assets/polo-shirt-maroon.jpg" alt="" width="900" height="1120" loading="lazy" decoding="async">
-          <div class="art-badge">JAARA<span data-i18n="heroBadge">New styles in store</span></div>
-        </div>
-      </div>
-      <a class="scroll-cue" href="#products"><span data-i18n="scrollExplore">Scroll to explore</span><span class="scroll-cue-arrow" aria-hidden="true">↓</span></a>
-    </section>
-
-    <section class="offer-banner" data-reveal aria-labelledby="offer-title">
-      <div class="offer-banner-inner">
-        <p class="eyebrow offer-eyebrow" data-i18n="offerEyebrow">SPECIAL OFFER</p>
-        <h2 id="offer-title" data-i18n="offerTitle">FREE delivery on orders of LKR 5,000 or more!</h2>
-        <p data-i18n="offerText">When your products total LKR 5,000 or more, delivery is free. Below that, the delivery fee is LKR 450.</p>
-        <a class="offer-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
+        <a class="primary-link simple-shop-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
       </div>
     </section>
 
-    <section class="category-banners" data-reveal aria-labelledby="category-banners-title">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow eyebrow-dark" data-i18n="categoriesEyebrow">CATEGORIES</p>
-          <h2 id="category-banners-title" data-i18n="shopByCategory">Shop by category</h2>
-        </div>
-        <p class="section-note" data-i18n="categoryBannerNote">Tap a category to see its products. More categories are on the way.</p>
+    <section class="category-banners" id="categories-section" aria-labelledby="category-banners-title">
+      <div class="section-heading simple-heading">
+        <h2 id="category-banners-title" data-i18n="shopByCategory">Shop by category</h2>
       </div>
-      <div class="category-banner-grid" id="category-banners"></div>
+      <div class="category-banner-grid category-circles" id="category-banners"></div>
       <p class="coming-soon-message" id="coming-soon-message" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section class="offer-banner offer-carousel" aria-labelledby="offer-title">
+      <div class="offer-track" id="offer-track">
+        <div class="offer-slide">
+          <div class="offer-banner-inner">
+            <p class="eyebrow offer-eyebrow" data-i18n="offerEyebrow">SPECIAL OFFER</p>
+            <h2 id="offer-title" data-i18n="offerTitle">FREE delivery on orders of LKR 5,000 or more!</h2>
+            <p data-i18n="offerText">When your products total LKR 5,000 or more, delivery is free. Below that, the delivery fee is LKR 450.</p>
+            <a class="offer-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="offer-slide">
+          <div class="offer-banner-inner offer-slide-cod">
+            <p class="eyebrow offer-eyebrow" data-i18n="offerEyebrow">SPECIAL OFFER</p>
+            <h2 data-i18n="cod">Cash on delivery</h2>
+            <p><span data-i18n="codText">Pay when your order arrives.</span> <span data-i18n="bankText">Or pay by bank transfer — your choice at checkout.</span></p>
+            <a class="offer-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+        <div class="offer-slide">
+          <div class="offer-banner-inner offer-slide-delivery">
+            <p class="eyebrow offer-eyebrow" data-i18n="offerEyebrow">SPECIAL OFFER</p>
+            <h2 data-i18n="islandwide">Islandwide delivery</h2>
+            <p data-i18n="deliveryCardText">Delivery across Sri Lanka in 4–7 days. Fee LKR 450, FREE on orders of LKR 5,000 or more. Minimum order LKR 1,500.</p>
+            <a class="offer-link" href="#products"><span data-i18n="shopNow">Shop now</span><span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+      <div class="offer-dots" role="group" aria-label="Offers">
+        <button type="button" class="offer-dot active" data-offer-dot="0" aria-label="Offers 1"></button>
+        <button type="button" class="offer-dot" data-offer-dot="1" aria-label="Offers 2"></button>
+        <button type="button" class="offer-dot" data-offer-dot="2" aria-label="Offers 3"></button>
+      </div>
     </section>
 
     <section class="catalogue" id="products" data-reveal>
@@ -294,6 +298,13 @@
       <small>© <span id="year"></span> JAARA • <span data-i18n="localCurrency">Prices in Sri Lankan Rupees</span></small>
     </div>
   </footer>
+
+  <nav class="bottom-nav" aria-label="JAARA">
+    <a class="bottom-nav-item active" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="home">Home</span></a>
+    <a class="bottom-nav-item" href="#categories-section"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="4" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="4" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="7" height="7" rx="2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span data-i18n="categories">Categories</span></a>
+    <button class="bottom-nav-item" id="bottom-cart-open" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 12.2a1.8 1.8 0 0 0 1.8 1.5h8.9a1.8 1.8 0 0 0 1.8-1.4L21.5 8H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="21" r="1.4" fill="currentColor"/><circle cx="17.5" cy="21" r="1.4" fill="currentColor"/></svg><span data-i18n="cart">Cart</span><b class="bottom-cart-count">0</b></button>
+    <a class="bottom-nav-item" href="#help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.2A2.6 2.6 0 1 1 12 12.6V14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></svg><span data-i18n="helpShort">Help</span></a>
+  </nav>
 
   <div class="overlay" id="overlay" hidden></div>
   <aside class="cart-drawer" id="cart-drawer" aria-label="Shopping cart" aria-hidden="true">

@@ -10,19 +10,21 @@ are sent to JAARA on WhatsApp.
 (Note: the full stop at the end is part of the repository name and the URL.)
 
 ## What's included
-- Full cinematic animation design: full-height hero with a slow-zoom
-  (Ken Burns) dress photo that stays visible (light gradient at the
-  top, stronger only behind the copy), large JAARA headline,
-  parallax, scroll-reveal sections/cards and card zoom. Cards already
-  in view reveal immediately on every render (never blank until scroll). On phones
-  the hero fits the first screen under the header with the Shop now
-  button and scroll cue in view, and the outlined JAARA word is
-  hidden so the trust chips stay legible. Animations use transform/
-  opacity only, respect `prefers-reduced-motion`, and content stays
-  visible without JavaScript or IntersectionObserver
+- Simple Amazon/Flipkart-style home (2026-12-31): header with crown-J
+  logo + search (with photo search), a welcome card, category circles
+  row, an offer carousel (existing offers only — free delivery, Cash
+  on Delivery/bank transfer, islandwide delivery; swipe + dots,
+  gentle auto-slide), then the product grid. On phones a bottom
+  navigation (Home / Categories / Cart with count / Help) stays
+  fixed. Light animation only: cards already in view reveal
+  immediately on every render (never blank until scroll), animations
+  respect `prefers-reduced-motion`, and content stays visible without
+  JavaScript or IntersectionObserver. All earlier features (Supabase
+  products, cart/WhatsApp checkout, coupons, wishlist, detail,
+  reviews, festival banner, trilingual, help, policies) are unchanged
 - English / Tamil / Sinhala interface (the chosen language is remembered)
 - Product catalogue with search, category filters and "Shop by category"
-  banners (a banner turns live automatically when an active product
+  circles (a circle turns live automatically when an active product
   exists in that category; Kids Wear, Electronics, Shoes and Groceries
   show "Coming soon" until then), plus sort (featured / price /
   name), a price filter, and a results count
@@ -538,3 +540,12 @@ the floral dress photo (not logo-based; WhatsApp preview change
 was deferred by Raji). Admin header/bill preview use `icon-192.png`
 and pick up the new mark automatically. Service worker
 jaara-pwa-v50.
+
+Simple home redesign (2026-12-31): Raji approved the Amazon/Flipkart
+demo style ("Ama") — the cinematic full-height hero is replaced by a
+simple home everyone can use: logo + search header, welcome card,
+category circles, offer carousel with the existing offers only (no
+fake discount/rating), product grid cards with price + Add to cart,
+and a mobile bottom nav (Home / Categories / Cart / Help). Light
+animation only. Service worker jaara-pwa-v51.
+
