@@ -671,3 +671,11 @@ a Tanglish hint to ask Raji to link the login email. Run
 `supabase-my-salary-migration.sql` once in the Supabase SQL
 Editor (idempotent) BEFORE publishing SW v62; until it runs the
 card shows a Tanglish "not set yet" hint.
+
+Email typo warning (2026-12-31): the employee form login email
+and the Add employee login email check common provider-domain
+typos (gmai.com, gamil.com, yaho.com, hotmial.com, gmail.co
+and similar). A Tanglish warning suggests the correction
+(e.g. gmail.com) and save/invite stops until Raji fixes the
+spelling or confirms the email is correct as typed. Unknown
+company domains are never guessed. No SQL needed. SW v63.

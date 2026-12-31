@@ -79,6 +79,50 @@
   // Exposed for logic tests (no secrets in here).
   window.JAARA_ADMIN_AUTH = { parseAuthHash, isPasswordCallback, setPasswordRequest, recoverRequest, ADMIN_REDIRECT };
 
+
+  // ---------- email typo warning ----------
+  // Common provider-domain typos (gmai.com, gamil.com, yaho.com,
+  // hotmial.com...). Returns the suggested corrected email, or ""
+  // when the domain looks fine / unknown (never guess a company
+  // domain). Raji must fix it or confirm before save/invite.
+  const EMAIL_DOMAIN_TYPOS = {
+    "gmai.com": "gmail.com", "gamil.com": "gmail.com",
+    "gmial.com": "gmail.com", "gmaill.com": "gmail.com",
+    "gnail.com": "gmail.com", "gmail.co": "gmail.com",
+    "gmail.con": "gmail.com", "gmail.cm": "gmail.com",
+    "gmail.om": "gmail.com", "gmail.coom": "gmail.com",
+    "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com",
+    "yahoo.co": "yahoo.com", "yahoo.con": "yahoo.com",
+    "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com",
+    "hotmail.co": "hotmail.com", "hotmail.con": "hotmail.com",
+    "outlok.com": "outlook.com", "outlook.co": "outlook.com",
+    "outlook.con": "outlook.com",
+    "iclud.com": "icloud.com", "icloud.co": "icloud.com",
+    "icloud.con": "icloud.com"
+  };
+  function emailTypoSuggestion(raw) {
+    const email = String(raw || "").trim().toLowerCase();
+    const at = email.lastIndexOf("@");
+    if (at < 1) return "";
+    const fixed = EMAIL_DOMAIN_TYPOS[email.slice(at + 1)];
+    return fixed ? email.slice(0, at + 1) + fixed : "";
+  }
+  function emailTypoWarning(raw) {
+    const email = String(raw || "").trim().toLowerCase();
+    const fixed = emailTypoSuggestion(email);
+    return fixed
+      ? "⚠️ Email spelling thappu pola: " + email + " — " + fixed +
+        " dhaana? Sari pannunga, illa confirm pannunga."
+      : "";
+  }
+  // true = proceed (no typo, or Raji confirmed it is correct).
+  function confirmEmailTypo(raw) {
+    const warning = emailTypoWarning(raw);
+    if (!warning) return true;
+    return window.confirm(warning +
+      "\n\nOK = indha email apdiye use pannunga. Cancel = sari pannuren.");
+  }
+
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = (n) => "LKR " + Number(n || 0).toLocaleString("en-LK");
@@ -1361,7 +1405,8 @@
   window.JAARA_ADMIN_EMPLOYEES = { EMPLOYEE_ROLES, employeeRoleLabel,
     cleanEmployeeInput, employeeError, salaryTotal, sortEmployees,
     LEAVE_STATUSES, cleanLeaveStatus, cleanLeaveInput, leaveError,
-    approvedLeaveDays, monthlyPayDue, cleanMySalary };
+    approvedLeaveDays, monthlyPayDue, cleanMySalary,
+    emailTypoSuggestion, emailTypoWarning };
   function renderEmployees() {
     const active = employees.filter((e) => e.active !== false).length;
     $("#employee-count").textContent = employees.length
@@ -1465,6 +1510,9 @@
     };
     const error = employeeError(input);
     if (error) { showMsg(error, false); return; }
+    if (!confirmEmailTypo(input.login_email)) {
+      showMsg(emailTypoWarning(input.login_email), false); return;
+    }
     const row = cleanEmployeeInput(input);
     try {
       if (editingEmployeeId) {
@@ -1701,7 +1749,7 @@
     return { kind: "error", message: "Invitation pogala (" + (data.error || ("status " + status)) + "). Muse kitta indha message sollunga." };
   }
   const staffProductLabel = (row) => staffPermLabel(row) || "Permission illa";
-  window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError, inviteOutcome, staffProductLabel, staffPermLabel, cleanPerms, PERM_DEFS };
+  window.JAARA_ADMIN_STAFF = { cleanStaffEmail, staffEmailError, emailTypoSuggestion, emailTypoWarning, inviteOutcome, staffProductLabel, staffPermLabel, cleanPerms, PERM_DEFS };
   function renderStaffLogins() {
     $("#staff-login-list").innerHTML = staffLogins.length ? staffLogins.map((row) => `
       <div class="review">
@@ -1742,6 +1790,9 @@
     const email = cleanStaffEmail($("#staff-email").value);
     const error = staffEmailError(email);
     if (error) { showMsg(error, false); return; }
+    if (!confirmEmailTypo(email)) {
+      showMsg(emailTypoWarning(email), false); return;
+    }
     const alreadyListed = staffLogins.some((row) => cleanStaffEmail(row.email) === email);
     const btn = $("#staff-add-btn");
     if (btn) btn.disabled = true;
