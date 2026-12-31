@@ -227,6 +227,9 @@ footer small{width:100%;border-top:1px solid rgba(255,255,255,.18);padding-top:1
 .checkout-modal label{display:grid;gap:7px;font-size:13.5px;font-weight:600;color:var(--plum-dark)}
 .checkout-modal input[type="text"],.checkout-modal input:not([type]),.checkout-modal input[type="tel"],.checkout-modal textarea{width:100%;border:1.5px solid var(--rose-line);border-radius:13px;padding:14px;background:#fff;color:var(--ink);font-size:15px;transition:border-color .15s,box-shadow .15s}
 .checkout-modal textarea{resize:vertical}
+.checkout-modal select{width:100%;border:1.5px solid var(--rose-line);border-radius:13px;padding:14px;background:#fff;color:var(--ink);font-size:16px;min-height:52px}
+.checkout-modal select:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px rgba(233,30,127,.13)}
+.address-selects{display:grid;gap:12px}
 .checkout-modal input:focus,.checkout-modal textarea:focus{outline:0;border-color:var(--pink);box-shadow:0 0 0 4px rgba(233,30,127,.13)}
 .payment-field{border:0;margin:0;padding:0}
 .payment-field legend{font-size:13.5px;font-weight:600;color:var(--plum-dark);padding:0;margin-bottom:9px}

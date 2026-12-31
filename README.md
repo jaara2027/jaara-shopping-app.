@@ -66,7 +66,16 @@ are sent to JAARA on WhatsApp.
   contact details — added so the shop is ready for a payment-gateway
   (PayHere) merchant application. Card payment is NOT live yet.
 - Checkout form with an order summary, Sri Lankan mobile-number check, and
-  a payment choice: **Cash on Delivery** or **Bank Transfer**
+  a payment choice: **Cash on Delivery** or **Bank Transfer**. Delivery
+  address is picked Daraz-style — **Province (9) → District (25) →
+  City/Town** (major towns per district, including Kinniya and the
+  Trincomalee-area towns; "Other" lets the customer type a small
+  village) — plus a house/street line. The choice is remembered on the
+  customer's phone and the full address (street, city, district,
+  province) goes in the WhatsApp order message. Labels are trilingual;
+  delivery fee/minimum/free-delivery amounts are unchanged. The admin
+  bill address stays free text — type it the same way (street, city,
+  district, province)
 - Orders open as a pre-filled WhatsApp message; the customer presses Send
 - PWA manifest, app icons and a service worker, so the shop can be added
   to a phone home screen and opens offline after the first visit

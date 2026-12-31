@@ -372,7 +372,13 @@
     <form id="checkout-form" novalidate>
       <label><span data-i18n="fullName">Full name</span><input name="name" autocomplete="name" required maxlength="80"></label>
       <label><span data-i18n="phone">Phone number</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" required maxlength="25" placeholder="07X XXX XXXX"></label>
-      <label><span data-i18n="address">Delivery address</span><textarea name="address" rows="3" required maxlength="300"></textarea></label>
+      <div class="address-selects">
+        <label><span data-i18n="province">Province</span><select name="province" id="addr-province" required></select></label>
+        <label><span data-i18n="district">District</span><select name="district" id="addr-district" required></select></label>
+        <label><span data-i18n="city">City / Town</span><select name="city" id="addr-city" required></select></label>
+        <label id="addr-city-other-wrap" hidden><span data-i18n="typeCity">Type your city / town</span><input name="cityOther" id="addr-city-other" maxlength="80"></label>
+      </div>
+      <label><span data-i18n="streetAddress">House / street address</span><textarea name="address" rows="3" required maxlength="300"></textarea></label>
       <fieldset class="payment-field">
         <legend data-i18n="payment">Preferred payment</legend>
         <div class="payment-options">
