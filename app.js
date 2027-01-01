@@ -24,9 +24,9 @@
     remove(key) { try { window.localStorage.removeItem(key); } catch (e) { /* ignore */ } }
   };
 
-  // Shop QR referral: kadai poster QR = jaara.lk/?shop=JRQ-XXXXXX.
+  // Shop QR referral: shop poster QR = jaara.lk/?shop=JRQ-XXXXXX.
   // Code remembered 30 days on this phone; WhatsApp order carries
-  // "Shop code:" so Raji types it on the bill and the kadai gets
+  // "Shop code:" so Raji types it on the bill and the shop gets
   // its commission. Scan alone earns nothing.
   const REF_KEY = "jaara-ref-shop";
   const REF_DAYS = 30;
@@ -2303,6 +2303,6 @@
   recordVisitorOnce();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     let swReloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded||!navigator.serviceWorker.controller)return; try{if(sessionStorage.getItem("jaara-sw-v73"))return;sessionStorage.setItem("jaara-sw-v73","1");}catch(e){} swReloaded=true; location.reload();});
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=86").then(r=>r.update()).catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=87").then(r=>r.update()).catch(() => {}));
   }
 })();

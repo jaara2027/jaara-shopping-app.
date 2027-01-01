@@ -351,35 +351,35 @@
     "mattum": ["only", "மட்டும்", "පමණි"],
     "Product hide panniyachu. Shop-la theriyaadhu.": ["Product hidden. It will not show in the shop.", "பொருள் மறைக்கப்பட்டது. கடையில் தெரியாது.", "භාණ්ඩය සඟවා ඇත. සාප්පුවේ නොපෙනේ."],
     "Product shop-la kaattiyachu.": ["Product is now shown in the shop.", "பொருள் இப்போது கடையில் தெரியும்.", "භාණ්ඩය දැන් සාප්පුවේ පෙනේ."],
-    "Kadai QR 📷": ["Shop QR 📷", "கடை QR 📷", "සාප්පු QR 📷"],
-    "Chinna kadai-la JAARA QR poster otta: kadai details + bank details podunga,": ["To stick a JAARA QR poster in a small shop: enter the shop details + bank details,", "சிறிய கடையில் JAARA QR போஸ்டர் ஒட்ட: கடை விவரங்கள் + வங்கி விவரங்களை உள்ளிடவும்,", "කුඩා සාප්පුවක JAARA QR පෝස්ටරය ඇලවීමට: සාප්පු විස්තර + බැංකු විස්තර ඇතුළත් කරන්න,"],
-    "tap pannunga — thani QR poster ready aagum, download panni print panni ottunga. Customer scan panni order panna andha kadai-ku commission varum.": ["— a unique QR poster will be ready; download, print and stick it. When a customer scans and orders, that shop earns commission.", "தட்டவும் — தனி QR போஸ்டர் தயாராகும்; பதிவிறக்கி, அச்சிட்டு ஒட்டவும். வாடிக்கையாளர் scan செய்து ஆர்டர் செய்தால் அந்தக் கடைக்கு கமிஷன் வரும்.", "ඔබන්න — වෙනම QR පෝස්ටරයක් සූදානම් වේ; බාගත කර, මුද්‍රණය කර අලවන්න. පාරිභෝගිකයා scan කර ඇණවුම් කළ විට එම සාප්පුවට කොමිස් ලැබේ."],
+    "Shop QR 📷": ["Shop QR 📷", "கடை QR 📷", "සාප්පු QR 📷"],
+    "Chinna shop-la JAARA QR poster otta: shop details + bank details podunga,": ["To stick a JAARA QR poster in a small shop: enter the shop details + bank details,", "சிறிய கடையில் JAARA QR போஸ்டர் ஒட்ட: கடை விவரங்கள் + வங்கி விவரங்களை உள்ளிடவும்,", "කුඩා සාප්පුවක JAARA QR පෝස්ටරය ඇලවීමට: සාප්පු විස්තර + බැංකු විස්තර ඇතුළත් කරන්න,"],
+    "tap pannunga — thani QR poster ready aagum, download panni print panni ottunga. Customer scan panni order panna andha shop-ku commission varum.": ["— a unique QR poster will be ready; download, print and stick it. When a customer scans and orders, that shop earns commission.", "தட்டவும் — தனி QR போஸ்டர் தயாராகும்; பதிவிறக்கி, அச்சிட்டு ஒட்டவும். வாடிக்கையாளர் scan செய்து ஆர்டர் செய்தால் அந்தக் கடைக்கு கமிஷன் வரும்.", "ඔබන්න — වෙනම QR පෝස්ටරයක් සූදානම් වේ; බාගත කර, මුද්‍රණය කර අලවන්න. පාරිභෝගිකයා scan කර ඇණවුම් කළ විට එම සාප්පුවට කොමිස් ලැබේ."],
     "Commission % Raji admin-la mattum theriyum.": ["The commission % is shown only in Raji's admin.", "கமிஷன் % ராஜியின் admin-ல் மட்டுமே தெரியும்.", "කොමිස් % පෙනෙන්නේ රාජිගේ admin තුළ පමණි."],
-    "Kadai login = phone number + password, email thevai illa.": ["Shop login = phone number + password, no email needed.", "கடை login = தொலைபேசி எண் + கடவுச்சொல், மின்னஞ்சல் தேவையில்லை.", "සාප්පු login = දුරකථන අංකය + මුරපදය, විද්‍යුත් තැපෑල අවශ්‍ය නැත."],
-    "Kadai add / edit pannunga": ["Add / edit shop", "கடையைச் சேர் / மாற்று", "සාප්පුව එක් කරන්න / වෙනස් කරන්න"],
-    "Kadai name *": ["Shop name *", "கடை பெயர் *", "සාප්පු නම *"],
-    "Kadai phone number *": ["Shop phone number *", "கடை தொலைபேசி எண் *", "සාප්පු දුරකථන අංකය *"],
+    "Shop login = phone number + password, email thevai illa.": ["Shop login = phone number + password, no email needed.", "கடை login = தொலைபேசி எண் + கடவுச்சொல், மின்னஞ்சல் தேவையில்லை.", "සාප්පු login = දුරකථන අංකය + මුරපදය, විද්‍යුත් තැපෑල අවශ්‍ය නැත."],
+    "Shop add / edit pannunga": ["Add / edit shop", "கடையைச் சேர் / மாற்று", "සාප්පුව එක් කරන්න / වෙනස් කරන්න"],
+    "Shop name *": ["Shop name *", "கடை பெயர் *", "සාප්පු නම *"],
+    "Shop phone number *": ["Shop phone number *", "கடை தொலைபேசி எண் *", "සාප්පු දුරකථන අංකය *"],
     "Bank name": ["Bank name", "வங்கி பெயர்", "බැංකු නම"],
     "Branch": ["Branch", "கிளை", "ශාඛාව"],
     "Account name": ["Account name", "கணக்கு பெயர்", "ගිණුම් නම"],
     "Account number": ["Account number", "கணக்கு எண்", "ගිණුම් අංකය"],
-    "Kadai login password": ["Shop login password", "கடை login கடவுச்சொல்", "සාප්පු login මුරපදය"],
-    "Kadai owner kitta solli podunga": ["Ask the shop owner and enter it", "கடை உரிமையாளரிடம் கேட்டு உள்ளிடவும்", "සාප්පු හිමියාගෙන් අසා ඇතුළත් කරන්න"],
-    "Kadai owner indha password + avanga phone number vechu login pannuvanga. Edit-la empty vitta pazhaya password apdiye irukkum.": ["The shop owner logs in with this password + their phone number. Leave empty when editing to keep the old password.", "கடை உரிமையாளர் இந்தக் கடவுச்சொல் + தொலைபேசி எண்ணால் login செய்வார். Edit-ல் காலியாக விட்டால் பழைய கடவுச்சொல் அப்படியே இருக்கும்.", "සාප්පු හිමියා මෙම මුරපදය + දුරකථන අංකයෙන් login වේ. වෙනස් කිරීමේදී හිස්ව තැබුවොත් පැරණි මුරපදය එලෙසම පවතී."],
-    "Ippo active kadai": ["Active shop now", "இப்போது active கடை", "දැන් active සාප්පුව"],
+    "Shop login password": ["Shop login password", "கடை login கடவுச்சொல்", "සාප්පු login මුරපදය"],
+    "Shop owner kitta solli podunga": ["Ask the shop owner and enter it", "கடை உரிமையாளரிடம் கேட்டு உள்ளிடவும்", "සාප්පු හිමියාගෙන් අසා ඇතුළත් කරන්න"],
+    "Shop owner indha password + avanga phone number vechu login pannuvanga. Edit-la empty vitta pazhaya password apdiye irukkum.": ["The shop owner logs in with this password + their phone number. Leave empty when editing to keep the old password.", "கடை உரிமையாளர் இந்தக் கடவுச்சொல் + தொலைபேசி எண்ணால் login செய்வார். Edit-ல் காலியாக விட்டால் பழைய கடவுச்சொல் அப்படியே இருக்கும்.", "සාප්පු හිමියා මෙම මුරපදය + දුරකථන අංකයෙන් login වේ. වෙනස් කිරීමේදී හිස්ව තැබුවොත් පැරණි මුරපදය එලෙසම පවතී."],
+    "Ippo active shop": ["Active shop now", "இப்போது active கடை", "දැන් active සාප්පුව"],
     "Save shop + QR ready pannunga": ["Save shop + make QR ready", "கடையைச் சேமித்து QR தயார் செய்யவும்", "සාප්පුව සුරකා QR සූදානම් කරන්න"],
     "QR poster download pannunga": ["Download QR poster", "QR போஸ்டரைப் பதிவிறக்கவும்", "QR පෝස්ටරය බාගත කරන්න"],
-    "Kadai list": ["Shop list", "கடை பட்டியல்", "සාප්පු ලැයිස්තුව"],
+    "Shop list": ["Shop list", "கடை பட்டியல்", "සාප්පු ලැයිස්තුව"],
     "Refresh shops": ["Refresh shops", "கடைகளைப் புதுப்பிக்கவும்", "සාප්පු නැවත පූරණය කරන්න"],
-    "Kadai list load aagitu irukku…": ["Loading shop list…", "கடை பட்டியல் ஏற்றப்படுகிறது…", "සාප්පු ලැයිස්තුව පූරණය වෙමින්…"],
+    "Shop list load aagitu irukku…": ["Loading shop list…", "கடை பட்டியல் ஏற்றப்படுகிறது…", "සාප්පු ලැයිස්තුව පූරණය වෙමින්…"],
     "My commission 💰": ["My commission 💰", "எனது கமிஷன் 💰", "මගේ කොමිස් 💰"],
     "Commission load aagitu irukku…": ["Loading commission…", "கமிஷன் ஏற்றப்படுகிறது…", "කොමිස් පූරණය වෙමින්…"],
     "Email / Phone number": ["Email / Phone number", "மின்னஞ்சல் / தொலைபேசி எண்", "විද්‍යුත් තැපෑල / දුරකථන අංකය"],
-    "Email illa kadai phone number (07x)": ["Email or shop phone number (07x)", "மின்னஞ்சல் அல்லது கடை தொலைபேசி எண் (07x)", "විද්‍යුත් තැපෑල හෝ සාප්පු දුරකථන අංකය (07x)"],
-    "Login ok! Unga kadai commission mattum inga paakalam.": ["Login ok! Only your shop commission is shown here.", "உள்நுழைவு சரி! உங்கள் கடை கமிஷன் மட்டுமே இங்கே தெரியும்.", "ඇතුළු වීම හරි! ඔබේ සාප්පු කොමිස් පමණක් මෙහි පෙනේ."],
+    "Email illa shop phone number (07x)": ["Email or shop phone number (07x)", "மின்னஞ்சல் அல்லது கடை தொலைபேசி எண் (07x)", "විද්‍යුත් තැපෑල හෝ සාප්පු දුරකථන අංකය (07x)"],
+    "Login ok! Unga shop commission mattum inga paakalam.": ["Login ok! Only your shop commission is shown here.", "உள்நுழைவு சரி! உங்கள் கடை கமிஷன் மட்டுமே இங்கே தெரியும்.", "ඇතුළු වීම හරි! ඔබේ සාප්පු කොමිස් පමණක් මෙහි පෙනේ."],
     "Shop QR code (optional)": ["Shop QR code (optional)", "கடை QR கோடு (விருப்பம்)", "සාප්පු QR කේතය (විකල්ප)"],
-    "Customer kadai QR scan panni order panna, WhatsApp order-la": ["If the customer scanned a shop QR and ordered, the WhatsApp order shows", "வாடிக்கையாளர் கடை QR scan செய்து ஆர்டர் செய்தால், WhatsApp ஆர்டரில்", "පාරිභෝගිකයා සාප්පු QR scan කර ඇණවුම් කළේ නම්, WhatsApp ඇණවුමේ"],
-    "varum — adha inga podunga. Kadai commission automatic-a calculate aagum.": ["— enter it here. The shop commission is calculated automatically.", "வரும் — அதை இங்கே உள்ளிடவும். கடை கமிஷன் தானாகக் கணக்கிடப்படும்.", "එයි — එය මෙහි ඇතුළත් කරන්න. සාප්පු කොමිස් ස්වයංක්‍රීයව ගණනය වේ."]
+    "Customer shop QR scan panni order panna, WhatsApp order-la": ["If the customer scanned a shop QR and ordered, the WhatsApp order shows", "வாடிக்கையாளர் கடை QR scan செய்து ஆர்டர் செய்தால், WhatsApp ஆர்டரில்", "පාරිභෝගිකයා සාප්පු QR scan කර ඇණවුම් කළේ නම්, WhatsApp ඇණවුමේ"],
+    "varum — adha inga podunga. Shop commission automatic-a calculate aagum.": ["— enter it here. The shop commission is calculated automatically.", "வரும் — அதை இங்கே உள்ளிடவும். கடை கமிஷன் தானாகக் கணக்கிடப்படும்.", "එයි — එය මෙහි ඇතුළත් කරන්න. සාප්පු කොමිස් ස්වයංක්‍රීයව ගණනය වේ."]
   };
   const EMP_KEYS = Object.keys(EMP_TEXT).sort((a, b) => b.length - a.length);
   const empT = (text) => {
@@ -943,7 +943,7 @@
     $("#admin-area").hidden = false;
     const roleLabel = userRole === "admin" ? " (full admin)"
       : userRole === "seller" ? " (seller" + (mySeller && mySeller.name ? " — " + mySeller.name : "") + ")"
-      : userRole === "shop" ? " (kadai" + (myReferralShop && myReferralShop.name ? " — " + myReferralShop.name : "") + ")"
+      : userRole === "shop" ? " (shop" + (myReferralShop && myReferralShop.name ? " — " + myReferralShop.name : "") + ")"
       : userRole === "employee"
         ? " (employee — " + (staffPermLabel(myPerms) || "permission illa") + ")" : "";
     $("#who").textContent = session && session.email
@@ -2003,7 +2003,7 @@
   }
   function sellerError(input) {
     const v = input || {};
-    if (!String(v.name || "").trim()) return "Seller / kadai name podunga.";
+    if (!String(v.name || "").trim()) return "Seller / shop name podunga.";
     const phone = String(v.phone || "").trim();
     if (phone && !normalizePhone(phone))
       return "Phone number sariya podunga (e.g. 0771234567), illa empty vidunga.";
@@ -2199,7 +2199,7 @@
         </div>
       </div>`;
     }).join("")
-      : '<p class="hint">Innum seller add pannala. Vera kadai product vikka, mela form-la seller name + commission % podunga, Save seller tap pannunga.</p>';
+      : '<p class="hint">Innum seller add pannala. Vera shop product vikka, mela form-la seller name + commission % podunga, Save seller tap pannunga.</p>';
     listEl.querySelectorAll("[data-seller-invite]").forEach((b) =>
       b.addEventListener("click", () => inviteSellerLogin(b.dataset.sellerInvite)));
     listEl.querySelectorAll("[data-seller-remove-login]").forEach((b) =>
@@ -4733,7 +4733,7 @@
     } catch (e) { showMsg(e.message, false); }
   }
 
-  // ---------- shop QR referral (kadai poster commission) ----------
+  // ---------- shop QR referral (shop poster commission) ----------
   // Employee adds a small shop + bank details; each shop gets a
   // unique QR poster (jaara.lk/?shop=JRQ-XXXXXX). Customer scan
   // -> WhatsApp order carries "Shop code:" -> typed on the bill
@@ -4950,9 +4950,9 @@
     const list = $("#referral-list");
     if (!list) return;
     $("#referral-count").textContent = referralShops.length
-      ? referralShops.length + " kadai" : "";
+      ? referralShops.length + " shop" : "";
     if (!referralShops.length) {
-      list.innerHTML = '<p class="hint">Innum kadai illa. Mela form-la kadai add pannunga — QR poster ready aagum.</p>';
+      list.innerHTML = '<p class="hint">Innum shop illa. Mela form-la shop add pannunga — QR poster ready aagum.</p>';
       return;
     }
     list.innerHTML = referralShops.map((s) => {
@@ -5026,7 +5026,7 @@
   async function saveReferralShop() {
     const password = $("#ref-password").value;
     if (!editingReferralId && password.length < 6) {
-      showMsg("Kadai login password podunga (kurainjadhu 6 letters/numbers). Kadai owner kitta solli podunga.", false);
+      showMsg("Shop login password podunga (kurainjadhu 6 letters/numbers). Shop owner kitta solli podunga.", false);
       return;
     }
     if (password && password.length < 6) {
@@ -5062,13 +5062,13 @@
         });
         const data = await res.json().catch(() => null);
         if (!res.ok || !data || data.ok !== true)
-          throw new Error("Kadai save aayiduchu, aana login ready aagala (" +
+          throw new Error("Shop save aayiduchu, aana login ready aagala (" +
             ((data && data.error) || res.status) + "). Muse kitta sollunga.");
       }
       await refreshReferralShops();
       drawReferralPoster(shop);
       resetReferralForm();
-      showMsg(shop.name + " ready! QR poster download panni kadai-la ottunga. Kadai login: phone number + password.", true);
+      showMsg(shop.name + " ready! QR poster download panni shop-la ottunga. Shop login: phone number + password.", true);
     } catch (err) { showMsg(err.message, false); }
     finally { $("#referral-save-btn").disabled = false; }
   }
@@ -5085,13 +5085,13 @@
       <strong>${money((v && v.total) || 0)}</strong></div>`;
     body.innerHTML =
       `<p class="hint"><strong>${esc(myReferralShop.name)}</strong> • ${esc(myReferralShop.code)}<br>
-       Customer unga kadai QR scan panni order panna, commission inga theriyum. Raji month end bank / cash-la pay pannuvanga.</p>` +
+       Customer unga shop QR scan panni order panna, commission inga theriyum. Raji month end bank / cash-la pay pannuvanga.</p>` +
       card("Innakku", s.today) + card("Indha maasam", s.month) +
       card("Ellaame", s.all) +
       ((s.recent || []).map((r) => `<div class="list-row"><div>
         <strong>${esc(r.bill_no)}</strong><br><small>${esc(String(r.created_at || "").slice(0, 10))} • ${esc(r.status || "")}</small></div>
         <strong>${money(r.commission || 0)}</strong></div>`).join("") ||
-        '<p class="hint">Innum order illa. QR poster kadai-la ottunga — customer scan panna order varum.</p>');
+        '<p class="hint">Innum order illa. QR poster shop-la ottunga — customer scan panna order varum.</p>');
     drawReferralPoster(myReferralShop);
   }
   async function refreshMyReferral() {
@@ -5598,7 +5598,7 @@
         $("#login-password").value = "";
         if (await enterAdmin()) {
           showMsg(userRole === "shop"
-            ? "Login ok! Unga kadai commission mattum inga paakalam."
+            ? "Login ok! Unga shop commission mattum inga paakalam."
             : userRole === "seller"
             ? "Login ok! Unga product + unga sales mattum inga paakalam."
             : userRole === "employee"

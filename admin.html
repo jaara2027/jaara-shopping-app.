@@ -177,7 +177,7 @@
     <p class="hint">Raji full admin. Employee login potta avangaluku kodutha permission mattum theriyum (Products / Bills / Orders / Help).</p>
     <form id="login-form">
       <label for="login-email">Email / Phone number</label>
-      <input type="text" id="login-email" autocomplete="username" inputmode="email" placeholder="Email illa kadai phone number (07x)" required>
+      <input type="text" id="login-email" autocomplete="username" inputmode="email" placeholder="Email illa shop phone number (07x)" required>
       <label for="login-password">Password</label>
       <input type="password" id="login-password" autocomplete="current-password" required>
       <button type="submit" class="primary" id="login-btn">Login</button>
@@ -281,7 +281,7 @@
       <button type="button" class="admin-tab" data-admin-tab="help" aria-selected="false">Help <span class="tab-badge" id="tab-badge-help"></span></button>
       <button type="button" class="admin-tab" data-admin-tab="employees" aria-selected="false">Employees</button>
       <button type="button" class="admin-tab" data-admin-tab="sellers" aria-selected="false">Sellers 🏪</button>
-      <button type="button" class="admin-tab" data-admin-tab="referral" aria-selected="false">Kadai QR 📷</button>
+      <button type="button" class="admin-tab" data-admin-tab="referral" aria-selected="false">Shop QR 📷</button>
       <button type="button" class="admin-tab" data-admin-tab="seller-sales" aria-selected="false">My sales 📊</button>
       <button type="button" class="admin-tab" data-admin-tab="tools" aria-selected="false">Tools 🧰</button>
       <button type="button" class="admin-tab" data-admin-tab="settings" aria-selected="false">Settings ⚙️</button>
@@ -400,7 +400,7 @@
           <div>
             <label for="b-referral">Shop QR code (optional)</label>
             <input type="text" id="b-referral" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="e.g. JRQ-ABC123">
-            <p class="hint">Customer kadai QR scan panni order panna, WhatsApp order-la <strong>Shop code</strong> varum — adha inga podunga. Kadai commission automatic-a calculate aagum.</p>
+            <p class="hint">Customer shop QR scan panni order panna, WhatsApp order-la <strong>Shop code</strong> varum — adha inga podunga. Shop commission automatic-a calculate aagum.</p>
           </div>
           <div>
             <label for="b-payment">Payment</label>
@@ -594,14 +594,14 @@
 
     <section class="card" id="sellers-card" data-tab-panel="sellers">
       <h2>Sellers 🏪 <span class="pill live" id="seller-count"></span></h2>
-      <p class="hint">Vera kadai product-a JAARA website-la vikka: mudhal-la seller add pannunga, apram product add/edit panna <strong>Seller</strong> select pannunga. <strong>Unlimited seller</strong> add pannalam — chinna text dhaan, storage prachanai illa. <strong>Private</strong> — seller peru, phone, commission customer-kum employee-kum theriyaadhu, neenga mattum dhaan paakalam.</p>
+      <p class="hint">Vera shop product-a JAARA website-la vikka: mudhal-la seller add pannunga, apram product add/edit panna <strong>Seller</strong> select pannunga. <strong>Unlimited seller</strong> add pannalam — chinna text dhaan, storage prachanai illa. <strong>Private</strong> — seller peru, phone, commission customer-kum employee-kum theriyaadhu, neenga mattum dhaan paakalam.</p>
       <p class="hint"><strong>Seller login:</strong> seller-ku login email podunga, Save seller, apram seller list-la <strong>Invite seller login</strong> tap pannunga — invitation email thanaaga pogum, seller password set pannuvanga. Seller avanga product + avanga sales mattum paapanga. <strong>Commission % seller-ku theriyaadhu</strong> — unga admin-la mattum dhaan. Seller product delete panna <strong>Deleted list</strong>-ku pogum. Login nirutha <strong>Remove login</strong> illa seller-a <strong>Inactive</strong> mark pannunga.</p>
       <p class="hint">Order vandha bill ready pannunga — bill item-la seller peru + commission automatic save aagum. Orders tab-la seller pirichu <strong>evlo vithadhu, commission evlo</strong> theriyum. Commission = item price × % (discount / delivery serkaadhu).</p>
       <form id="seller-form">
         <div class="row">
           <div>
-            <label for="seller-name">Seller / kadai name *</label>
-            <input type="text" id="seller-name" maxlength="80" placeholder="e.g. Kinniya Dress Kadai" required>
+            <label for="seller-name">Seller / shop name *</label>
+            <input type="text" id="seller-name" maxlength="80" placeholder="e.g. Kinniya Dress Shop" required>
           </div>
           <div>
             <label for="seller-phone">Phone number</label>
@@ -630,15 +630,15 @@
 
 
     <section class="card" id="referral-card" data-tab-panel="referral">
-      <h2>Kadai QR 📷 <span class="pill live" id="referral-count"></span></h2>
-      <p class="hint" id="referral-intro">Chinna kadai-la JAARA QR poster otta: kadai details + bank details podunga, <strong>Save shop</strong> tap pannunga — thani QR poster ready aagum, download panni print panni ottunga. Customer scan panni order panna andha kadai-ku commission varum. <strong>Commission % Raji admin-la mattum theriyum.</strong> Kadai login = phone number + password, email thevai illa.</p>
+      <h2>Shop QR 📷 <span class="pill live" id="referral-count"></span></h2>
+      <p class="hint" id="referral-intro">Chinna shop-la JAARA QR poster otta: shop details + bank details podunga, <strong>Save shop</strong> tap pannunga — thani QR poster ready aagum, download panni print panni ottunga. Customer scan panni order panna andha shop-ku commission varum. <strong>Commission % Raji admin-la mattum theriyum.</strong> Shop login = phone number + password, email thevai illa.</p>
       <details class="admin-folder" id="referral-form-folder" open>
-        <summary>📁 Kadai add / edit pannunga</summary>
+        <summary>📁 Shop add / edit pannunga</summary>
         <form id="referral-form">
           <div class="row">
-            <div><label for="ref-name">Kadai name *</label>
-            <input type="text" id="ref-name" maxlength="80" placeholder="e.g. Kinniya Tea Kadai" required></div>
-            <div><label for="ref-phone">Kadai phone number *</label>
+            <div><label for="ref-name">Shop name *</label>
+            <input type="text" id="ref-name" maxlength="80" placeholder="e.g. Kinniya Tea Shop" required></div>
+            <div><label for="ref-phone">Shop phone number *</label>
             <input type="text" id="ref-phone" inputmode="tel" maxlength="20" placeholder="e.g. 0771234567" required></div>
           </div>
           <div class="row">
@@ -654,14 +654,14 @@
             <input type="text" id="ref-bank-account-number" inputmode="numeric" maxlength="30"></div>
           </div>
           <div class="row">
-            <div><label for="ref-password">Kadai login password</label>
-            <input type="password" id="ref-password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Kadai owner kitta solli podunga">
-            <p class="hint">Kadai owner indha password + avanga phone number vechu login pannuvanga. Edit-la empty vitta pazhaya password apdiye irukkum.</p></div>
-            <div id="ref-commission-wrap"><label for="ref-commission">Commission % (kadai-ku)</label>
+            <div><label for="ref-password">Shop login password</label>
+            <input type="password" id="ref-password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Shop owner kitta solli podunga">
+            <p class="hint">Shop owner indha password + avanga phone number vechu login pannuvanga. Edit-la empty vitta pazhaya password apdiye irukkum.</p></div>
+            <div id="ref-commission-wrap"><label for="ref-commission">Commission % (shop-ku)</label>
             <input type="number" id="ref-commission" min="0" max="100" step="0.5" value="2">
-            <p class="hint">Example: 2 potta, LKR 5,000 order-ku kadai commission LKR 100. Scan-ku commission illa — bill save aana order-ku mattum.</p></div>
+            <p class="hint">Example: 2 potta, LKR 5,000 order-ku shop commission LKR 100. Scan-ku commission illa — bill save aana order-ku mattum.</p></div>
           </div>
-          <label class="check"><input type="checkbox" id="ref-active" checked> Ippo active kadai</label>
+          <label class="check"><input type="checkbox" id="ref-active" checked> Ippo active shop</label>
           <button type="submit" class="primary" id="referral-save-btn">Save shop + QR ready pannunga</button>
           <button type="button" id="referral-cancel-btn" style="width:100%;margin-top:10px" hidden>Cancel edit</button>
         </form>
@@ -671,9 +671,9 @@
         </div>
       </details>
       <details class="admin-folder" id="referral-list-folder">
-        <summary>📁 Kadai list</summary>
+        <summary>📁 Shop list</summary>
         <div class="top-actions"><button type="button" class="small" id="refresh-referral-btn">Refresh shops</button></div>
-        <div id="referral-list"><p class="hint">Kadai list load aagitu irukku…</p></div>
+        <div id="referral-list"><p class="hint">Shop list load aagitu irukku…</p></div>
       </details>
       <details class="admin-folder" id="referral-my-folder" hidden>
         <summary>📁 My commission 💰</summary>
@@ -722,7 +722,7 @@
       <p class="profit-result" id="profit-result">Cost + sell price podunga.</p>
 
       <h2 style="margin-top:24px">Expenses — selavu 📒 <span class="pill live" id="expense-count"></span></h2>
-      <p class="hint">Kadai selavu inga podunga: delivery, packing, salary, stock vaanginadhu. <strong>Private — neenga mattum paakalam.</strong></p>
+      <p class="hint">Shop selavu inga podunga: delivery, packing, salary, stock vaanginadhu. <strong>Private — neenga mattum paakalam.</strong></p>
       <p class="hint" id="expense-totals" style="font-size:16px;color:var(--plum);font-weight:700"></p>
       <form id="expense-form">
         <div class="row">
@@ -855,9 +855,9 @@
             <select id="f-category"></select>
           </div>
         </div>
-        <label for="f-seller" id="f-seller-label">Seller (vera kadai product-na)</label>
+        <label for="f-seller" id="f-seller-label">Seller (vera shop product-na)</label>
         <select id="f-seller"></select>
-        <p class="hint" id="f-seller-hint"><strong>JAARA own product</strong>-na apdiye vidunga. Vera kadai product-na <strong>Sellers tab</strong>-la mudhal-la seller add panni, inga select pannunga. Customer-ku seller theriyaadhu — order vandha ungalukku mattum pirichu theriyum.</p>
+        <p class="hint" id="f-seller-hint"><strong>JAARA own product</strong>-na apdiye vidunga. Vera shop product-na <strong>Sellers tab</strong>-la mudhal-la seller add panni, inga select pannunga. Customer-ku seller theriyaadhu — order vandha ungalukku mattum pirichu theriyum.</p>
         <div class="row">
           <div>
             <label for="f-old-price">Old price — discount (LKR, optional)</label>
@@ -944,7 +944,7 @@
     </div>
   </div>
 </div>
-<script src="./supabase-config.js?v=86"></script>
-<script src="./admin.js?v=86"></script>
+<script src="./supabase-config.js?v=87"></script>
+<script src="./admin.js?v=87"></script>
 </body>
 </html>

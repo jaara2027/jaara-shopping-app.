@@ -954,7 +954,7 @@ JAARA QR poster; each shop has a unique code
 (`jaara.lk/?shop=JRQ-XXXXXX`, remembered 30 days on the
 customer phone, carried as "Shop code:" in the WhatsApp
 order). Employee login (any employee) or Raji adds the shop
-in the **Kadai QR 📷** tab — name, phone, bank name/branch/
+in the **Shop QR 📷** tab — name, phone, bank name/branch/
 account name/number, shop login password — in 📁 folders;
 the unique QR poster (1080x1350 PNG, QR generated on-device,
 no library/cost) downloads for printing. **Commission % is
@@ -974,3 +974,5 @@ amount (today/month/all + recent, no %, no customer details)
 and own QR poster, in English/தமிழ்/සිංහල folders; Tanglish
 stays full-admin only. Run `supabase-shop-qr-migration.sql`
 BEFORE redeploying the Edge Function and publishing SW v86.
+Visible wording uses "Shop" since SW v87;
+English/தமிழ்/සිංහල employee/shop text is unchanged.
