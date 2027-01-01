@@ -176,8 +176,8 @@
     <h2>JAARA login</h2>
     <p class="hint">Raji full admin. Employee login potta avangaluku kodutha permission mattum theriyum (Products / Bills / Orders / Help).</p>
     <form id="login-form">
-      <label for="login-email">Email</label>
-      <input type="email" id="login-email" autocomplete="username" required>
+      <label for="login-email">Email / Phone number</label>
+      <input type="text" id="login-email" autocomplete="username" inputmode="email" placeholder="Email illa kadai phone number (07x)" required>
       <label for="login-password">Password</label>
       <input type="password" id="login-password" autocomplete="current-password" required>
       <button type="submit" class="primary" id="login-btn">Login</button>
@@ -281,6 +281,7 @@
       <button type="button" class="admin-tab" data-admin-tab="help" aria-selected="false">Help <span class="tab-badge" id="tab-badge-help"></span></button>
       <button type="button" class="admin-tab" data-admin-tab="employees" aria-selected="false">Employees</button>
       <button type="button" class="admin-tab" data-admin-tab="sellers" aria-selected="false">Sellers 🏪</button>
+      <button type="button" class="admin-tab" data-admin-tab="referral" aria-selected="false">Kadai QR 📷</button>
       <button type="button" class="admin-tab" data-admin-tab="seller-sales" aria-selected="false">My sales 📊</button>
       <button type="button" class="admin-tab" data-admin-tab="tools" aria-selected="false">Tools 🧰</button>
       <button type="button" class="admin-tab" data-admin-tab="settings" aria-selected="false">Settings ⚙️</button>
@@ -395,6 +396,11 @@
             <label for="b-coupon">Coupon code (optional)</label>
             <input type="text" id="b-coupon" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="e.g. JRABC123">
             <p class="hint">Customer launch code use panna, code inga podunga. Bill save panna andha code <strong>used</strong> aagum — marupadiyum work aagaadhu (oru thadavai mattum). Normal coupon marupadiyum work aagum.</p>
+          </div>
+          <div>
+            <label for="b-referral">Shop QR code (optional)</label>
+            <input type="text" id="b-referral" maxlength="20" autocapitalize="characters" spellcheck="false" placeholder="e.g. JRQ-ABC123">
+            <p class="hint">Customer kadai QR scan panni order panna, WhatsApp order-la <strong>Shop code</strong> varum — adha inga podunga. Kadai commission automatic-a calculate aagum.</p>
           </div>
           <div>
             <label for="b-payment">Payment</label>
@@ -622,6 +628,58 @@
     </section>
 
 
+
+    <section class="card" id="referral-card" data-tab-panel="referral">
+      <h2>Kadai QR 📷 <span class="pill live" id="referral-count"></span></h2>
+      <p class="hint" id="referral-intro">Chinna kadai-la JAARA QR poster otta: kadai details + bank details podunga, <strong>Save shop</strong> tap pannunga — thani QR poster ready aagum, download panni print panni ottunga. Customer scan panni order panna andha kadai-ku commission varum. <strong>Commission % Raji admin-la mattum theriyum.</strong> Kadai login = phone number + password, email thevai illa.</p>
+      <details class="admin-folder" id="referral-form-folder" open>
+        <summary>📁 Kadai add / edit pannunga</summary>
+        <form id="referral-form">
+          <div class="row">
+            <div><label for="ref-name">Kadai name *</label>
+            <input type="text" id="ref-name" maxlength="80" placeholder="e.g. Kinniya Tea Kadai" required></div>
+            <div><label for="ref-phone">Kadai phone number *</label>
+            <input type="text" id="ref-phone" inputmode="tel" maxlength="20" placeholder="e.g. 0771234567" required></div>
+          </div>
+          <div class="row">
+            <div><label for="ref-bank-name">Bank name</label>
+            <input type="text" id="ref-bank-name" maxlength="60" placeholder="e.g. Commercial Bank"></div>
+            <div><label for="ref-bank-branch">Branch</label>
+            <input type="text" id="ref-bank-branch" maxlength="60" placeholder="e.g. Kinniya"></div>
+          </div>
+          <div class="row">
+            <div><label for="ref-bank-account-name">Account name</label>
+            <input type="text" id="ref-bank-account-name" maxlength="80"></div>
+            <div><label for="ref-bank-account-number">Account number</label>
+            <input type="text" id="ref-bank-account-number" inputmode="numeric" maxlength="30"></div>
+          </div>
+          <div class="row">
+            <div><label for="ref-password">Kadai login password</label>
+            <input type="password" id="ref-password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="Kadai owner kitta solli podunga">
+            <p class="hint">Kadai owner indha password + avanga phone number vechu login pannuvanga. Edit-la empty vitta pazhaya password apdiye irukkum.</p></div>
+            <div id="ref-commission-wrap"><label for="ref-commission">Commission % (kadai-ku)</label>
+            <input type="number" id="ref-commission" min="0" max="100" step="0.5" value="2">
+            <p class="hint">Example: 2 potta, LKR 5,000 order-ku kadai commission LKR 100. Scan-ku commission illa — bill save aana order-ku mattum.</p></div>
+          </div>
+          <label class="check"><input type="checkbox" id="ref-active" checked> Ippo active kadai</label>
+          <button type="submit" class="primary" id="referral-save-btn">Save shop + QR ready pannunga</button>
+          <button type="button" id="referral-cancel-btn" style="width:100%;margin-top:10px" hidden>Cancel edit</button>
+        </form>
+        <div id="referral-poster-wrap" hidden>
+          <canvas id="referral-poster-canvas" width="1080" height="1350" style="width:100%;max-width:420px;display:block;margin:14px auto;border-radius:16px"></canvas>
+          <button type="button" class="primary" id="referral-poster-download">⬇ QR poster download pannunga</button>
+        </div>
+      </details>
+      <details class="admin-folder" id="referral-list-folder">
+        <summary>📁 Kadai list</summary>
+        <div class="top-actions"><button type="button" class="small" id="refresh-referral-btn">Refresh shops</button></div>
+        <div id="referral-list"><p class="hint">Kadai list load aagitu irukku…</p></div>
+      </details>
+      <details class="admin-folder" id="referral-my-folder" hidden>
+        <summary>📁 My commission 💰</summary>
+        <div id="referral-my-body"><p class="hint">Commission load aagitu irukku…</p></div>
+      </details>
+    </section>
     <section class="card" id="seller-sales-card" data-tab-panel="seller-sales">
       <h2>My sales 📊</h2>
       <p class="hint">Unga product vithadhu mattum inga theriyum. Cancel aana order serkaadhu.</p>
@@ -886,7 +944,7 @@
     </div>
   </div>
 </div>
-<script src="./supabase-config.js?v=85"></script>
-<script src="./admin.js?v=85"></script>
+<script src="./supabase-config.js?v=86"></script>
+<script src="./admin.js?v=86"></script>
 </body>
 </html>

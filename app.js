@@ -24,6 +24,35 @@
     remove(key) { try { window.localStorage.removeItem(key); } catch (e) { /* ignore */ } }
   };
 
+  // Shop QR referral: kadai poster QR = jaara.lk/?shop=JRQ-XXXXXX.
+  // Code remembered 30 days on this phone; WhatsApp order carries
+  // "Shop code:" so Raji types it on the bill and the kadai gets
+  // its commission. Scan alone earns nothing.
+  const REF_KEY = "jaara-ref-shop";
+  const REF_DAYS = 30;
+  function cleanRefCode(raw) {
+    const c = String(raw || "").trim().toUpperCase();
+    return /^JRQ-[A-Z0-9]{6}$/.test(c) ? c : "";
+  }
+  function captureRefShop(search, now) {
+    try {
+      const code = cleanRefCode(new URLSearchParams(search || "").get("shop"));
+      if (code) store.set(REF_KEY, JSON.stringify({ code, ts: now || Date.now() }));
+      return code;
+    } catch (e) { return ""; }
+  }
+  function currentRefShop(now) {
+    try {
+      const saved = JSON.parse(store.get(REF_KEY) || "null");
+      if (!saved || !cleanRefCode(saved.code)) return "";
+      if ((now || Date.now()) - Number(saved.ts || 0) > REF_DAYS * 864e5) return "";
+      return saved.code;
+    } catch (e) { return ""; }
+  }
+  captureRefShop(typeof location !== "undefined" ? location.search : "");
+  if (typeof window !== "undefined")
+    window.JAARA_REFERRAL = { REF_KEY, REF_DAYS, cleanRefCode, captureRefShop, currentRefShop };
+
   let lang = store.get("jaara-lang");
   if (!translations[lang]) lang = "en";
   let activeCategory = "all";
@@ -1992,6 +2021,7 @@
       `${tr("total")}: ${money(grandTotal(lines))}`,
       tr("taxNote"),
       tr("deliveryEstimate"),
+      currentRefShop() ? `Shop code: ${currentRefShop()}` : "",
       notes ? `${tr("extraNotes")}: ${notes}` : ""
     ].filter(Boolean).join("\n");
     window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
@@ -2273,6 +2303,6 @@
   recordVisitorOnce();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     let swReloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded||!navigator.serviceWorker.controller)return; try{if(sessionStorage.getItem("jaara-sw-v73"))return;sessionStorage.setItem("jaara-sw-v73","1");}catch(e){} swReloaded=true; location.reload();});
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=85").then(r=>r.update()).catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=86").then(r=>r.update()).catch(() => {}));
   }
 })();

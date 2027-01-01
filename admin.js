@@ -350,7 +350,36 @@
     "Shop-la irukku": ["In shop", "கடையில் உள்ளது", "සාප්පුවේ ඇත"],
     "mattum": ["only", "மட்டும்", "පමණි"],
     "Product hide panniyachu. Shop-la theriyaadhu.": ["Product hidden. It will not show in the shop.", "பொருள் மறைக்கப்பட்டது. கடையில் தெரியாது.", "භාණ්ඩය සඟවා ඇත. සාප්පුවේ නොපෙනේ."],
-    "Product shop-la kaattiyachu.": ["Product is now shown in the shop.", "பொருள் இப்போது கடையில் தெரியும்.", "භාණ්ඩය දැන් සාප්පුවේ පෙනේ."]
+    "Product shop-la kaattiyachu.": ["Product is now shown in the shop.", "பொருள் இப்போது கடையில் தெரியும்.", "භාණ්ඩය දැන් සාප්පුවේ පෙනේ."],
+    "Kadai QR 📷": ["Shop QR 📷", "கடை QR 📷", "සාප්පු QR 📷"],
+    "Chinna kadai-la JAARA QR poster otta: kadai details + bank details podunga,": ["To stick a JAARA QR poster in a small shop: enter the shop details + bank details,", "சிறிய கடையில் JAARA QR போஸ்டர் ஒட்ட: கடை விவரங்கள் + வங்கி விவரங்களை உள்ளிடவும்,", "කුඩා සාප්පුවක JAARA QR පෝස්ටරය ඇලවීමට: සාප්පු විස්තර + බැංකු විස්තර ඇතුළත් කරන්න,"],
+    "tap pannunga — thani QR poster ready aagum, download panni print panni ottunga. Customer scan panni order panna andha kadai-ku commission varum.": ["— a unique QR poster will be ready; download, print and stick it. When a customer scans and orders, that shop earns commission.", "தட்டவும் — தனி QR போஸ்டர் தயாராகும்; பதிவிறக்கி, அச்சிட்டு ஒட்டவும். வாடிக்கையாளர் scan செய்து ஆர்டர் செய்தால் அந்தக் கடைக்கு கமிஷன் வரும்.", "ඔබන්න — වෙනම QR පෝස්ටරයක් සූදානම් වේ; බාගත කර, මුද්‍රණය කර අලවන්න. පාරිභෝගිකයා scan කර ඇණවුම් කළ විට එම සාප්පුවට කොමිස් ලැබේ."],
+    "Commission % Raji admin-la mattum theriyum.": ["The commission % is shown only in Raji's admin.", "கமிஷன் % ராஜியின் admin-ல் மட்டுமே தெரியும்.", "කොමිස් % පෙනෙන්නේ රාජිගේ admin තුළ පමණි."],
+    "Kadai login = phone number + password, email thevai illa.": ["Shop login = phone number + password, no email needed.", "கடை login = தொலைபேசி எண் + கடவுச்சொல், மின்னஞ்சல் தேவையில்லை.", "සාප්පු login = දුරකථන අංකය + මුරපදය, විද්‍යුත් තැපෑල අවශ්‍ය නැත."],
+    "Kadai add / edit pannunga": ["Add / edit shop", "கடையைச் சேர் / மாற்று", "සාප්පුව එක් කරන්න / වෙනස් කරන්න"],
+    "Kadai name *": ["Shop name *", "கடை பெயர் *", "සාප්පු නම *"],
+    "Kadai phone number *": ["Shop phone number *", "கடை தொலைபேசி எண் *", "සාප්පු දුරකථන අංකය *"],
+    "Bank name": ["Bank name", "வங்கி பெயர்", "බැංකු නම"],
+    "Branch": ["Branch", "கிளை", "ශාඛාව"],
+    "Account name": ["Account name", "கணக்கு பெயர்", "ගිණුම් නම"],
+    "Account number": ["Account number", "கணக்கு எண்", "ගිණුම් අංකය"],
+    "Kadai login password": ["Shop login password", "கடை login கடவுச்சொல்", "සාප්පු login මුරපදය"],
+    "Kadai owner kitta solli podunga": ["Ask the shop owner and enter it", "கடை உரிமையாளரிடம் கேட்டு உள்ளிடவும்", "සාප්පු හිමියාගෙන් අසා ඇතුළත් කරන්න"],
+    "Kadai owner indha password + avanga phone number vechu login pannuvanga. Edit-la empty vitta pazhaya password apdiye irukkum.": ["The shop owner logs in with this password + their phone number. Leave empty when editing to keep the old password.", "கடை உரிமையாளர் இந்தக் கடவுச்சொல் + தொலைபேசி எண்ணால் login செய்வார். Edit-ல் காலியாக விட்டால் பழைய கடவுச்சொல் அப்படியே இருக்கும்.", "සාප්පු හිමියා මෙම මුරපදය + දුරකථන අංකයෙන් login වේ. වෙනස් කිරීමේදී හිස්ව තැබුවොත් පැරණි මුරපදය එලෙසම පවතී."],
+    "Ippo active kadai": ["Active shop now", "இப்போது active கடை", "දැන් active සාප්පුව"],
+    "Save shop + QR ready pannunga": ["Save shop + make QR ready", "கடையைச் சேமித்து QR தயார் செய்யவும்", "සාප්පුව සුරකා QR සූදානම් කරන්න"],
+    "QR poster download pannunga": ["Download QR poster", "QR போஸ்டரைப் பதிவிறக்கவும்", "QR පෝස්ටරය බාගත කරන්න"],
+    "Kadai list": ["Shop list", "கடை பட்டியல்", "සාප්පු ලැයිස්තුව"],
+    "Refresh shops": ["Refresh shops", "கடைகளைப் புதுப்பிக்கவும்", "සාප්පු නැවත පූරණය කරන්න"],
+    "Kadai list load aagitu irukku…": ["Loading shop list…", "கடை பட்டியல் ஏற்றப்படுகிறது…", "සාප්පු ලැයිස්තුව පූරණය වෙමින්…"],
+    "My commission 💰": ["My commission 💰", "எனது கமிஷன் 💰", "මගේ කොමිස් 💰"],
+    "Commission load aagitu irukku…": ["Loading commission…", "கமிஷன் ஏற்றப்படுகிறது…", "කොමිස් පූරණය වෙමින්…"],
+    "Email / Phone number": ["Email / Phone number", "மின்னஞ்சல் / தொலைபேசி எண்", "විද්‍යුත් තැපෑල / දුරකථන අංකය"],
+    "Email illa kadai phone number (07x)": ["Email or shop phone number (07x)", "மின்னஞ்சல் அல்லது கடை தொலைபேசி எண் (07x)", "විද්‍යුත් තැපෑල හෝ සාප්පු දුරකථන අංකය (07x)"],
+    "Login ok! Unga kadai commission mattum inga paakalam.": ["Login ok! Only your shop commission is shown here.", "உள்நுழைவு சரி! உங்கள் கடை கமிஷன் மட்டுமே இங்கே தெரியும்.", "ඇතුළු වීම හරි! ඔබේ සාප්පු කොමිස් පමණක් මෙහි පෙනේ."],
+    "Shop QR code (optional)": ["Shop QR code (optional)", "கடை QR கோடு (விருப்பம்)", "සාප්පු QR කේතය (විකල්ප)"],
+    "Customer kadai QR scan panni order panna, WhatsApp order-la": ["If the customer scanned a shop QR and ordered, the WhatsApp order shows", "வாடிக்கையாளர் கடை QR scan செய்து ஆர்டர் செய்தால், WhatsApp ஆர்டரில்", "පාරිභෝගිකයා සාප්පු QR scan කර ඇණවුම් කළේ නම්, WhatsApp ඇණවුමේ"],
+    "varum — adha inga podunga. Kadai commission automatic-a calculate aagum.": ["— enter it here. The shop commission is calculated automatically.", "வரும் — அதை இங்கே உள்ளிடவும். கடை கமிஷன் தானாகக் கணக்கிடப்படும்.", "එයි — එය මෙහි ඇතුළත් කරන්න. සාප්පු කොමිස් ස්වයංක්‍රීයව ගණනය වේ."]
   };
   const EMP_KEYS = Object.keys(EMP_TEXT).sort((a, b) => b.length - a.length);
   const empT = (text) => {
@@ -914,6 +943,7 @@
     $("#admin-area").hidden = false;
     const roleLabel = userRole === "admin" ? " (full admin)"
       : userRole === "seller" ? " (seller" + (mySeller && mySeller.name ? " — " + mySeller.name : "") + ")"
+      : userRole === "shop" ? " (kadai" + (myReferralShop && myReferralShop.name ? " — " + myReferralShop.name : "") + ")"
       : userRole === "employee"
         ? " (employee — " + (staffPermLabel(myPerms) || "permission illa") + ")" : "";
     $("#who").textContent = session && session.email
@@ -936,6 +966,11 @@
       const own = await api("/rest/v1/rpc/my_seller", { method: "POST", body: "{}" });
       if (own && own.id) { mySeller = own; return "seller"; }
     } catch (e) { /* seller login not migrated yet */ }
+    myReferralShop = null;
+    try {
+      const ownShop = await api("/rest/v1/rpc/my_referral_shop", { method: "POST", body: "{}" });
+      if (ownShop && ownShop.id) { myReferralShop = ownShop; return "shop"; }
+    } catch (e) { /* shop QR not migrated yet */ }
     try {
       if ((await api("/rest/v1/rpc/is_staff", { method: "POST", body: "{}" })) === true) {
         // Per-employee switches (admin-controlled). Missing
@@ -964,7 +999,7 @@
     return null;
   }
   async function enterAdmin() {
-    deletedProducts = []; sellerSales = null;
+    deletedProducts = []; sellerSales = null; referralShops = []; myReferralSales = null;
     userRole = await determineRole();
     showAdmin();
     if (!userRole) {
@@ -978,7 +1013,7 @@
   // ---------- admin tabs ----------
   // One section at a time so the phone page stays short. All data
   // still loads on login regardless of the selected tab.
-  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "sellers", "tools", "settings"];
+  const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "sellers", "referral", "tools", "settings"];
   const SELLER_TABS = ["products", "seller-sales"];
   const TAB_KEY = "jaara-admin-tab";
   let currentTab = "products";
@@ -1009,11 +1044,13 @@
     const perms = cleanPerms(row);
     return PERM_DEFS.filter((d) => perms[d.key]).map((d) => d.label).join(" + ");
   };
+  const SHOP_TABS = ["referral"];
   const tabsForRole = (role, perms) => role === "admin" ? ADMIN_TABS.slice()
     : role === "seller" ? SELLER_TABS.slice()
+    : role === "shop" ? SHOP_TABS.slice()
     : role === "employee"
       ? PERM_DEFS.filter((d) => d.tab && cleanPerms(perms === true ? { can_products: true } : perms)[d.key])
-          .map((d) => d.tab) : [];
+          .map((d) => d.tab).concat(["referral"]) : [];
   function cleanTabForRole(tab, role, perms) {
     const allowed = tabsForRole(role, perms);
     if (!allowed.length) return "";
@@ -1026,7 +1063,7 @@
       orders: (Array.isArray(billRows) ? billRows : []).filter((b) => b && cleanOrderStatus(b.status) === "new").length
     };
   }
-  window.JAARA_ADMIN_TABS = { ADMIN_TABS, SELLER_TABS, EMPLOYEE_TABS, EMPLOYEE_PRODUCT_TABS, cleanAdminTab,
+  window.JAARA_ADMIN_TABS = { ADMIN_TABS, SELLER_TABS, SHOP_TABS, EMPLOYEE_TABS, EMPLOYEE_PRODUCT_TABS, cleanAdminTab,
     tabsForRole, cleanTabForRole, tabBadges, TAB_KEY, PERM_DEFS, cleanPerms, staffPermLabel };
   function updateTabBadges() {
     const counts = tabBadges(reviews, helpMessages, typeof bills !== "undefined" ? bills : []);
@@ -1086,6 +1123,15 @@
     ["#f-seller-label", "#f-seller", "#f-seller-hint"].forEach((sel) => {
       const el = $(sel); if (el) el.hidden = employee || seller;
     });
+    const shop = userRole === "shop";
+    if ($("#referral-form-folder")) $("#referral-form-folder").hidden = shop;
+    if ($("#referral-list-folder")) $("#referral-list-folder").hidden = shop;
+    if ($("#referral-my-folder")) {
+      $("#referral-my-folder").hidden = !shop;
+      if (shop) $("#referral-my-folder").open = true;
+    }
+    if ($("#ref-commission-wrap"))
+      $("#ref-commission-wrap").hidden = userRole !== "admin";
     updateEmployeeFolders();
   }
   function clearHashFromUrl() {
@@ -1386,6 +1432,7 @@
       await refreshSellerSales();
       return;
     }
+    if (userRole === "shop") { await refreshMyReferral(); return; }
     if (userRole === "employee") {
       // Only permitted sections + own work time + own discount.
       // Never fetch salary/sales/coupons/etc. for an employee.
@@ -1402,6 +1449,7 @@
       await refreshMyDiscount();
       if (myPerms.orders || myPerms.bills) await refreshBills();
       if (myPerms.help) await refreshHelp();
+      await refreshReferralShops();
       return;
     }
     if (userRole !== "admin") return;
@@ -1413,6 +1461,7 @@
     await refreshBills();
     await refreshHelp();
     await refreshSellers();
+    await refreshReferralShops();
     await refreshEmployees();
     await refreshGpsLocations();
     await refreshExpenses();
@@ -4619,6 +4668,7 @@
       customer_address: $("#b-address").value.trim(),
       items,
       coupon_code: cleanBillCoupon($("#b-coupon") ? $("#b-coupon").value : ""),
+      referral_code: cleanRefCode($("#b-referral") ? $("#b-referral").value : ""),
       payment_method: $("#b-payment").value
     };
     const error = billError(input);
@@ -4646,6 +4696,7 @@
               // Only sent when typed, so bills keep saving before
               // the one-use migration adds the column.
               ...(input.coupon_code ? { coupon_code: input.coupon_code } : {}),
+              ...(input.referral_code ? { referral_code: input.referral_code } : {}),
               delivery_fee: t.deliveryFee,
               total: t.total,
               payment_method: input.payment_method
@@ -4659,6 +4710,7 @@
       }
       if (!saved) throw lastError || new Error("Bill save panna mudiyala.");
       if ($("#b-coupon")) $("#b-coupon").value = "";
+      if ($("#b-referral")) $("#b-referral").value = "";
       await refreshBills();
       if (input.coupon_code) await refreshLaunchList();
       renderBillPreview(saved);
@@ -4679,6 +4731,375 @@
       if (b && b.coupon_code) await refreshLaunchList();
       showMsg("Bill delete panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
+  }
+
+  // ---------- shop QR referral (kadai poster commission) ----------
+  // Employee adds a small shop + bank details; each shop gets a
+  // unique QR poster (jaara.lk/?shop=JRQ-XXXXXX). Customer scan
+  // -> WhatsApp order carries "Shop code:" -> typed on the bill
+  // -> commission snapshot in admin-only referral_commissions.
+  // Commission % is Raji-admin ONLY (RPC strips it for employee;
+  // shop login sees own commission amount only). Shop login =
+  // phone + password, no email / no SMS cost (synthetic login
+  // email inside, never shown). Scan alone earns nothing.
+  let referralShops = [];
+  let referralSummary = {}; // shop_id -> admin totals
+  let editingReferralId = null;
+  let myReferralShop = null;
+  let myReferralSales = null;
+  let referralPosterShop = null;
+  const cleanRefCode = (raw) => {
+    const c = String(raw || "").trim().toUpperCase();
+    return /^JRQ-[A-Z0-9]{6}$/.test(c) ? c : "";
+  };
+  const referralUrl = (code) => "https://jaara.lk/?shop=" + cleanRefCode(code);
+  // Phone login: 0771234567 -> synthetic email (never shown).
+  function shopLoginEmail(raw) {
+    const d = String(raw || "").replace(/[^0-9]/g, "");
+    const local = d.startsWith("94") && d.length === 11 ? "0" + d.slice(2) : d;
+    return /^07[0-9]{8}$/.test(local)
+      ? "94" + local.slice(1) + "@shop.jaara.lk" : "";
+  }
+  const loginIdentifier = (raw) => {
+    const v = String(raw || "").trim();
+    return v.includes("@") ? v.toLowerCase() : (shopLoginEmail(v) || v);
+  };
+
+  // Minimal QR encoder (byte mode, ECC M, versions 1-6, mask 0):
+  // enough for the short shop URL, generated on the phone, no
+  // library / no cost. Verified by decoding in tests.
+  function qrMatrix(text) {
+    const ECC_PER_BLOCK = [0, 10, 16, 26, 18, 24, 16];
+    const NUM_BLOCKS = [0, 1, 1, 1, 2, 2, 4];
+    const ALIGN = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+    const bytes = [...new TextEncoder().encode(text)];
+    const rawModules = (v) => {
+      let r = (16 * v + 128) * v + 64;
+      if (v >= 2) {
+        const numAlign = Math.floor(v / 7) + 2;
+        r -= (25 * numAlign - 10) * numAlign - 55;
+        if (v >= 7) r -= 36;
+      }
+      return r;
+    };
+    const dataCodewords = (v) =>
+      Math.floor(rawModules(v) / 8) - ECC_PER_BLOCK[v] * NUM_BLOCKS[v];
+    let version = 0;
+    for (let v = 1; v <= 6; v++)
+      if (4 + 8 + bytes.length * 8 <= dataCodewords(v) * 8) { version = v; break; }
+    if (!version) throw new Error("QR text too long");
+    // Bit stream: mode 0100, length, data, terminator, pad.
+    const bits = [];
+    const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+    push(0b0100, 4); push(bytes.length, 8);
+    bytes.forEach((b) => push(b, 8));
+    const cap = dataCodewords(version) * 8;
+    push(0, Math.min(4, cap - bits.length));
+    while (bits.length % 8) bits.push(0);
+    for (let pad = 0xEC; bits.length < cap; pad ^= 0xEC ^ 0x11) push(pad, 8);
+    const data = [];
+    for (let i = 0; i < bits.length; i += 8)
+      data.push(bits.slice(i, i + 8).reduce((a, b) => (a << 1) | b, 0));
+    // Reed-Solomon over GF(256), primitive 0x11D.
+    const EXP = [], LOG = [];
+    for (let i = 0, x = 1; i < 255; i++) { EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11D; }
+    const gfMul = (a, b) => (a && b) ? EXP[(LOG[a] + LOG[b]) % 255] : 0;
+    const rsDivisor = (deg) => {
+      const result = new Array(deg).fill(0); result[deg - 1] = 1;
+      let root = 1;
+      for (let i = 0; i < deg; i++) {
+        for (let j = 0; j < result.length; j++) {
+          result[j] = gfMul(result[j], root);
+          if (j + 1 < result.length) result[j] ^= result[j + 1];
+        }
+        root = gfMul(root, 0x02);
+      }
+      return result;
+    };
+    const rsRemainder = (dat, div) => {
+      const result = new Array(div.length).fill(0);
+      dat.forEach((b) => {
+        const factor = b ^ result.shift(); result.push(0);
+        div.forEach((coef, i) => { result[i] ^= gfMul(coef, factor); });
+      });
+      return result;
+    };
+    const numBlocks = NUM_BLOCKS[version], eccLen = ECC_PER_BLOCK[version];
+    const shortBlockLen = Math.floor(dataCodewords(version) / numBlocks);
+    const longBlocks = dataCodewords(version) % numBlocks;
+    const blocks = []; let k = 0;
+    const divisor = rsDivisor(eccLen);
+    for (let i = 0; i < numBlocks; i++) {
+      const len = shortBlockLen + (i >= numBlocks - longBlocks ? 1 : 0);
+      const block = data.slice(k, k + len); k += len;
+      blocks.push({ data: block, ecc: rsRemainder(block, divisor) });
+    }
+    const codewords = [];
+    for (let i = 0; i < shortBlockLen + 1; i++)
+      blocks.forEach((b) => { if (i < b.data.length) codewords.push(b.data[i]); });
+    for (let i = 0; i < eccLen; i++)
+      blocks.forEach((b) => codewords.push(b.ecc[i]));
+    // Module placement.
+    const size = version * 4 + 17;
+    const mod = Array.from({ length: size }, () => new Array(size).fill(null));
+    const set = (x, y, v) => { if (x >= 0 && x < size && y >= 0 && y < size) mod[y][x] = v; };
+    for (let i = 0; i < size; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+    const finder = (cx, cy) => {
+      for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+        const d = Math.max(Math.abs(dx), Math.abs(dy));
+        set(cx + dx, cy + dy, d !== 2 && d !== 4);
+      }
+    };
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    const alignPos = ALIGN[version];
+    alignPos.forEach((y) => alignPos.forEach((x) => {
+      if (!((x === alignPos[0] && y === alignPos[0]) ||
+            (x === alignPos[0] && y === alignPos[alignPos.length - 1]) ||
+            (x === alignPos[alignPos.length - 1] && y === alignPos[0]))) {
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++)
+          set(x + dx, y + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+      }
+    }));
+    // Reserve format bits.
+    for (let i = 0; i <= 5; i++) set(8, i, false);
+    set(8, 7, false); set(8, 8, false); set(7, 8, false);
+    for (let i = 9; i < 15; i++) set(14 - i, 8, false);
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, false);
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, false);
+    set(8, size - 8, true); // dark module
+    // Data bits zigzag, mask 0: (x + y) % 2 === 0 flips.
+    const allBits = [];
+    codewords.forEach((b) => { for (let i = 7; i >= 0; i--) allBits.push((b >>> i) & 1); });
+    let bi = 0;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) {
+        for (let j = 0; j < 2; j++) {
+          const x = right - j;
+          const upward = ((right + 1) & 2) === 0;
+          const y = upward ? size - 1 - vert : vert;
+          if (mod[y][x] === null) {
+            let bit = bi < allBits.length ? allBits[bi++] : 0;
+            if ((x + y) % 2 === 0) bit ^= 1;
+            mod[y][x] = bit === 1;
+          }
+        }
+      }
+    }
+    // Format bits: ECC M = 00, mask 0.
+    const fmtData = 0;
+    let rem = fmtData;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >>> 9) & 1) ? 0x537 : 0);
+    const fmtBits = ((fmtData << 10) | rem) ^ 0x5412;
+    const fmtBit = (i) => ((fmtBits >>> i) & 1) !== 0;
+    for (let i = 0; i <= 5; i++) set(8, i, fmtBit(i));
+    set(8, 7, fmtBit(6)); set(8, 8, fmtBit(7)); set(7, 8, fmtBit(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, fmtBit(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, fmtBit(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, fmtBit(i));
+    set(8, size - 8, true);
+    return mod;
+  }
+  if (typeof window !== "undefined")
+    window.JAARA_REFERRAL_ADMIN = { cleanRefCode, referralUrl,
+      shopLoginEmail, loginIdentifier, qrMatrix };
+
+  function drawReferralPoster(shop) {
+    const canvas = $("#referral-poster-canvas");
+    if (!canvas || !shop) return;
+    referralPosterShop = shop;
+    $("#referral-poster-wrap").hidden = false;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.fillStyle = "#5e123d"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#d4af37"; ctx.lineWidth = 10;
+    ctx.strokeRect(36, 36, W - 72, H - 72);
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 120px sans-serif"; ctx.fillText("JAARA", W / 2, 190);
+    ctx.fillStyle = "#f3d27a"; ctx.font = "bold 44px sans-serif";
+    ctx.fillText("Online Shopping Sri Lanka", W / 2, 255);
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 54px sans-serif";
+    ctx.fillText("Scan pannunga, order pannunga!", W / 2, 345);
+    ctx.font = "40px sans-serif";
+    ctx.fillText("Scan செய்து ஆர்டர் செய்யுங்கள்!", W / 2, 405);
+    ctx.fillText("Scan කර ඇණවුම් කරන්න!", W / 2, 460);
+    const matrix = qrMatrix(referralUrl(shop.code));
+    const n = matrix.length, qrSize = 620, cell = qrSize / n;
+    const qx = (W - qrSize) / 2, qy = 500;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(qx - 28, qy - 28, qrSize + 56, qrSize + 56);
+    ctx.fillStyle = "#000000";
+    matrix.forEach((row, y) => row.forEach((on, x) => {
+      if (on) ctx.fillRect(qx + x * cell, qy + y * cell,
+        Math.ceil(cell), Math.ceil(cell));
+    }));
+    ctx.fillStyle = "#ffffff"; ctx.font = "bold 46px sans-serif";
+    ctx.fillText(String(shop.name || "").slice(0, 34), W / 2, qy + qrSize + 105);
+    ctx.fillStyle = "#f3d27a"; ctx.font = "bold 52px sans-serif";
+    ctx.fillText("jaara.lk  •  " + shop.code, W / 2, qy + qrSize + 175);
+  }
+  function downloadReferralPoster() {
+    const canvas = $("#referral-poster-canvas");
+    if (!canvas || !referralPosterShop) return;
+    const a = document.createElement("a");
+    a.href = canvas.toDataURL("image/png");
+    a.download = "jaara-qr-" + referralPosterShop.code + ".png";
+    a.click();
+  }
+  function renderReferralShops() {
+    const list = $("#referral-list");
+    if (!list) return;
+    $("#referral-count").textContent = referralShops.length
+      ? referralShops.length + " kadai" : "";
+    if (!referralShops.length) {
+      list.innerHTML = '<p class="hint">Innum kadai illa. Mela form-la kadai add pannunga — QR poster ready aagum.</p>';
+      return;
+    }
+    list.innerHTML = referralShops.map((s) => {
+      const sum = referralSummary[s.id] || {};
+      const bank = [s.bank_name, s.bank_branch, s.bank_account_name,
+        s.bank_account_number].filter(Boolean).join(" • ");
+      return `<div class="list-row"><div>
+        <strong>${esc(s.name)}</strong>
+        <span class="pill ${s.active === false ? "" : "live"}">${s.active === false ? "Inactive" : "Active"}</span>
+        <br><small>${esc(s.code)} • ${esc(s.phone || "")}${bank ? "<br>🏦 " + esc(bank) : ""}
+        ${userRole === "admin" ? `<br>Commission ${esc(s.commission_percent)}% • Orders ${esc(sum.orders || 0)} • Pay pannanum: ${money(sum.commission || 0)} (indha maasam ${money(sum.month_commission || 0)})` : ""}
+        ${s.created_by ? "<br>Added: " + esc(s.created_by) : ""}</small></div>
+        <div class="row-actions">
+          <button type="button" class="small" data-ref-poster="${esc(s.id)}">QR poster</button>
+          <button type="button" class="small" data-ref-edit="${esc(s.id)}">Edit</button>
+        </div></div>`;
+    }).join("");
+    list.querySelectorAll("[data-ref-poster]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const shop = referralShops.find((x) => String(x.id) === b.dataset.refPoster);
+        drawReferralPoster(shop);
+        $("#referral-form-folder").open = true;
+        $("#referral-poster-wrap").scrollIntoView({ behavior: "smooth" });
+      }));
+    list.querySelectorAll("[data-ref-edit]").forEach((b) =>
+      b.addEventListener("click", () => editReferralShop(b.dataset.refEdit)));
+  }
+  async function refreshReferralShops() {
+    try {
+      const rows = await api("/rest/v1/rpc/list_referral_shops",
+        { method: "POST", body: "{}" });
+      referralShops = Array.isArray(rows) ? rows : [];
+      referralSummary = {};
+      if (userRole === "admin") {
+        const sums = await api("/rest/v1/rpc/admin_referral_summary",
+          { method: "POST", body: "{}" }).catch(() => []);
+        (Array.isArray(sums) ? sums : []).forEach((r) => {
+          referralSummary[r.shop_id] = r;
+        });
+      }
+    } catch (e) { referralShops = []; }
+    renderReferralShops();
+  }
+  function resetReferralForm() {
+    editingReferralId = null;
+    ["#ref-name", "#ref-phone", "#ref-bank-name", "#ref-bank-branch",
+     "#ref-bank-account-name", "#ref-bank-account-number",
+     "#ref-password"].forEach((sel) => { if ($(sel)) $(sel).value = ""; });
+    if ($("#ref-commission")) $("#ref-commission").value = "2";
+    if ($("#ref-active")) $("#ref-active").checked = true;
+    $("#referral-cancel-btn").hidden = true;
+  }
+  function editReferralShop(id) {
+    const s = referralShops.find((x) => String(x.id) === String(id));
+    if (!s) return;
+    editingReferralId = s.id;
+    $("#ref-name").value = s.name || "";
+    $("#ref-phone").value = s.phone || "";
+    $("#ref-bank-name").value = s.bank_name || "";
+    $("#ref-bank-branch").value = s.bank_branch || "";
+    $("#ref-bank-account-name").value = s.bank_account_name || "";
+    $("#ref-bank-account-number").value = s.bank_account_number || "";
+    $("#ref-password").value = "";
+    if (userRole === "admin" && $("#ref-commission"))
+      $("#ref-commission").value = s.commission_percent ?? 2;
+    $("#ref-active").checked = s.active !== false;
+    $("#referral-cancel-btn").hidden = false;
+    $("#referral-form-folder").open = true;
+    $("#referral-form").scrollIntoView({ behavior: "smooth" });
+  }
+  async function saveReferralShop() {
+    const password = $("#ref-password").value;
+    if (!editingReferralId && password.length < 6) {
+      showMsg("Kadai login password podunga (kurainjadhu 6 letters/numbers). Kadai owner kitta solli podunga.", false);
+      return;
+    }
+    if (password && password.length < 6) {
+      showMsg("Password kurainjadhu 6 letters/numbers venum.", false); return;
+    }
+    $("#referral-save-btn").disabled = true;
+    try {
+      const shop = await api("/rest/v1/rpc/save_referral_shop", {
+        method: "POST",
+        body: JSON.stringify({
+          p_id: editingReferralId,
+          p_name: $("#ref-name").value.trim(),
+          p_phone: $("#ref-phone").value.trim(),
+          p_bank_name: $("#ref-bank-name").value.trim(),
+          p_bank_branch: $("#ref-bank-branch").value.trim(),
+          p_bank_account_name: $("#ref-bank-account-name").value.trim(),
+          p_bank_account_number: $("#ref-bank-account-number").value.trim(),
+          p_active: $("#ref-active").checked,
+          p_commission: userRole === "admin"
+            ? Number($("#ref-commission").value || 2) : null
+        })
+      });
+      if (password) {
+        if (!(await ensureFreshSession()))
+          throw new Error("Session mudinjiduchu — marubadiyum login pannunga.");
+        const res = await fetch(DB.baseUrl() + "/functions/v1/invite-employee", {
+          method: "POST",
+          headers: { apikey: cfg.anonKey,
+            Authorization: "Bearer " + session.access_token,
+            "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: "referral", shop_id: shop.id,
+            phone: shop.phone, password })
+        });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data || data.ok !== true)
+          throw new Error("Kadai save aayiduchu, aana login ready aagala (" +
+            ((data && data.error) || res.status) + "). Muse kitta sollunga.");
+      }
+      await refreshReferralShops();
+      drawReferralPoster(shop);
+      resetReferralForm();
+      showMsg(shop.name + " ready! QR poster download panni kadai-la ottunga. Kadai login: phone number + password.", true);
+    } catch (err) { showMsg(err.message, false); }
+    finally { $("#referral-save-btn").disabled = false; }
+  }
+  function renderMyReferral() {
+    const body = $("#referral-my-body");
+    if (!body) return;
+    if (!myReferralShop) {
+      body.innerHTML = '<p class="hint">Commission innum set aagala. Raji kitta sollunga.</p>';
+      return;
+    }
+    const s = myReferralSales || {};
+    const card = (label, v) => `<div class="list-row"><div><strong>${label}</strong>
+      <br><small>${esc((v && v.orders) || 0)} order</small></div>
+      <strong>${money((v && v.total) || 0)}</strong></div>`;
+    body.innerHTML =
+      `<p class="hint"><strong>${esc(myReferralShop.name)}</strong> • ${esc(myReferralShop.code)}<br>
+       Customer unga kadai QR scan panni order panna, commission inga theriyum. Raji month end bank / cash-la pay pannuvanga.</p>` +
+      card("Innakku", s.today) + card("Indha maasam", s.month) +
+      card("Ellaame", s.all) +
+      ((s.recent || []).map((r) => `<div class="list-row"><div>
+        <strong>${esc(r.bill_no)}</strong><br><small>${esc(String(r.created_at || "").slice(0, 10))} • ${esc(r.status || "")}</small></div>
+        <strong>${money(r.commission || 0)}</strong></div>`).join("") ||
+        '<p class="hint">Innum order illa. QR poster kadai-la ottunga — customer scan panna order varum.</p>');
+    drawReferralPoster(myReferralShop);
+  }
+  async function refreshMyReferral() {
+    try {
+      myReferralSales = await api("/rest/v1/rpc/my_referral_sales",
+        { method: "POST", body: "{}" });
+    } catch (e) { myReferralSales = null; }
+    renderMyReferral();
   }
 
   // ---------- product form ----------
@@ -5043,6 +5464,10 @@
     });
     $("#seller-cancel-btn").addEventListener("click", resetSellerForm);
     $("#refresh-sellers-btn").addEventListener("click", async () => {
+    $("#referral-form").addEventListener("submit", (e) => { e.preventDefault(); saveReferralShop(); });
+    $("#referral-cancel-btn").addEventListener("click", resetReferralForm);
+    $("#refresh-referral-btn").addEventListener("click", refreshReferralShops);
+    $("#referral-poster-download").addEventListener("click", downloadReferralPoster);
       await refreshSellers();
       showMsg("Sellers refresh aayiduchu.", true);
     });
@@ -5153,6 +5578,7 @@
       myStaffCoupons = [];
       expenses = []; editingExpenseId = null; visitorStats = null;
       products = []; deletedProducts = []; sellers = [];
+      referralShops = []; referralSummary = {}; myReferralShop = null; myReferralSales = null;
       openSellerFolder = null; openSellerCategoryFolder = null;
       if ($("#product-list")) $("#product-list").innerHTML = "";
       renderDeletedList();
@@ -5165,13 +5591,15 @@
       clearMsg();
       $("#login-btn").disabled = true;
       try {
-        const email = $("#login-email").value.trim();
+        const email = loginIdentifier($("#login-email").value);
         const data = await authRequest("/auth/v1/token?grant_type=password",
           { email, password: $("#login-password").value });
         saveSession(sessionFrom(data, email));
         $("#login-password").value = "";
         if (await enterAdmin()) {
-          showMsg(userRole === "seller"
+          showMsg(userRole === "shop"
+            ? "Login ok! Unga kadai commission mattum inga paakalam."
+            : userRole === "seller"
             ? "Login ok! Unga product + unga sales mattum inga paakalam."
             : userRole === "employee"
             ? "Login ok! " + (staffPermLabel(myPerms) || "Permission illa") + " inga paakalam."

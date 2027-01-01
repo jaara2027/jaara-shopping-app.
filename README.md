@@ -948,3 +948,29 @@ labels and back text use the selected language; admin can pick
 the card language in Employees -> Employee ID card ->
 "ID card language". Future employee/customer text must be
 EN/TA/SI — never Tanglish outside full admin.
+
+Shop QR referral (2027-01-01, SW v86): small shops stick a
+JAARA QR poster; each shop has a unique code
+(`jaara.lk/?shop=JRQ-XXXXXX`, remembered 30 days on the
+customer phone, carried as "Shop code:" in the WhatsApp
+order). Employee login (any employee) or Raji adds the shop
+in the **Kadai QR 📷** tab — name, phone, bank name/branch/
+account name/number, shop login password — in 📁 folders;
+the unique QR poster (1080x1350 PNG, QR generated on-device,
+no library/cost) downloads for printing. **Commission % is
+Raji-admin only** (default 2%, editable per shop in admin;
+employee RPCs strip it, employee form hides it). Scan alone
+earns nothing: commission = bill subtotal x % snapshot in
+the admin-only `referral_commissions` table when Raji/an
+employee types the shop code on a saved bill (unknown code
+rejects the bill; cancelled bills excluded). Admin list
+shows per-shop orders + commission to pay (month + all);
+pay month-end by bank/cash using the saved bank details.
+Shop login = **phone number + password, no email, no SMS**
+(synthetic login email inside, never shown; Edge Function
+`kind:"referral"` creates/resets it, caller admin or the
+employee who added the shop). Shop sees only own commission
+amount (today/month/all + recent, no %, no customer details)
+and own QR poster, in English/தமிழ்/සිංහල folders; Tanglish
+stays full-admin only. Run `supabase-shop-qr-migration.sql`
+BEFORE redeploying the Edge Function and publishing SW v86.
