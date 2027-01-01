@@ -23,8 +23,8 @@
   let mySeller = null;     // own seller profile (my_seller RPC, no commission)
   let sellerSales = null;  // own sales (my_seller_sales RPC, no commission)
   // Per-employee permissions (admin toggles per login).
-  // Defaults: Orders + Help ON, Products + Bills OFF.
-  let myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false };
+  // Defaults: Orders + Help + Shop QR ON, Products + Bills OFF.
+  let myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false, shopQr: true };
   let staffLogins = [];    // staff_users rows (admin manages these)
   let workSessions = [];   // all work_sessions rows (admin report)
   let myWorkSessions = []; // own work_sessions rows (employee view)
@@ -352,6 +352,7 @@
     "Product hide panniyachu. Shop-la theriyaadhu.": ["Product hidden. It will not show in the shop.", "பொருள் மறைக்கப்பட்டது. கடையில் தெரியாது.", "භාණ්ඩය සඟවා ඇත. සාප්පුවේ නොපෙනේ."],
     "Product shop-la kaattiyachu.": ["Product is now shown in the shop.", "பொருள் இப்போது கடையில் தெரியும்.", "භාණ්ඩය දැන් සාප්පුවේ පෙනේ."],
     "Shop QR 📷": ["Shop QR 📷", "கடை QR 📷", "සාප්පු QR 📷"],
+    "Shop QR permission illa. Raji kitta sollunga.": ["You do not have Shop QR permission. Please tell Raji.", "உங்களுக்கு கடை QR அனுமதி இல்லை. ராஜியிடம் சொல்லுங்கள்.", "ඔබට සාප්පු QR අවසර නැත. රාජිට කියන්න."],
     "Chinna shop-la JAARA QR poster otta: shop details + bank details podunga,": ["To stick a JAARA QR poster in a small shop: enter the shop details + bank details,", "சிறிய கடையில் JAARA QR போஸ்டர் ஒட்ட: கடை விவரங்கள் + வங்கி விவரங்களை உள்ளிடவும்,", "කුඩා සාප්පුවක JAARA QR පෝස්ටරය ඇලවීමට: සාප්පු විස්තර + බැංකු විස්තර ඇතුළත් කරන්න,"],
     "tap pannunga — thani QR poster ready aagum, download panni print panni ottunga. Customer scan panni order panna andha shop-ku commission varum.": ["— a unique QR poster will be ready; download, print and stick it. When a customer scans and orders, that shop earns commission.", "தட்டவும் — தனி QR போஸ்டர் தயாராகும்; பதிவிறக்கி, அச்சிட்டு ஒட்டவும். வாடிக்கையாளர் scan செய்து ஆர்டர் செய்தால் அந்தக் கடைக்கு கமிஷன் வரும்.", "ඔබන්න — වෙනම QR පෝස්ටරයක් සූදානම් වේ; බාගත කර, මුද්‍රණය කර අලවන්න. පාරිභෝගිකයා scan කර ඇණවුම් කළ විට එම සාප්පුවට කොමිස් ලැබේ."],
     "Commission % Raji admin-la mattum theriyum.": ["The commission % is shown only in Raji's admin.", "கமிஷன் % ராஜியின் admin-ல் மட்டுமே தெரியும்.", "කොමිස් % පෙනෙන්නේ රාජිගේ admin තුළ පමණි."],
@@ -956,7 +957,7 @@
   // Role comes from the database (is_admin / is_staff), never from
   // anything the browser can fake. Unknown role = no tabs at all.
   async function determineRole() {
-    myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false };
+    myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false, shopQr: true };
     try {
       if ((await api("/rest/v1/rpc/is_admin", { method: "POST", body: "{}" })) === true)
         return "admin";
@@ -978,6 +979,9 @@
         try {
           let rows;
           try {
+            rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills,can_delete_products,can_gps,can_shop_qr&limit=1");
+          } catch (e0) {
+          try {
             rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills,can_delete_products,can_gps&limit=1");
           } catch (e) {
             try {
@@ -985,6 +989,7 @@
             } catch (e2) {
               rows = await api("/rest/v1/staff_users?select=can_products,can_orders,can_help,can_bills&limit=1");
             }
+          }
           }
           if (Array.isArray(rows) && rows.length) myPerms = cleanPerms(rows[0]);
         } catch (e) { /* defaults stay */ }
@@ -1029,6 +1034,7 @@
     { key: "bills", col: "can_bills", label: "Bills", tab: "bills" },
     { key: "orders", col: "can_orders", label: "Orders", tab: "orders" },
     { key: "help", col: "can_help", label: "Help", tab: "help" },
+    { key: "shopQr", col: "can_shop_qr", label: "Shop QR \u{1F4F7}", tab: "referral" },
     { key: "deleteProducts", col: "can_delete_products", label: "Product Delete" },
     { key: "gps", col: "can_gps", label: "GPS \u{1F4CD}" }
   ];
@@ -1038,7 +1044,8 @@
     help: !(row && (row.can_help === false || row.help === false)),
     bills: !!(row && (row.can_bills === true || row.bills === true)),
     deleteProducts: !!(row && (row.can_delete_products === true || row.deleteProducts === true)),
-    gps: !!(row && (row.can_gps === true || row.gps === true))
+    gps: !!(row && (row.can_gps === true || row.gps === true)),
+    shopQr: !(row && (row.can_shop_qr === false || row.shopQr === false))
   });
   const staffPermLabel = (row) => {
     const perms = cleanPerms(row);
@@ -1050,7 +1057,7 @@
     : role === "shop" ? SHOP_TABS.slice()
     : role === "employee"
       ? PERM_DEFS.filter((d) => d.tab && cleanPerms(perms === true ? { can_products: true } : perms)[d.key])
-          .map((d) => d.tab).concat(["referral"]) : [];
+          .map((d) => d.tab) : [];
   function cleanTabForRole(tab, role, perms) {
     const allowed = tabsForRole(role, perms);
     if (!allowed.length) return "";
@@ -1449,7 +1456,7 @@
       await refreshMyDiscount();
       if (myPerms.orders || myPerms.bills) await refreshBills();
       if (myPerms.help) await refreshHelp();
-      await refreshReferralShops();
+      if (myPerms.shopQr) await refreshReferralShops();
       return;
     }
     if (userRole !== "admin") return;
@@ -3350,6 +3357,9 @@
   async function refreshStaffLogins() {
     try {
       try {
+        staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,can_delete_products,can_gps,can_shop_qr,created_at&order=created_at.asc&limit=100");
+      } catch (e0) {
+      try {
         staffLogins = await api("/rest/v1/staff_users?select=email,role,can_products,can_orders,can_help,can_bills,can_delete_products,can_gps,created_at&order=created_at.asc&limit=100");
       } catch (e) {
         try {
@@ -3362,6 +3372,7 @@
           staffLogins = await api("/rest/v1/staff_users?select=email,role,created_at&order=created_at.asc&limit=100");
           }
         }
+      }
       }
       renderStaffLogins();
     } catch (e) {
@@ -3421,7 +3432,10 @@
     finally { if (btn) btn.disabled = false; }
   }
   // Raji-only switches: per-employee Products/Bills/Orders/Help/
-  // Product Delete. Defaults Orders+Help ON, rest OFF. Employee cannot
+  // Shop QR/Product Delete/GPS. Defaults Orders+Help+Shop QR ON
+  // (Shop QR ON preserves access every employee already had;
+  // Raji turns it OFF for staff who should not add shops).
+  // Employee cannot
   // toggle own row (admin-only update policy in database).
   async function toggleStaffPerm(email, key) {
     const def = PERM_DEFS.find((d) => d.key === key);
@@ -4981,6 +4995,10 @@
       b.addEventListener("click", () => editReferralShop(b.dataset.refEdit)));
   }
   async function refreshReferralShops() {
+    if (userRole === "employee" && !myPerms.shopQr) {
+      referralShops = []; referralSummary = {};
+      renderReferralShops(); return;
+    }
     try {
       const rows = await api("/rest/v1/rpc/list_referral_shops",
         { method: "POST", body: "{}" });
@@ -5024,6 +5042,10 @@
     $("#referral-form").scrollIntoView({ behavior: "smooth" });
   }
   async function saveReferralShop() {
+    if (userRole === "employee" && !myPerms.shopQr) {
+      showMsg("Shop QR permission illa. Raji kitta sollunga.", false);
+      return;
+    }
     const password = $("#ref-password").value;
     if (!editingReferralId && password.length < 6) {
       showMsg("Shop login password podunga (kurainjadhu 6 letters/numbers). Shop owner kitta solli podunga.", false);
@@ -5573,7 +5595,7 @@
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
       userRole = null; mySeller = null; sellerSales = null;
-      myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false };
+      myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false, shopQr: true };
       myWorktimeEnabled = false;
       myStaffCoupons = [];
       expenses = []; editingExpenseId = null; visitorStats = null;

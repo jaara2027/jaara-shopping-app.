@@ -953,7 +953,8 @@ Shop QR referral (2027-01-01, SW v86): small shops stick a
 JAARA QR poster; each shop has a unique code
 (`jaara.lk/?shop=JRQ-XXXXXX`, remembered 30 days on the
 customer phone, carried as "Shop code:" in the WhatsApp
-order). Employee login (any employee) or Raji adds the shop
+order). Employee login (Shop QR permission ON, see below)
+or Raji adds the shop
 in the **Shop QR 📷** tab — name, phone, bank name/branch/
 account name/number, shop login password — in 📁 folders;
 the unique QR poster (1080x1350 PNG, QR generated on-device,
@@ -976,3 +977,14 @@ stays full-admin only. Run `supabase-shop-qr-migration.sql`
 BEFORE redeploying the Edge Function and publishing SW v86.
 Visible wording uses "Shop" since SW v87;
 English/தமிழ்/සිංහල employee/shop text is unchanged.
+Shop QR permission (2027-01-01, SW v88): per-employee
+**Shop QR 📷 ON/OFF** toggle in admin Employees -> login list
+(`staff_users.can_shop_qr`, default ON so existing employees
+keep the access they already had; Raji turns it OFF for staff
+who should not add shops, promotion staff keep ON). OFF = no
+Shop QR tab and the database refuses the list/save shop RPCs
+(`is_shop_qr_staff()`); the Edge Function also refuses shop
+phone-login creation for OFF employees. Employee refresh /
+re-login shows the change. Run
+`supabase-shop-qr-permission-migration.sql` BEFORE redeploying
+the Edge Function and publishing SW v88.
