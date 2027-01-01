@@ -532,6 +532,61 @@
   }
   window.JAARA_ADMIN_FOLDERS = { ADMIN_FOLDER_GROUPS, openAdminFolderFor };
 
+  // Employee login cards are folders too (Raji: employee-kum
+  // thani thani folder type venum; future update-um apdiye
+  // varanum). FUTURE RULE: every new employee "My ..." card
+  // MUST be added to EMPLOYEE_FOLDER_CARDS below — the test
+  // suite fails if a my-*-card in admin.html is not listed,
+  // so a new employee section can never ship flat/long.
+  // Wrapping only moves nodes inside the card, so ids, forms,
+  // listeners and EN/TA/SI translation are preserved; the
+  // card's hidden flag still controls visibility (work/GPS
+  // only for employees who have them).
+  const EMPLOYEE_FOLDER_CARDS = ["#my-work-card", "#my-gps-card",
+    "#my-salary-card", "#my-id-card", "#my-leave-card",
+    "#my-discount-card"];
+  function setupEmployeeFolders() {
+    EMPLOYEE_FOLDER_CARDS.forEach((sel) => {
+      const card = $(sel);
+      if (!card || card.querySelector(":scope > .employee-folder")) return;
+      const heading = card.querySelector(":scope > h2");
+      const details = document.createElement("details");
+      details.className = "admin-folder employee-folder";
+      const summary = document.createElement("summary");
+      const label = document.createElement("span");
+      label.textContent = "📁 " + (heading
+        ? heading.textContent.trim().replace(/\s+/g, " ") : sel);
+      summary.appendChild(label);
+      const body = document.createElement("div");
+      body.className = "admin-folder-body";
+      details.appendChild(summary);
+      details.appendChild(body);
+      [...card.childNodes].forEach((node) => {
+        if (node !== heading) body.appendChild(node);
+      });
+      if (heading) heading.remove();
+      card.appendChild(details);
+      card.classList.add("employee-folder-card");
+      details.addEventListener("toggle", () => {
+        if (!details.open) return;
+        document.querySelectorAll(".employee-folder[open]")
+          .forEach((other) => { if (other !== details) other.open = false; });
+      });
+    });
+  }
+  // First visible employee folder starts open (e.g. salary for
+  // permanent staff whose work/GPS cards stay hidden).
+  function updateEmployeeFolders() {
+    const visible = EMPLOYEE_FOLDER_CARDS.map((sel) => $(sel))
+      .filter((card) => card && !card.hidden)
+      .map((card) => card.querySelector(":scope > .employee-folder"))
+      .filter(Boolean);
+    if (visible.length && !visible.some((f) => f.open))
+      visible[0].open = true;
+  }
+  window.JAARA_EMPLOYEE_FOLDERS = { EMPLOYEE_FOLDER_CARDS,
+    setupEmployeeFolders, updateEmployeeFolders };
+
   // ---------- session ----------
   function saveSession(s) {
     session = s;
@@ -975,6 +1030,7 @@
     ["#f-seller-label", "#f-seller", "#f-seller-hint"].forEach((sel) => {
       const el = $(sel); if (el) el.hidden = employee;
     });
+    updateEmployeeFolders();
   }
   function clearHashFromUrl() {
     try { history.replaceState(null, "", location.pathname + location.search); }
@@ -3094,6 +3150,7 @@
           { method: "POST", body: "{}" })) === true;
     } catch (e) { myWorktimeEnabled = false; }
     $("#my-work-card").hidden = !worktimeVisible(userRole, myWorktimeEnabled);
+    updateEmployeeFolders();
     if (!myWorktimeEnabled) {
       myWorkSessions = [];
       if (workTimer) { clearInterval(workTimer); workTimer = null; }
@@ -3258,6 +3315,7 @@
     const card = $("#my-gps-card");
     if (!card) return;
     card.hidden = !gpsVisible(userRole, myPerms);
+    updateEmployeeFolders();
     $("#gps-start-btn").hidden = gpsWatchId !== null;
     $("#gps-stop-btn").hidden = gpsWatchId === null;
   }
@@ -4535,6 +4593,7 @@
   // ---------- wiring ----------
   function init() {
     setupAdminFolders();
+    setupEmployeeFolders();
     setupPhotoCrop();
     document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
       btn.addEventListener("click", () => {

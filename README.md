@@ -476,6 +476,18 @@ heading/anchor to `ADMIN_FOLDER_GROUPS`, or wrap it directly in
 <div class="admin-folder-body">…</div></details>` in admin.html.
 Never leave a long section flat. No SQL needed for folders.
 
+Employee folders (2027-01-01, SW v82): employee login cards
+(My work time / My location / My salary / My ID card / My leave /
+Employee discount) are 📁 folders too, one open at a time, first
+visible folder open; permitted tabs (Products/Bills/Orders/Help)
+already use the folder pattern above. Employee language
+(English/தமிழ்/සිංහල) is unchanged inside the folders.
+**Future rule (Raji asked): every new employee card must ship
+as a folder** — add its selector to `EMPLOYEE_FOLDER_CARDS` in
+admin.js; the test suite fails if a `my-*-card` in admin.html
+is not listed there. Same for admin: new long section goes in
+`ADMIN_FOLDER_GROUPS` or `details.admin-folder` markup. No SQL.
+
 Product category folders (2027-01-01, SW v78): admin Products
 list is grouped into thani category folders — Men's Wear,
 Women's Wear, Groceries, Kids Wear, Electronics, Shoes (in
