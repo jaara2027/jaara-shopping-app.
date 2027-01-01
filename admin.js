@@ -212,6 +212,148 @@
   }
   const clearMsg = () => { $("#msg").className = "msg"; $("#msg").textContent = ""; };
 
+  // ---------- admin folders (collapsible long sections) ----------
+  // Raji: admin page romba neelam, folder maadhiri venum; future
+  // update-um folder-la dhaan varanum. Pattern: add the new long
+  // section's heading/anchor to ADMIN_FOLDER_GROUPS below (or wrap
+  // it in <details class="admin-folder"> in admin.html) — never
+  // leave a long section flat. Wrapping only MOVES existing nodes,
+  // so every id, form and listener is preserved. First folder in
+  // each tab starts open; opening one closes its tab-mates.
+  const ADMIN_FOLDER_GROUPS = [
+    { card: "#products-card", folders: [
+      { title: "Product list", start: "#low-stock-warning" } ] },
+    { card: "#reviews-card", folders: [
+      { title: "Review list", start: "#refresh-reviews-btn", up: 1 } ] },
+    { card: "#coupons-card", folders: [
+      { title: "Coupon create pannunga", start: "#coupon-form" },
+      { title: "Coupon list", start: "#refresh-coupons-btn", up: 1 } ] },
+    { card: "#bills-card", folders: [
+      { title: "Pudhu bill ready pannunga", start: "#bill-form" },
+      { title: "Bill preview + pazhaya bills", start: "#bill-preview" } ] },
+    { card: "#orders-card", folders: [
+      { title: "Sales report 📊", start: "#sales-report",
+        end: 'label[for="order-filter"]' },
+      { title: "Order list", start: 'label[for="order-filter"]' } ] },
+    { card: "#help-card", folders: [
+      { title: "Help message list", start: "#refresh-help-btn", up: 1 } ] },
+    { card: "#employees-card", folders: [
+      { title: "Employee details + list 👥", start: "#salary-total",
+        endHeading: "Leave requests" },
+      { heading: "Leave requests" },
+      { heading: "Work time report" },
+      { heading: "Employee GPS" },
+      { heading: "Employee login" } ] },
+    { card: "#sellers-card", folders: [
+      { title: "Seller add / edit pannunga", start: "#seller-form" },
+      { title: "Seller list", start: "#refresh-sellers-btn", up: 1 } ] },
+    { card: "#tools-card", folders: [
+      { heading: "Visitor count" },
+      { heading: "Customer list" },
+      { heading: "Profit calculator" },
+      { heading: "Expenses" },
+      { heading: "Offer poster maker" },
+      { heading: "Stock report" } ] },
+    { card: "#settings-card", folders: [
+      { title: "Delivery + order settings ⚙️",
+        start: 'label[for="s-delivery-fee"]',
+        end: 'label[for="s-festival-dates"]' },
+      { title: "Festival dates 🎉", start: 'label[for="s-festival-dates"]',
+        endHeading: "Design" },
+      { heading: "Design", end: "#coming-soon-section" },
+      { title: "Coming Soon mode 🎉", start: "#coming-soon-section",
+        end: "#settings-save-btn" },
+      { heading: "Coming Soon signup list" } ] },
+    { card: "#form-card", folders: [
+      { title: "Product details", start: 'label[for="f-name"]',
+        endHeading: "Extra photos" },
+      { heading: "Extra photos", endHeading: "Colours" },
+      { heading: "Colours", end: 'label[for="f-keywords"]' },
+      { title: "Search words + badge", start: 'label[for="f-keywords"]',
+        end: "#save-btn" } ] }
+  ];
+  function folderHeading(root, text) {
+    if (!root) return null;
+    return [...root.querySelectorAll("h2, h3")].find((h) =>
+      !h.closest(".admin-folder") &&
+      h.textContent.trim().startsWith(text)) || null;
+  }
+  function wrapAdminFolder(start, end, title, open) {
+    if (!start || !start.parentNode || start.closest(".admin-folder"))
+      return null;
+    const details = document.createElement("details");
+    details.className = "admin-folder";
+    if (open) details.open = true;
+    const summary = document.createElement("summary");
+    const label = document.createElement("span");
+    label.textContent = "📁 " + title;
+    summary.appendChild(label);
+    // Keep count pills (and their ids) visible on the folder bar.
+    if (/^H[23]$/.test(start.tagName))
+      start.querySelectorAll(".pill").forEach((p) => summary.appendChild(p));
+    const body = document.createElement("div");
+    body.className = "admin-folder-body";
+    details.appendChild(summary);
+    details.appendChild(body);
+    start.parentNode.insertBefore(details, start);
+    let node = start;
+    while (node && node !== end) {
+      const next = node.nextSibling;
+      if (!(node === start && /^H[23]$/.test(node.tagName)))
+        body.appendChild(node);
+      else node.remove();
+      node = next;
+    }
+    details.addEventListener("toggle", () => {
+      if (!details.open) return;
+      const card = details.closest("[data-tab-panel]") || details.parentNode;
+      if (card) card.querySelectorAll(":scope .admin-folder[open]")
+        .forEach((other) => { if (other !== details) other.open = false; });
+    });
+    return details;
+  }
+  function setupAdminFolders() {
+    ADMIN_FOLDER_GROUPS.forEach((group) => {
+      const card = $(group.card);
+      if (!card) return;
+      const specs = group.folders.map((f) => {
+        let start = f.heading ? folderHeading(card, f.heading)
+          : card.querySelector(f.start);
+        if (start && f.up) start = start.parentNode;
+        const end = f.endHeading ? folderHeading(card, f.endHeading)
+          : (f.end ? card.querySelector(f.end) : null);
+        return { start, end, title: f.title ||
+          (start ? start.textContent.trim().replace(/\s+/g, " ") : "") };
+      }).filter((s) => s.start);
+      // Default end = next folder's start (same parent only).
+      specs.forEach((s, i) => {
+        if (!s.end && specs[i + 1] &&
+            specs[i + 1].start.parentNode === s.start.parentNode)
+          s.end = specs[i + 1].start;
+      });
+      // Wrap last-first so earlier ranges stay untouched. A wrapped
+      // heading is replaced by its folder bar, so the previous
+      // folder must stop at that bar, not the removed heading.
+      let next = null;
+      specs.slice().reverse().forEach((s) => {
+        if (next && next.details &&
+            (s.end === next.spec.start ||
+             (!s.end && next.spec.start.parentNode === s.start.parentNode)))
+          s.end = next.details;
+        const details = wrapAdminFolder(s.start, s.end, s.title,
+          s === specs[0]);
+        next = { spec: s, details };
+      });
+    });
+  }
+  // Edit/preview actions open the folder they jump to.
+  function openAdminFolderFor(el) {
+    const folder = el && el.closest ? el.closest(".admin-folder") : null;
+    if (folder) folder.open = true;
+    return folder;
+  }
+  window.JAARA_ADMIN_FOLDERS = { ADMIN_FOLDER_GROUPS, openAdminFolderFor };
+
   // ---------- session ----------
   function saveSession(s) {
     session = s;
@@ -766,7 +908,11 @@
     if ($("#s-coming-discount")) $("#s-coming-discount").value = cs.discountPercent;
     if ($("#s-coming-message")) $("#s-coming-message").value = cs.message;
     const csSection = $("#coming-soon-section");
-    if (csSection) csSection.hidden = cs.removed === true;
+    if (csSection) {
+      csSection.hidden = cs.removed === true;
+      const csFolder = csSection.closest(".admin-folder");
+      if (csFolder) csFolder.hidden = cs.removed === true;
+    }
     const billDelivery = $("#b-delivery");
     if (billDelivery && shopSettings) billDelivery.value = v.deliveryFee;
     $("#settings-status").textContent = shopSettings
@@ -1451,6 +1597,7 @@
     $("#seller-active").checked = s.active !== false;
     $("#seller-save-btn").textContent = "Update seller";
     $("#seller-cancel-btn").hidden = false;
+    openAdminFolderFor($("#seller-form"));
     $("#seller-form").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   async function saveSeller() {
@@ -1739,6 +1886,7 @@
     $("#e-active").checked = e.active !== false;
     $("#employee-save-btn").textContent = "Update employee";
     $("#employee-cancel-btn").hidden = false;
+    openAdminFolderFor($("#employee-form"));
     $("#employee-form").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   async function saveEmployee() {
@@ -2922,6 +3070,7 @@
     $("#x-amount").value = x.amount; $("#x-note").value = x.note || "";
     $("#expense-save-btn").textContent = "Update expense";
     $("#expense-cancel-btn").hidden = false;
+    openAdminFolderFor($("#expense-form"));
     $("#expense-form").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   async function saveExpense() {
@@ -3182,6 +3331,7 @@
     });
     box.querySelector("#bill-print-btn").addEventListener("click", () => window.print());
     selectAdminTab("bills");
+    openAdminFolderFor(box);
     box.scrollIntoView({ behavior: "smooth" });
   }
   function syncBillProductOptions() {
@@ -3496,6 +3646,7 @@
     formOpen = true;
     selectAdminTab("products");
     $("#form-card").hidden = false;
+    openAdminFolderFor($("#f-name"));
     $("#form-card").scrollIntoView({ behavior: "smooth" });
   }
   const closeForm = () => { formOpen = false; $("#form-card").hidden = true; editingId = null; };
@@ -3654,6 +3805,7 @@
 
   // ---------- wiring ----------
   function init() {
+    setupAdminFolders();
     document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
       btn.addEventListener("click", () => {
         selectAdminTab(btn.dataset.adminTab);

@@ -456,6 +456,26 @@ admin SELECT only; anon can only call `record_visit()`, totals
 come from admin-only `visitor_stats()`. Run
 `supabase-visitor-count-migration.sql` BEFORE publishing SW v76.
 
+Admin folders (2027-01-01, SW v77): every long admin section is
+a collapsible 📁 folder (`<details class="admin-folder">`), so
+Raji taps a folder bar instead of scrolling a long page. Tools
+(Visitor count / Customer list / Profit / Expenses / Poster /
+Stock), Settings (Delivery / Festival / Design / Coming Soon /
+Signup list), Employees (Details / Leave / Work time / GPS /
+Login) and the other long tabs (Products form, Coupons, Bills,
+Orders, Sellers, Reviews, Help) are all foldered; the first
+folder in each tab starts open and opening one closes its
+tab-mates. Wrapping only moves existing DOM nodes
+(`ADMIN_FOLDER_GROUPS` + `setupAdminFolders()` in admin.js), so
+all ids, forms and listeners are preserved, count pills stay on
+the folder bar, and Edit/preview actions auto-open their folder
+(`openAdminFolderFor`). **Future rule (Raji asked): every new
+long admin section must ship inside a folder** — add its
+heading/anchor to `ADMIN_FOLDER_GROUPS`, or wrap it directly in
+`<details class="admin-folder"><summary>📁 Title</summary>
+<div class="admin-folder-body">…</div></details>` in admin.html.
+Never leave a long section flat. No SQL needed for folders.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current
