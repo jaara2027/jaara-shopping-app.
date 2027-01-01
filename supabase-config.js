@@ -256,6 +256,7 @@ window.JAARA_DB = (() => {
       isNew: row.is_new === true || row.isNew === true || /^new$/i.test(badge),
       badge: badge && !/^new$/i.test(badge) ? badge : "",
       active: row.active !== false,
+      deletedAt: row.deleted_at || row.deletedAt || null,
       sortOrder: Number.isFinite(Number(row.sort_order)) ? Number(row.sort_order) : 0
     };
   }
@@ -835,7 +836,7 @@ window.JAARA_DB = (() => {
     const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
     if (!doFetch) throw new Error("fetch unavailable");
     const url = baseUrl() +
-      "/rest/v1/products?select=*&active=eq.true&order=sort_order.asc,created_at.asc";
+      "/rest/v1/products?select=*&active=eq.true&deleted_at=is.null&order=sort_order.asc,created_at.asc";
     const options = {
       headers: {
         apikey: config().anonKey,
@@ -854,7 +855,7 @@ window.JAARA_DB = (() => {
       if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
       const rows = await res.json();
       if (!Array.isArray(rows)) throw new Error("Bad Supabase response");
-      const products = rows.map(mapRow).filter((p) => p && p.active);
+      const products = rows.map(mapRow).filter((p) => p && p.active && !p.deletedAt);
       if (!products.length) throw new Error("No active products in database");
       return products;
     } finally {

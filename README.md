@@ -421,13 +421,12 @@ worker jaara-pwa-v59.
 Employee product-delete permission (2026-12-31): fifth per-login
 toggle, Product Delete (`staff_users.can_delete_products`,
 default OFF). Employee delete button shows only when Products
-AND Product Delete are ON; `is_product_delete_staff()` RLS
-allows product delete + product-photos storage delete (uploaded
-photos cleaned up best-effort after row delete). Run
+AND Product Delete are ON. Run
 `supabase-product-delete-staff-migration.sql` BEFORE publishing
 SW v60. Bill delete, salary, sales, coupons, reviews, employees,
 sellers and settings stay admin-only; employee cannot toggle
-own permissions. Deleted products do not come back.
+own permissions. Since SW v83 delete is a soft delete into the
+admin-only Deleted list (below), not a hard row delete.
 
 Employee GPS (2026-12-31): sixth per-login toggle, GPS
 (`staff_users.can_gps`, default OFF) for promotion/leaflet staff
@@ -487,6 +486,21 @@ as a folder** — add its selector to `EMPLOYEE_FOLDER_CARDS` in
 admin.js; the test suite fails if a `my-*-card` in admin.html
 is not listed there. Same for admin: new long section goes in
 `ADMIN_FOLDER_GROUPS` or `details.admin-folder` markup. No SQL.
+
+Deleted list (2027-01-01, SW v83): product Delete (Raji or an
+employee with Products + Product Delete ON) is a soft delete —
+`products.deleted_at` / `deleted_by`, row and photos stay.
+Products tab shows a 📁 **Deleted list** folder to Raji's full
+admin only, with who deleted it and when (Asia/Colombo),
+**Restore** (back to its category folder) and **Permanent
+delete** (row + uploaded photos gone for good). Employees and
+the shop never see a deleted product: RLS public read is
+active + `deleted_at is null`, product-staff read/update is
+live rows only, hard delete is admin-only, and the
+`guard_products_deleted()` trigger stamps who/when server-side,
+requires Product Delete permission to trash, and allows
+restore only for admin. Run
+`supabase-deleted-list-migration.sql` BEFORE publishing SW v83.
 
 Product category folders (2027-01-01, SW v78): admin Products
 list is grouped into thani category folders — Men's Wear,

@@ -9,7 +9,8 @@
   const $ = (s) => document.querySelector(s);
   const SESSION_KEY = "jaara-admin-session";
   let session = null;      // { access_token, refresh_token, expires_at, email }
-  let products = [];       // raw database rows
+  let products = [];       // raw live rows (deleted split out below)
+  let deletedProducts = []; // admin-only Deleted list rows
   let reviews = [];        // raw review rows (pending first)
   let coupons = [];        // raw coupon rows
   let helpMessages = [];   // raw help message rows (newest first)
@@ -323,6 +324,8 @@
     "Email link ok! Pudhu admin password set pannunga.": ["Email link ok! Set your new password.", "மின்னஞ்சல் இணைப்பு சரி! புதிய கடவுச்சொல்லை அமைக்கவும்.", "විද්‍යුත් තැපැල් සබැඳිය හරි! නව මුරපදය සකසන්න."],
     "mudiyala:": ["failed:", "முடியவில்லை:", "අසාර්ථකයි:"],
     "check pannunga.": ["please check.", "சரிபார்க்கவும்.", "පරීක්ෂා කරන්න."],
+    "delete pannalama? Deleted list-ku pogum, shop-la theriyaadhu.": ["delete it? It goes to the Deleted list and will not show in the shop.", "நீக்கலாமா? Deleted பட்டியலுக்குச் செல்லும், கடையில் தெரியாது.", "මකන්නද? Deleted ලැයිස්තුවට යයි, සාප්පුවේ නොපෙනේ."],
+    "Product delete panniyachu. Deleted list-la irukku — Raji restore panna mudiyum.": ["Product deleted. It is in the Deleted list — Raji can restore it.", "பொருள் நீக்கப்பட்டது. Deleted பட்டியலில் உள்ளது — ராஜி மீட்டெடுக்கலாம்.", "භාණ්ඩය මකා ඇත. Deleted ලැයිස්තුවේ ඇත — රාජිට නැවත ගත හැක."],
     "Location niruthiyachu. Marubadiyum venumna Start pannunga.": ["Location stopped. Tap Start if you need it again.", "இடம் நிறுத்தப்பட்டது. மீண்டும் தேவைப்பட்டால் Start தட்டவும்.", "ස්ථානය නතර විය. නැවත අවශ්‍ය නම් Start ඔබන්න."]
   };
   const EMP_KEYS = Object.keys(EMP_TEXT).sort((a, b) => b.length - a.length);
@@ -653,8 +656,25 @@
     if (!res.ok) throw new Error((data && (data.message || data.hint)) || ("Error " + res.status));
     return data;
   }
-  const fetchProducts = () =>
-    api("/rest/v1/products?select=*&order=sort_order.asc,created_at.asc");
+  // Deleted list: trashed rows come back only for Raji (RLS
+  // hides them from employees + shop). Split them out so every
+  // live list (categories, bills, tools, stock) stays clean.
+  const isDeletedRow = (row) => !!(row && row.deleted_at);
+  const splitDeleted = (rows, role) => ({
+    live: (rows || []).filter((r) => !isDeletedRow(r)),
+    deleted: role === "admin"
+      ? (rows || []).filter(isDeletedRow)
+          .sort((a, b) => String(b.deleted_at).localeCompare(String(a.deleted_at)))
+      : []
+  });
+  async function fetchProducts() {
+    const rows = await api("/rest/v1/products?select=*&order=sort_order.asc,created_at.asc");
+    const split = splitDeleted(rows, userRole);
+    deletedProducts = split.deleted;
+    return split.live;
+  }
+  if (typeof window !== "undefined")
+    window.JAARA_DELETED = { isDeletedRow, splitDeleted };
 
   // ---------- photo compression + upload ----------
   // Resize to max 1200px and re-encode as JPEG so phone photos
@@ -912,6 +932,7 @@
     return null;
   }
   async function enterAdmin() {
+    deletedProducts = [];
     userRole = await determineRole();
     showAdmin();
     if (!userRole) {
@@ -1146,7 +1167,83 @@
       b.addEventListener("click", () => toggleActive(b.dataset.toggle)));
     list.querySelectorAll("[data-delete]").forEach((b) =>
       b.addEventListener("click", () => deleteProduct(b.dataset.delete)));
+    renderDeletedList();
     if (userRole === "admin") { syncToolProductOptions(); renderStockReport(); }
+  }
+  // ---------- Deleted list (Raji admin ONLY) ----------
+  // Employee delete pannalum product inga dhaan varum, yaar /
+  // eppo delete pannanga-nu theriyum. Employee-ku indha folder
+  // theriyaadhu (RLS-um deleted row-a employee-ku kaatadhu).
+  // Restore / permanent delete Raji mattum dhaan.
+  function deletedWhenText(iso) {
+    const d = new Date(iso || "");
+    if (isNaN(d)) return "";
+    try {
+      return d.toLocaleString("en-GB", { timeZone: "Asia/Colombo",
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "numeric", minute: "2-digit", hour12: true });
+    } catch (e) { return d.toLocaleString(); }
+  }
+  function renderDeletedList() {
+    const box = $("#deleted-list");
+    if (!box) return;
+    if (userRole !== "admin") { box.innerHTML = ""; box.hidden = true; return; }
+    box.hidden = false;
+    const rows = deletedProducts;
+    box.innerHTML =
+      `<details class="admin-folder deleted-folder">
+        <summary><span>\ud83d\udcc1 Deleted list \ud83d\udd91\ufe0f</span><span class="pill${rows.length ? " out" : ""}">${rows.length} deleted</span></summary>
+        <div class="admin-folder-body">
+          <p class="hint">Delete panna product ellaame inga dhaan varum — <strong>employee delete pannalum inga dhaan</strong>, yaar / eppo delete pannanga-nu theriyum. Indha list <strong>unga admin-la mattum</strong> theriyum; employee-kum shop customer-kum theriyaadhu. <strong>Restore</strong> panna product marubadiyum category folder-ku varum. <strong>Permanent delete</strong> panna product-um photo-vum muzhusa poayidum, marubadiyum varaadhu.</p>
+          ${rows.length ? rows.map((row) => {
+            const p = DB.mapRow(row) || { name: { en: row.id }, price: row.price, image: row.image, category: { en: "" } };
+            return `<div class="product">
+              <img src="${esc(p.image || "./assets/icon-192.png")}" alt="" loading="lazy">
+              <div class="grow">
+                <strong>${esc(p.name.en)}</strong>
+                <small>${esc(p.category.en)} \u2022 ${money(p.price)}</small><br>
+                <span class="pill out">Deleted</span><br>
+                <small>Delete pannadhu: <strong>${esc(row.deleted_by || "theriyala")}</strong>${row.deleted_at ? " \u2022 " + esc(deletedWhenText(row.deleted_at)) : ""}</small>
+              </div>
+              <div class="product-actions">
+                <button type="button" class="small" data-restore="${esc(row.id)}">\u21a9\ufe0f Restore</button>
+                <button type="button" class="small danger" data-permanent-delete="${esc(row.id)}">\ud83d\uddd1\ufe0f Permanent delete</button>
+              </div>
+            </div>`;
+          }).join("") : `<p class="hint">Deleted list empty. Delete panna product inga varum.</p>`}
+        </div>
+      </details>`;
+    box.querySelectorAll("[data-restore]").forEach((b) =>
+      b.addEventListener("click", () => restoreProduct(b.dataset.restore)));
+    box.querySelectorAll("[data-permanent-delete]").forEach((b) =>
+      b.addEventListener("click", () => permanentDeleteProduct(b.dataset.permanentDelete)));
+  }
+  async function restoreProduct(id) {
+    if (userRole !== "admin") return;
+    const row = deletedProducts.find((r) => r.id === id);
+    const name = row ? DB.localized(row.name).en : id;
+    if (!window.confirm('"' + name + '" restore pannalama? Product marubadiyum category folder-ku varum.')) return;
+    try {
+      await api("/rest/v1/products?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ deleted_at: null, deleted_by: null })
+      });
+      await refreshList();
+      showMsg("Product restore panniyachu. Category folder-la paarunga.", true);
+    } catch (e) { showMsg(e.message, false); }
+  }
+  async function permanentDeleteProduct(id) {
+    if (userRole !== "admin") return;
+    const row = deletedProducts.find((r) => r.id === id);
+    const name = row ? DB.localized(row.name).en : id;
+    if (!window.confirm('"' + name + '" PERMANENT-a delete pannalama? Product-um photo-vum muzhusa poayidum. Idhu marubadiyum varaadhu.')) return;
+    try {
+      await api("/rest/v1/products?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      await deleteProductPhotos(row);
+      await refreshList();
+      showMsg("Product permanent-a delete panniyachu.", true);
+    } catch (e) { showMsg(e.message, false); }
   }
   async function refreshList() {
     if (userRole === "employee") {
@@ -4577,16 +4674,23 @@
       });
     } catch (e) { /* product row already gone; photo cleanup best-effort */ }
   }
+  // Delete = Deleted list-ku anupuradhu (soft delete). Row-um
+  // photo-vum apdiye irukkum; Raji admin-la mattum theriyum,
+  // restore / permanent delete Raji mattum dhaan. Who/when
+  // database trigger stamp pannum.
   async function deleteProduct(id) {
     const row = products.find((r) => r.id === id);
     const name = row ? DB.localized(row.name).en : id;
-    if (!window.confirm('"' + name + '" delete pannalama? Idhu marubadiyum varaadhu.')) return;
+    if (!window.confirm(empT('"' + name + '" delete pannalama? Deleted list-ku pogum, shop-la theriyaadhu.'))) return;
     try {
-      await api("/rest/v1/products?id=eq." + encodeURIComponent(id), { method: "DELETE" });
-      await deleteProductPhotos(row);
+      await api("/rest/v1/products?id=eq." + encodeURIComponent(id), {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ deleted_at: new Date().toISOString() })
+      });
       if (editingId === id) closeForm();
       await refreshList();
-      showMsg("Product delete panniyachu.", true);
+      showMsg("Product delete panniyachu. Deleted list-la irukku — Raji restore panna mudiyum.", true);
     } catch (e) { showMsg(e.message, false); }
   }
 
@@ -4782,6 +4886,7 @@
       myWorktimeEnabled = false;
       myStaffCoupons = [];
       expenses = []; editingExpenseId = null; visitorStats = null;
+      products = []; deletedProducts = []; renderDeletedList();
       closeForm();
       showLogin();
       showMsg("Logout aayiduchu.", true);
