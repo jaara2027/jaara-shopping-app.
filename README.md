@@ -502,6 +502,28 @@ requires Product Delete permission to trash, and allows
 restore only for admin. Run
 `supabase-deleted-list-migration.sql` BEFORE publishing SW v83.
 
+Seller login (2027-01-01, SW v84): Raji adds a seller login
+email in Sellers, saves, then taps **Invite seller login** —
+the updated `invite-employee` Edge Function (kind:"seller")
+checks the caller is admin, links `sellers.login_email`, rejects
+employee/admin/other-seller email reuse, and emails the seller a
+set-password link. Seller login sees only Products (own live
+products: add/edit/stock/photo/hide, category folders) and
+**My sales** (📁 Sales summary + Recent sales folders:
+today/week/month/all qty + item subtotal, cancelled excluded,
+latest 50 lines). **Commission % and commission amount are
+hidden from the seller** — the `sellers` table stays admin-only
+and `my_seller()` / `my_seller_sales()` RPCs return no
+commission, no notes and no customer details. RLS + triggers:
+seller reads/inserts/updates own live products only, cannot move
+a product to another seller, photo upload allowed, hard delete
+admin-only; seller Delete is soft trash into Raji's Deleted list
+(who/when stamped), restore/permanent admin-only. Remove login
+or mark seller Inactive to revoke access. Seller UI is
+English/தமிழ்/සිංහල with the language selector; Tanglish stays
+full-admin only. Run `supabase-seller-login-migration.sql`
+BEFORE redeploying the Edge Function and publishing SW v84.
+
 Product category folders (2027-01-01, SW v78): admin Products
 list is grouped into thani category folders — Men's Wear,
 Women's Wear, Groceries, Kids Wear, Electronics, Shoes (in

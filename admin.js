@@ -19,7 +19,9 @@
   let editingSellerId = null;
   let editingEmployeeId = null;
   let pendingEmployeePhotoBlob = null;
-  let userRole = null;     // "admin" | "employee" | null (unknown = no access)
+  let userRole = null;     // "admin" | "employee" | "seller" | null
+  let mySeller = null;     // own seller profile (my_seller RPC, no commission)
+  let sellerSales = null;  // own sales (my_seller_sales RPC, no commission)
   // Per-employee permissions (admin toggles per login).
   // Defaults: Orders + Help ON, Products + Bills OFF.
   let myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false };
@@ -326,7 +328,29 @@
     "check pannunga.": ["please check.", "சரிபார்க்கவும்.", "පරීක්ෂා කරන්න."],
     "delete pannalama? Deleted list-ku pogum, shop-la theriyaadhu.": ["delete it? It goes to the Deleted list and will not show in the shop.", "நீக்கலாமா? Deleted பட்டியலுக்குச் செல்லும், கடையில் தெரியாது.", "මකන්නද? Deleted ලැයිස්තුවට යයි, සාප්පුවේ නොපෙනේ."],
     "Product delete panniyachu. Deleted list-la irukku — Raji restore panna mudiyum.": ["Product deleted. It is in the Deleted list — Raji can restore it.", "பொருள் நீக்கப்பட்டது. Deleted பட்டியலில் உள்ளது — ராஜி மீட்டெடுக்கலாம்.", "භාණ්ඩය මකා ඇත. Deleted ලැයිස්තුවේ ඇත — රාජිට නැවත ගත හැක."],
-    "Location niruthiyachu. Marubadiyum venumna Start pannunga.": ["Location stopped. Tap Start if you need it again.", "இடம் நிறுத்தப்பட்டது. மீண்டும் தேவைப்பட்டால் Start தட்டவும்.", "ස්ථානය නතර විය. නැවත අවශ්‍ය නම් Start ඔබන්න."]
+    "Location niruthiyachu. Marubadiyum venumna Start pannunga.": ["Location stopped. Tap Start if you need it again.", "இடம் நிறுத்தப்பட்டது. மீண்டும் தேவைப்பட்டால் Start தட்டவும்.", "ස්ථානය නතර විය. නැවත අවශ්‍ය නම් Start ඔබන්න."],
+    "My sales 📊": ["My sales 📊", "எனது விற்பனை 📊", "මගේ විකුණුම් 📊"],
+    "Unga product vithadhu mattum inga theriyum. Cancel aana order serkaadhu.": ["Only sales of your products are shown here. Cancelled orders are not included.", "உங்கள் பொருட்களின் விற்பனை மட்டுமே இங்கே தெரியும். ரத்து செய்யப்பட்ட ஆர்டர்கள் சேர்க்கப்படாது.", "ඔබේ භාණ්ඩ විකුණුම් පමණක් මෙහි පෙනේ. අවලංගු කළ ඇණවුම් ඇතුළත් නොවේ."],
+    "Refresh sales": ["Refresh sales", "விற்பனையைப் புதுப்பிக்கவும்", "විකුණුම් නැවත පූරණය කරන්න"],
+    "Sales load aagitu irukku…": ["Loading sales…", "விற்பனை ஏற்றப்படுகிறது…", "විකුණුම් පූරණය වෙමින්…"],
+    "Sales summary": ["Sales summary", "விற்பனைச் சுருக்கம்", "විකුණුම් සාරාංශය"],
+    "Recent sales": ["Recent sales", "சமீபத்திய விற்பனை", "මෑත විකුණුම්"],
+    "Innakku": ["Today", "இன்று", "අද"],
+    "Indha vaaram": ["This week", "இந்த வாரம்", "මෙම සතිය"],
+    "Ellaame": ["All time", "எல்லாம்", "සියල්ල"],
+    "order": ["order", "ஆர்டர்", "ඇණවුම"],
+    "piece": ["piece", "துண்டு", "කෑල්ල"],
+    "Innum sales illa. Product vithaa inga theriyum.": ["No sales yet. Sold products will appear here.", "இன்னும் விற்பனை இல்லை. விற்ற பொருட்கள் இங்கே தெரியும்.", "තවම විකුණුම් නැත. විකුණු භාණ්ඩ මෙහි පෙනෙනු ඇත."],
+    "Sales innum set aagala. Raji kitta sollunga.": ["Sales are not set up yet. Please tell Raji.", "விற்பனை இன்னும் அமைக்கப்படவில்லை. ராஜியிடம் சொல்லுங்கள்.", "විකුණුම් තවම සකසා නැත. රාජිට කියන්න."],
+    "Login ok! Unga product + unga sales mattum inga paakalam.": ["Login ok! Only your products and your sales are shown here.", "உள்நுழைவு சரி! உங்கள் பொருட்களும் உங்கள் விற்பனையும் மட்டுமே இங்கே தெரியும்.", "ඇතුළු වීම හරි! ඔබේ භාණ්ඩ සහ ඔබේ විකුණුම් පමණක් මෙහි පෙනේ."],
+    "Password set aayiduchu! Login ok — unga product + unga sales mattum inga paakalam.": ["Password set! Login ok — only your products and your sales are shown here.", "கடவுச்சொல் அமைக்கப்பட்டது! உள்நுழைவு சரி — உங்கள் பொருட்களும் உங்கள் விற்பனையும் மட்டுமே இங்கே தெரியும்.", "මුරපදය සැකසුවා! ඇතුළු වීම හරි — ඔබේ භාණ්ඩ සහ ඔබේ විකුණුම් පමණක් මෙහි පෙනේ."],
+    "Indha folder-la innum product illa. Mela": ["No product in this folder yet. Tap", "இந்தக் கோப்புறையில் இன்னும் பொருள் இல்லை. மேலே", "මෙම ෆෝල්ඩරයේ තවම භාණ්ඩ නැත. ඉහත"],
+    "tap panni add pannunga — category automatic-a": ["to add — the category is automatically", "தட்டி சேர்க்கவும் — வகை தானாக", "ඔබා එක් කරන්න — වර්ගය ස්වයංක්‍රීයව"],
+    "select aagum.": ["selected.", "தேர்ந்தெடுக்கப்படும்.", "තෝරාගනු ලැබේ."],
+    "Shop-la irukku": ["In shop", "கடையில் உள்ளது", "සාප්පුවේ ඇත"],
+    "mattum": ["only", "மட்டும்", "පමණි"],
+    "Product hide panniyachu. Shop-la theriyaadhu.": ["Product hidden. It will not show in the shop.", "பொருள் மறைக்கப்பட்டது. கடையில் தெரியாது.", "භාණ්ඩය සඟවා ඇත. සාප්පුවේ නොපෙනේ."],
+    "Product shop-la kaattiyachu.": ["Product is now shown in the shop.", "பொருள் இப்போது கடையில் தெரியும்.", "භාණ්ඩය දැන් සාප්පුවේ පෙනේ."]
   };
   const EMP_KEYS = Object.keys(EMP_TEXT).sort((a, b) => b.length - a.length);
   const empT = (text) => {
@@ -425,6 +449,8 @@
       { heading: "Work time report" },
       { heading: "Employee GPS" },
       { heading: "Employee login" } ] },
+    { card: "#seller-sales-card", folders: [
+      { title: "Sales summary", start: "#seller-sales-body" } ] },
     { card: "#sellers-card", folders: [
       { title: "Seller add / edit pannunga", start: "#seller-form" },
       { title: "Seller list", start: "#refresh-sellers-btn", up: 1 } ] },
@@ -887,6 +913,7 @@
     $("#set-password-card").hidden = true;
     $("#admin-area").hidden = false;
     const roleLabel = userRole === "admin" ? " (full admin)"
+      : userRole === "seller" ? " (seller" + (mySeller && mySeller.name ? " — " + mySeller.name : "") + ")"
       : userRole === "employee"
         ? " (employee — " + (staffPermLabel(myPerms) || "permission illa") + ")" : "";
     $("#who").textContent = session && session.email
@@ -903,7 +930,12 @@
     try {
       if ((await api("/rest/v1/rpc/is_admin", { method: "POST", body: "{}" })) === true)
         return "admin";
-    } catch (e) { /* fall through to staff check */ }
+    } catch (e) { /* fall through to seller/staff check */ }
+    mySeller = null;
+    try {
+      const own = await api("/rest/v1/rpc/my_seller", { method: "POST", body: "{}" });
+      if (own && own.id) { mySeller = own; return "seller"; }
+    } catch (e) { /* seller login not migrated yet */ }
     try {
       if ((await api("/rest/v1/rpc/is_staff", { method: "POST", body: "{}" })) === true) {
         // Per-employee switches (admin-controlled). Missing
@@ -932,7 +964,7 @@
     return null;
   }
   async function enterAdmin() {
-    deletedProducts = [];
+    deletedProducts = []; sellerSales = null;
     userRole = await determineRole();
     showAdmin();
     if (!userRole) {
@@ -947,6 +979,7 @@
   // One section at a time so the phone page stays short. All data
   // still loads on login regardless of the selected tab.
   const ADMIN_TABS = ["products", "reviews", "coupons", "bills", "orders", "help", "employees", "sellers", "tools", "settings"];
+  const SELLER_TABS = ["products", "seller-sales"];
   const TAB_KEY = "jaara-admin-tab";
   let currentTab = "products";
   let formOpen = false;
@@ -977,6 +1010,7 @@
     return PERM_DEFS.filter((d) => perms[d.key]).map((d) => d.label).join(" + ");
   };
   const tabsForRole = (role, perms) => role === "admin" ? ADMIN_TABS.slice()
+    : role === "seller" ? SELLER_TABS.slice()
     : role === "employee"
       ? PERM_DEFS.filter((d) => d.tab && cleanPerms(perms === true ? { can_products: true } : perms)[d.key])
           .map((d) => d.tab) : [];
@@ -992,7 +1026,7 @@
       orders: (Array.isArray(billRows) ? billRows : []).filter((b) => b && cleanOrderStatus(b.status) === "new").length
     };
   }
-  window.JAARA_ADMIN_TABS = { ADMIN_TABS, EMPLOYEE_TABS, EMPLOYEE_PRODUCT_TABS, cleanAdminTab,
+  window.JAARA_ADMIN_TABS = { ADMIN_TABS, SELLER_TABS, EMPLOYEE_TABS, EMPLOYEE_PRODUCT_TABS, cleanAdminTab,
     tabsForRole, cleanTabForRole, tabBadges, TAB_KEY, PERM_DEFS, cleanPerms, staffPermLabel };
   function updateTabBadges() {
     const counts = tabBadges(reviews, helpMessages, typeof bills !== "undefined" ? bills : []);
@@ -1038,18 +1072,19 @@
     $("#admin-tabs").hidden = !allowed.length;
     $("#no-access-card").hidden = allowed.length > 0;
     const employee = userRole === "employee";
+    const seller = userRole === "seller";
     $("#my-work-card").hidden = !(employee && myWorktimeEnabled);
     $("#my-salary-card").hidden = !employee;
     $("#my-id-card").hidden = !employee;
     $("#my-leave-card").hidden = !employee;
     $("#my-discount-card").hidden = !employee;
-    $("#sales-report").hidden = employee;
-    $("#top-products").hidden = employee;
+    $("#sales-report").hidden = employee || seller;
+    $("#top-products").hidden = employee || seller;
     $("#orders-title").textContent = employee ? "Orders 📦" : "Orders & sales 📊";
     // Seller/commission is Raji-only: hide the seller picker from
     // employees (DB trigger also blocks seller_id changes).
     ["#f-seller-label", "#f-seller", "#f-seller-hint"].forEach((sel) => {
-      const el = $(sel); if (el) el.hidden = employee;
+      const el = $(sel); if (el) el.hidden = employee || seller;
     });
     updateEmployeeFolders();
   }
@@ -1121,7 +1156,7 @@
         <div class="product-actions">
           <button type="button" class="small" data-edit="${esc(row.id)}">Edit</button>
           <button type="button" class="small" data-toggle="${esc(row.id)}">${row.active ? "Hide" : "Show"}</button>
-          ${userRole === "admin" || (myPerms.products && myPerms.deleteProducts) ? `<button type="button" class="small danger" data-delete="${esc(row.id)}">Delete</button>` : ""}
+          ${userRole === "admin" || userRole === "seller" || (myPerms.products && myPerms.deleteProducts) ? `<button type="button" class="small danger" data-delete="${esc(row.id)}">Delete</button>` : ""}
         </div>
       </div>`;
   }
@@ -1246,6 +1281,12 @@
     } catch (e) { showMsg(e.message, false); }
   }
   async function refreshList() {
+    if (userRole === "seller") {
+      try { products = await fetchProducts(); } catch (e) { products = []; }
+      renderList();
+      await refreshSellerSales();
+      return;
+    }
     if (userRole === "employee") {
       // Only permitted sections + own work time + own discount.
       // Never fetch salary/sales/coupons/etc. for an employee.
@@ -1807,6 +1848,7 @@
       name: String(v.name || "").trim().slice(0, 80),
       phone: String(v.phone || "").trim().slice(0, 20),
       commission_percent: pct === null ? 0 : pct,
+      login_email: String(v.login_email || "").trim().toLowerCase().slice(0, 120) || null,
       active: v.active !== false,
       notes: String(v.notes || "").trim().slice(0, 500)
     };
@@ -1820,6 +1862,9 @@
     const raw = String(v.commission_percent == null ? "" : v.commission_percent).trim();
     if (raw !== "" && cleanCommissionPercent(raw) === null)
       return "Commission % 0–100 kulla podunga (e.g. 10), illa empty vidunga.";
+    const loginEmail = String(v.login_email || "").trim().toLowerCase();
+    if (loginEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginEmail))
+      return "Seller login email sariya podunga, illa empty vidunga.";
     return "";
   }
   const sortSellers = (list) => [...(Array.isArray(list) ? list : [])].sort((a, b) => {
@@ -1905,6 +1950,64 @@
   window.JAARA_ADMIN_SELLERS = { cleanCommissionPercent, cleanSellerInput,
     sellerError, sortSellers, sellerById, sellerSnapshotForProduct,
     commissionFor, sellerGroupsForItems, sellerBillSummary };
+  // Seller own sales: RPC returns qty + item subtotal only.
+  // Commission and customer details never reach this page.
+  const cleanSellerSales = (v) => {
+    const one = (x) => ({ orders: Math.max(0, Math.round(Number(x && x.orders) || 0)),
+      qty: Math.max(0, Math.round(Number(x && x.qty) || 0)),
+      total: Math.max(0, Math.round(Number(x && x.total) || 0)) });
+    return { today: one(v && v.today), week: one(v && v.week),
+      month: one(v && v.month), all: one(v && v.all),
+      recent: (Array.isArray(v && v.recent) ? v.recent : []).slice(0, 50).map((r) => ({
+        billNo: String((r && r.bill_no) || "").slice(0, 40),
+        status: cleanOrderStatus(r && r.status),
+        createdAt: String((r && r.created_at) || ""),
+        name: String((r && r.name) || "Product").slice(0, 120),
+        qty: Math.max(1, Math.round(Number(r && r.qty) || 1)),
+        price: Math.max(0, Math.round(Number(r && r.price) || 0)),
+        lineTotal: Math.max(0, Math.round(Number(r && r.line_total) || 0)) })) };
+  };
+  function renderSellerSales() {
+    const box = $("#seller-sales-body"); if (!box) return;
+    if (userRole !== "seller") { box.innerHTML = ""; return; }
+    if (!sellerSales) {
+      box.innerHTML = '<p class="hint">Sales innum set aagala. Raji kitta sollunga.</p>';
+      return;
+    }
+    const v = cleanSellerSales(sellerSales);
+    const line = (label, x) =>
+      `<p class="hint" style="font-size:16px;color:var(--ink)"><strong>${esc(label)}:</strong> ${esc(money(x.total))} • ${x.orders} order • ${x.qty} piece</p>`;
+    box.innerHTML =
+      `<details class="admin-folder" open><summary><span>📁 Sales summary</span><span class="pill">${esc(money(v.all.total))}</span></summary>
+        <div class="admin-folder-body">
+          ${line("Innakku", v.today)}${line("Indha vaaram", v.week)}
+          ${line("Indha maasam", v.month)}${line("Ellaame", v.all)}
+        </div></details>
+       <details class="admin-folder"><summary><span>📁 Recent sales</span><span class="pill">${v.recent.length}</span></summary>
+        <div class="admin-folder-body">
+          ${v.recent.length ? v.recent.map((r) =>
+            `<div class="review"><strong>${esc(r.name)}</strong><br>
+             <small>${esc(r.billNo)}${r.createdAt ? " • " + esc(deletedWhenText(r.createdAt)) : ""} • ${esc(r.status)}</small><br>
+             <small>${r.qty} × ${esc(money(r.price))} = <strong>${esc(money(r.lineTotal))}</strong></small></div>`).join("")
+            : '<p class="hint">Innum sales illa. Product vithaa inga theriyum.</p>'}
+        </div></details>`;
+    box.querySelectorAll(".admin-folder").forEach((folder) =>
+      folder.addEventListener("toggle", () => {
+        if (!folder.open) return;
+        box.querySelectorAll(".admin-folder[open]").forEach((other) => {
+          if (other !== folder) other.open = false;
+        });
+      }));
+    applyEmployeeLanguage();
+  }
+  async function refreshSellerSales() {
+    if (userRole !== "seller") return;
+    try {
+      sellerSales = await api("/rest/v1/rpc/my_seller_sales", { method: "POST", body: "{}" });
+    } catch (e) { sellerSales = null; }
+    renderSellerSales();
+  }
+  window.JAARA_SELLER_SALES = { cleanSellerSales };
   function syncSellerOptions(selectedId) {
     const sel = $("#f-seller");
     if (!sel) return;
@@ -1933,12 +2036,15 @@
       <div class="review">
         <strong>${esc(s.name)}</strong>
         <span class="pill ${s.active !== false ? "live" : "off"}">${s.active !== false ? "Active" : "Inactive"}</span>
-        <span class="pill">Commission ${esc(cleanCommissionPercent(s.commission_percent) || 0)}%</span><br>
+        <span class="pill">Commission ${esc(cleanCommissionPercent(s.commission_percent) || 0)}%</span>
+        ${s.login_email ? `<span class="pill live">Login: ${esc(s.login_email)}</span>` : '<span class="pill off">Login illa</span>'}<br>
         <small>${esc(s.phone || "")}${s.phone ? " • " : ""}${productCount} product${productCount === 1 ? "" : "s"}${due ? " • Vithadhu " + money(due.subtotal) + " • JAARA commission " + money(due.commissionDue) + " (" + due.orders + " order" + (due.orders === 1 ? "" : "s") + ", cancelled illa)" : ""}</small>
         ${s.notes ? `<p>${esc(s.notes)}</p>` : ""}
         <div class="top-actions">
           ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
           <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
+          <button type="button" class="small" data-seller-invite="${esc(s.id)}">Invite seller login</button>
+          ${s.login_email ? `<button type="button" class="small danger" data-seller-remove-login="${esc(s.id)}">Remove login</button>` : ""}
           <button type="button" class="small" data-seller-edit="${esc(s.id)}">Edit</button>
           <button type="button" class="small" data-seller-toggle="${esc(s.id)}">${s.active !== false ? "Inactive mark" : "Active mark"}</button>
           <button type="button" class="small danger" data-seller-delete="${esc(s.id)}">Delete</button>
@@ -1946,6 +2052,10 @@
       </div>`;
     }).join("")
       : '<p class="hint">Innum seller add pannala. Vera kadai product vikka, mela form-la seller name + commission % podunga, Save seller tap pannunga.</p>';
+    listEl.querySelectorAll("[data-seller-invite]").forEach((b) =>
+      b.addEventListener("click", () => inviteSellerLogin(b.dataset.sellerInvite)));
+    listEl.querySelectorAll("[data-seller-remove-login]").forEach((b) =>
+      b.addEventListener("click", () => removeSellerLogin(b.dataset.sellerRemoveLogin)));
     listEl.querySelectorAll("[data-seller-edit]").forEach((b) =>
       b.addEventListener("click", () => editSeller(b.dataset.sellerEdit)));
     listEl.querySelectorAll("[data-seller-toggle]").forEach((b) =>
@@ -1972,7 +2082,7 @@
   }
   function resetSellerForm() {
     editingSellerId = null;
-    ["#seller-name", "#seller-phone", "#seller-commission", "#seller-notes"]
+    ["#seller-name", "#seller-phone", "#seller-commission", "#seller-login-email", "#seller-notes"]
       .forEach((sel) => { $(sel).value = ""; });
     $("#seller-active").checked = true;
     $("#seller-save-btn").textContent = "Save seller";
@@ -1986,6 +2096,7 @@
     $("#seller-phone").value = s.phone || "";
     $("#seller-commission").value =
       s.commission_percent == null ? "" : s.commission_percent;
+    $("#seller-login-email").value = s.login_email || "";
     $("#seller-notes").value = s.notes || "";
     $("#seller-active").checked = s.active !== false;
     $("#seller-save-btn").textContent = "Update seller";
@@ -1997,10 +2108,14 @@
     const input = {
       name: $("#seller-name").value, phone: $("#seller-phone").value,
       commission_percent: $("#seller-commission").value,
+      login_email: $("#seller-login-email").value,
       notes: $("#seller-notes").value, active: $("#seller-active").checked
     };
     const error = sellerError(input);
     if (error) { showMsg(error, false); return; }
+    if (!confirmEmailTypo(input.login_email)) {
+      showMsg(emailTypoWarning(input.login_email), false); return;
+    }
     if (!confirmWarnings([phoneWarning(input.phone)])) {
       showMsg(phoneWarning(input.phone), false); return;
     }
@@ -2034,6 +2149,49 @@
       showMsg(s.active !== false
         ? s.name + " inactive mark panniyachu."
         : s.name + " active mark panniyachu.", true);
+    } catch (err) { showMsg(err.message, false); }
+  }
+  async function inviteSellerLogin(id) {
+    const s = sellers.find((x) => String(x.id) === String(id));
+    if (!s) return;
+    const email = String(s.login_email || "").trim().toLowerCase();
+    if (!email) {
+      showMsg("Mudhal-la seller Edit panni login email podunga, Save seller pannunga. Apram Invite seller login tap pannunga.", false);
+      editSeller(id); return;
+    }
+    if (s.active === false) {
+      showMsg("Seller inactive irukku. Mudhal-la Active mark pannunga, apram invite pannunga.", false); return;
+    }
+    if (!confirmEmailTypo(email)) { showMsg(emailTypoWarning(email), false); return; }
+    try {
+      if (!(await ensureFreshSession())) throw new Error("Session mudinjiduchu — marubadiyum login pannunga.");
+      const res = await fetch(DB.baseUrl() + "/functions/v1/invite-employee", {
+        method: "POST",
+        headers: { apikey: cfg.anonKey,
+          Authorization: "Bearer " + session.access_token,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({ email, kind: "seller", seller_id: s.id })
+      });
+      const data = await res.json().catch(() => null);
+      const outcome = inviteOutcome(res.status, data, email);
+      if (outcome.kind === "fallback")
+        throw new Error("Seller invitation innum set aagala. Muse kitta sollunga — Edge Function update pannanum.");
+      await refreshSellers();
+      showMsg(outcome.kind === "error" ? outcome.message
+        : s.name + " seller login ready! Invitation email poayiduchu — seller password set panni login pannuvanga. Commission seller-ku theriyaadhu.",
+        outcome.kind !== "error");
+    } catch (err) { showMsg(err.message, false); }
+  }
+  async function removeSellerLogin(id) {
+    const s = sellers.find((x) => String(x.id) === String(id));
+    if (!s || !window.confirm(s.name + " seller login remove pannalama? Avanga marubadiyum login panna mudiyaadhu. Products apdiye irukkum.")) return;
+    try {
+      await api("/rest/v1/sellers?id=eq." + encodeURIComponent(id), {
+        method: "PATCH", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ login_email: null })
+      });
+      await refreshSellers();
+      showMsg(s.name + " seller login remove panniyachu.", true);
     } catch (err) { showMsg(err.message, false); }
   }
   async function deleteSeller(id) {
@@ -4603,6 +4761,7 @@
       // (new employee product = JAARA own). DB trigger enforces.
       sellerId: userRole === "admin"
         ? ($("#f-seller") ? $("#f-seller").value : "")
+        : userRole === "seller" ? (mySeller ? mySeller.id : "")
         : (existing ? (existing.seller_id || "") : ""),
       description: {
         en: $("#f-desc").value.trim(),
@@ -4825,6 +4984,10 @@
     });
     $("#order-filter").addEventListener("change", renderOrders);
     $("#cancel-btn").addEventListener("click", closeForm);
+    { const b = $("#refresh-seller-sales-btn");
+      if (b) b.addEventListener("click", async () => {
+        await refreshSellerSales(); showMsg("Sales refresh aayiduchu.", true);
+      }); }
     $("#refresh-btn").addEventListener("click", async () => {
       try { await refreshList(); showMsg("List refresh aayiduchu.", true); }
       catch (e) { showMsg(e.message, false); }
@@ -4881,7 +5044,7 @@
       stopGps();
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
       saveSession(null);
-      userRole = null;
+      userRole = null; mySeller = null; sellerSales = null;
       myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false };
       myWorktimeEnabled = false;
       myStaffCoupons = [];
@@ -4902,7 +5065,9 @@
         saveSession(sessionFrom(data, email));
         $("#login-password").value = "";
         if (await enterAdmin()) {
-          showMsg(userRole === "employee"
+          showMsg(userRole === "seller"
+            ? "Login ok! Unga product + unga sales mattum inga paakalam."
+            : userRole === "employee"
             ? "Login ok! " + (staffPermLabel(myPerms) || "Permission illa") + " inga paakalam."
             : "Login ok! Products inga edit pannalam.", true);
         }
@@ -4981,7 +5146,9 @@
         clearHashFromUrl();
         try {
           if (await enterAdmin()) {
-            showMsg(userRole === "employee"
+            showMsg(userRole === "seller"
+              ? "Password set aayiduchu! Login ok — unga product + unga sales mattum inga paakalam."
+              : userRole === "employee"
               ? "Password set aayiduchu! Login ok — " + (staffPermLabel(myPerms) || "Permission illa") + " inga paakalam."
               : "Password set aayiduchu! Login ok — products inga edit pannalam.", true);
           }
