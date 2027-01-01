@@ -996,3 +996,10 @@ link ready to send (employee/seller: login email + own
 password; shop: shop phone number + own password). No
 password is ever put in the message; the sender still taps
 Send. No SQL.
+SMS login link (2027-01-01, SW v90): the same employee,
+seller and Shop QR shop lists also show a **📩 SMS login
+link** button beside the WhatsApp one, for people without
+WhatsApp. Tapping it opens the phone SMS app to that number
+with the same `jaara.lk/admin.html` login message ready; the
+sender still taps Send, and no password is ever put in the
+message. No SQL.

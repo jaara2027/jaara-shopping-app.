@@ -2303,6 +2303,6 @@
   recordVisitorOnce();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     let swReloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded||!navigator.serviceWorker.controller)return; try{if(sessionStorage.getItem("jaara-sw-v73"))return;sessionStorage.setItem("jaara-sw-v73","1");}catch(e){} swReloaded=true; location.reload();});
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=89").then(r=>r.update()).catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=90").then(r=>r.update()).catch(() => {}));
   }
 })();
