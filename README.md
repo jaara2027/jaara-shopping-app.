@@ -476,6 +476,21 @@ heading/anchor to `ADMIN_FOLDER_GROUPS`, or wrap it directly in
 <div class="admin-folder-body">…</div></details>` in admin.html.
 Never leave a long section flat. No SQL needed for folders.
 
+Product category folders (2027-01-01, SW v78): admin Products
+list is grouped into thani category folders — Men's Wear,
+Women's Wear, Groceries, Kids Wear, Electronics, Shoes (in
+that order, each with a product count pill; any other category
+such as Dresses gets its own folder after them, so no product
+is hidden). Existing products are grouped by their saved
+category. Each folder has "+ Add product — <category>" which
+opens the same product form with that category preselected;
+the top "+ New product" button still defaults to Women's Wear.
+Editing a product and changing its Category moves it to the
+new folder, and after save that folder opens so Raji sees it.
+First folder with products starts open; opening one category
+folder closes the others. Phone product cards wrap so the full
+product name shows (no "Men..." truncation). No SQL needed.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current

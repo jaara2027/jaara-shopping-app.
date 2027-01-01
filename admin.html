@@ -112,6 +112,16 @@
   .admin-folder>summary:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
   .admin-folder-body{padding:4px 14px 14px}
   .admin-folder-body>h2:first-child,.admin-folder-body>h3:first-child{margin-top:10px}
+  /* Product category folders + phone card layout (name full-a theriyum) */
+  .category-folder>summary .pill{margin-left:auto}
+  .product-actions{display:flex;gap:8px;flex-wrap:wrap}
+  @media (max-width:560px){
+    .product{flex-wrap:wrap;align-items:flex-start}
+    .product .grow{flex:1 1 calc(100% - 72px)}
+    .product strong{white-space:normal;overflow:visible;text-overflow:clip}
+    .product-actions{flex:1 1 100%}
+    .product-actions button{flex:1}
+  }
 </style>
 </head>
 <body>
@@ -242,6 +252,7 @@
         <button type="button" class="small" id="new-btn">+ New product</button>
         <button type="button" class="small" id="refresh-btn">Refresh list</button>
       </div>
+      <p class="hint">Ovvoru category-kum <strong>thani 📁 folder</strong>: Men's Wear, Women's Wear, Groceries, Kids Wear, Electronics, Shoes. Folder open panni <strong>+ Add product</strong> tap panna andha category automatic-a select aagum. Edit-la category maathina product pudhu folder-ku maaridum.</p>
       <p class="low-stock-warning" id="low-stock-warning" hidden></p>
       <div id="product-list"></div>
     </section>
@@ -787,7 +798,7 @@
     </section>
   </div>
 </main>
-<script src="./supabase-config.js?v=77"></script>
-<script src="./admin.js?v=77"></script>
+<script src="./supabase-config.js?v=78"></script>
+<script src="./admin.js?v=78"></script>
 </body>
 </html>

@@ -221,8 +221,9 @@
   // so every id, form and listener is preserved. First folder in
   // each tab starts open; opening one closes its tab-mates.
   const ADMIN_FOLDER_GROUPS = [
-    { card: "#products-card", folders: [
-      { title: "Product list", start: "#low-stock-warning" } ] },
+    // Products card: category folders are rendered by renderList()
+    // (Men's / Women's / Groceries / Kids / Electronics / Shoes),
+    // so no outer "Product list" folder here.
     { card: "#reviews-card", folders: [
       { title: "Review list", start: "#refresh-reviews-btn", up: 1 } ] },
     { card: "#coupons-card", folders: [
@@ -813,6 +814,60 @@
   }
   if (typeof window !== "undefined")
     window.JAARA_LOW_STOCK = { LOW_STOCK_MAX, isLowStock };
+  // ---------- product category folders ----------
+  // Raji: Men's upload Men's folder, Women's upload Women's
+  // folder — thani thani folder, easy + seera irukkum. Folder
+  // ulla "+ Add product" tap panna andha category form-la
+  // preselect aagum. Edit-la category maathina product pudhu
+  // folder-ku maaridum (save apram andha folder open aagum).
+  const PRODUCT_CATEGORY_FOLDERS = ["Men's Wear", "Women's Wear",
+    "Groceries", "Kids Wear", "Electronics", "Shoes"];
+  let openCategoryFolder = null; // null = first folder with products
+  function categoryFolderFor(row) {
+    const p = DB.mapRow(row);
+    const raw = String((p && p.category && p.category.en) || "").trim();
+    const known = PRODUCT_CATEGORY_FOLDERS.find((c) =>
+      c.toLowerCase() === raw.toLowerCase());
+    if (known) return known;
+    const dbKnown = (DB.CATEGORIES || []).find((c) =>
+      c.en.toLowerCase() === raw.toLowerCase());
+    return dbKnown ? dbKnown.en : (raw || "Other");
+  }
+  function groupProductsByCategory(list) {
+    const groups = new Map(PRODUCT_CATEGORY_FOLDERS.map((c) => [c, []]));
+    (list || []).forEach((row) => {
+      const cat = categoryFolderFor(row);
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(row);
+    });
+    return [...groups.entries()].map(([category, rows]) =>
+      ({ category, rows, count: rows.length }));
+  }
+  if (typeof window !== "undefined")
+    window.JAARA_CATEGORY_FOLDERS = { PRODUCT_CATEGORY_FOLDERS,
+      categoryFolderFor, groupProductsByCategory };
+  function productCardHtml(row) {
+    const p = DB.mapRow(row) || { name: { en: row.id }, price: row.price, image: row.image, category: { en: "" } };
+    return `<div class="product">
+        <img src="${esc(p.image || "./assets/icon-192.png")}" alt="" loading="lazy">
+        <div class="grow">
+          <strong>${esc(p.name.en)}</strong>
+          <small>${esc(p.category.en)} \u2022 ${money(p.price)} \u2022 sort ${esc(row.sort_order)}</small><br>
+          <span class="pill${row.active ? "" : " off"}">${row.active ? "Shop-la irukku" : "Hidden"}</span>
+          ${row.is_new ? '<span class="pill">NEW</span>' : ""}
+          ${p.stock === 0 ? '<span class="pill out">Out of stock</span>'
+            : isLowStock(p.stock) ? `<span class="pill low">\u26a0\ufe0f Low stock: ${esc(p.stock)} mattum</span>`
+            : p.stock !== null && p.stock !== undefined ? `<span class="pill stock">Stock: ${esc(p.stock)}</span>` : ""}
+          ${DB.discountPercent && DB.discountPercent(p) ? `<span class="pill discount">-${DB.discountPercent(p)}% (${money(p.oldPrice)})</span>` : ""}
+          ${userRole === "admin" && sellerNameFor(row.seller_id) ? `<span class="pill">\ud83c\udfea ${esc(sellerNameFor(row.seller_id))}</span>` : ""}
+        </div>
+        <div class="product-actions">
+          <button type="button" class="small" data-edit="${esc(row.id)}">Edit</button>
+          <button type="button" class="small" data-toggle="${esc(row.id)}">${row.active ? "Hide" : "Show"}</button>
+          ${userRole === "admin" || (myPerms.products && myPerms.deleteProducts) ? `<button type="button" class="small danger" data-delete="${esc(row.id)}">Delete</button>` : ""}
+        </div>
+      </div>`;
+  }
   function renderList() {
     $("#product-count").textContent = products.length + " products";
     const lowN = lowStockCount(products);
@@ -820,36 +875,40 @@
     if (lowEl) {
       lowEl.hidden = lowN === 0;
       lowEl.textContent = lowN
-        ? `⚠️ Low stock: ${lowN} product${lowN === 1 ? "" : "s"}-la stock ${LOW_STOCK_MAX} illa kammi irukku — keezha red pill paarunga, stock add pannunga.`
+        ? `\u26a0\ufe0f Low stock: ${lowN} product${lowN === 1 ? "" : "s"}-la stock ${LOW_STOCK_MAX} illa kammi irukku \u2014 keezha red pill paarunga, stock add pannunga.`
         : "";
     }
-    $("#product-list").innerHTML = products.length ? products.map((row) => {
-      const p = DB.mapRow(row) || { name: { en: row.id }, price: row.price, image: row.image, category: { en: "" } };
-      return `<div class="product">
-        <img src="${esc(p.image || "./assets/icon-192.png")}" alt="" loading="lazy">
-        <div class="grow">
-          <strong>${esc(p.name.en)}</strong>
-          <small>${esc(p.category.en)} • ${money(p.price)} • sort ${esc(row.sort_order)}</small><br>
-          <span class="pill${row.active ? "" : " off"}">${row.active ? "Shop-la irukku" : "Hidden"}</span>
-          ${row.is_new ? '<span class="pill">NEW</span>' : ""}
-          ${p.stock === 0 ? '<span class="pill out">Out of stock</span>'
-            : isLowStock(p.stock) ? `<span class="pill low">⚠️ Low stock: ${esc(p.stock)} mattum</span>`
-            : p.stock !== null && p.stock !== undefined ? `<span class="pill stock">Stock: ${esc(p.stock)}</span>` : ""}
-          ${DB.discountPercent && DB.discountPercent(p) ? `<span class="pill discount">-${DB.discountPercent(p)}% (${money(p.oldPrice)})</span>` : ""}
-          ${userRole === "admin" && sellerNameFor(row.seller_id) ? `<span class="pill">🏪 ${esc(sellerNameFor(row.seller_id))}</span>` : ""}
+    const groups = groupProductsByCategory(products);
+    if (!openCategoryFolder ||
+        !groups.some((g) => g.category === openCategoryFolder)) {
+      const first = groups.find((g) => g.count > 0) || groups[0];
+      openCategoryFolder = first ? first.category : null;
+    }
+    $("#product-list").innerHTML = groups.map((g) =>
+      `<details class="admin-folder category-folder" data-category="${esc(g.category)}"${g.category === openCategoryFolder ? " open" : ""}>
+        <summary><span>\ud83d\udcc1 ${esc(g.category)}</span><span class="pill">${g.count} product${g.count === 1 ? "" : "s"}</span></summary>
+        <div class="admin-folder-body">
+          <div class="top-actions"><button type="button" class="small" data-add-category="${esc(g.category)}">+ Add product \u2014 ${esc(g.category)}</button></div>
+          ${g.rows.length ? g.rows.map(productCardHtml).join("")
+            : `<p class="hint">Indha folder-la innum product illa. Mela <strong>+ Add product</strong> tap panni add pannunga \u2014 category automatic-a ${esc(g.category)} select aagum.</p>`}
         </div>
-        <div>
-          <button type="button" class="small" data-edit="${esc(row.id)}">Edit</button>
-          <button type="button" class="small" data-toggle="${esc(row.id)}">${row.active ? "Hide" : "Show"}</button>
-          ${userRole === "admin" || (myPerms.products && myPerms.deleteProducts) ? `<button type="button" class="small danger" data-delete="${esc(row.id)}">Delete</button>` : ""}
-        </div>
-      </div>`;
-    }).join("") : '<p class="hint">Products illa. "+ New product" tap pannunga.</p>';
-    $("#product-list").querySelectorAll("[data-edit]").forEach((b) =>
+      </details>`).join("");
+    const list = $("#product-list");
+    list.querySelectorAll(".category-folder").forEach((folder) =>
+      folder.addEventListener("toggle", () => {
+        if (!folder.open) return;
+        openCategoryFolder = folder.dataset.category;
+        list.querySelectorAll(".category-folder[open]").forEach((other) => {
+          if (other !== folder) other.open = false;
+        });
+      }));
+    list.querySelectorAll("[data-add-category]").forEach((b) =>
+      b.addEventListener("click", () => openForm(null, b.dataset.addCategory)));
+    list.querySelectorAll("[data-edit]").forEach((b) =>
       b.addEventListener("click", () => openForm(b.dataset.edit)));
-    $("#product-list").querySelectorAll("[data-toggle]").forEach((b) =>
+    list.querySelectorAll("[data-toggle]").forEach((b) =>
       b.addEventListener("click", () => toggleActive(b.dataset.toggle)));
-    $("#product-list").querySelectorAll("[data-delete]").forEach((b) =>
+    list.querySelectorAll("[data-delete]").forEach((b) =>
       b.addEventListener("click", () => deleteProduct(b.dataset.delete)));
     if (userRole === "admin") { syncToolProductOptions(); renderStockReport(); }
   }
@@ -3607,19 +3666,23 @@
         : "+ Add extra photo (" + count + "/" + MAX_GALLERY + ")";
     }
   }
-  function openForm(id) {
+  function openForm(id, presetCategory) {
     clearMsg();
     editingId = id || null;
     const row = id ? products.find((r) => r.id === id) : null;
     const p = row ? DB.mapRow(row) : null;
-    $("#form-title").textContent = row ? "Edit product" : "New product";
+    $("#form-title").textContent = row ? "Edit product"
+      : "New product" + (presetCategory ? " \u2014 " + presetCategory : "");
     $("#f-name").value = p ? p.name.en : "";
     $("#f-name-ta").value = p && p.name.ta !== p.name.en ? p.name.ta : "";
     $("#f-name-si").value = p && p.name.si !== p.name.en ? p.name.si : "";
     $("#f-price").value = p ? p.price : "";
     $("#f-old-price").value = p && p.oldPrice ? p.oldPrice : "";
     $("#f-stock").value = p && p.stock !== null && p.stock !== undefined ? p.stock : "";
-    $("#f-category").value = p ? p.category.en : "Women's Wear";
+    $("#f-category").value = p ? p.category.en
+      : (PRODUCT_CATEGORY_FOLDERS.includes(presetCategory) ||
+         (DB.CATEGORIES || []).some((c) => c.en === presetCategory)
+         ? presetCategory : "Women's Wear");
     syncSellerOptions(row ? (row.seller_id || "") : "");
     $("#f-desc").value = p ? p.description.en : "";
     $("#f-desc-ta").value = p && p.description.ta !== p.description.en ? p.description.ta : "";
@@ -4081,9 +4144,10 @@
             body: JSON.stringify(row)
           });
         }
+        openCategoryFolder = $("#f-category").value;
         closeForm();
         await refreshList();
-        showMsg("Save aayiduchu! Shop refresh panna pudhu product theriyum.", true);
+        showMsg("Save aayiduchu! " + openCategoryFolder + " folder-la product irukku. Shop refresh panna theriyum.", true);
       } catch (err) { showMsg(err.message, false); }
       finally {
         $("#save-btn").disabled = false;
