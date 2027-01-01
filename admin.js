@@ -376,7 +376,8 @@
     "My commission 💰": ["My commission 💰", "எனது கமிஷன் 💰", "මගේ කොමිස් 💰"],
     "Commission load aagitu irukku…": ["Loading commission…", "கமிஷன் ஏற்றப்படுகிறது…", "කොමිස් පූරණය වෙමින්…"],
     "Email / Phone number": ["Email / Phone number", "மின்னஞ்சல் / தொலைபேசி எண்", "විද්‍යුත් තැපෑල / දුරකථන අංකය"],
-    "Email illa shop phone number (07x)": ["Email or shop phone number (07x)", "மின்னஞ்சல் அல்லது கடை தொலைபேசி எண் (07x)", "විද්‍යුත් තැපෑල හෝ සාප්පු දුරකථන අංකය (07x)"],
+    "Email illa phone number (07x)": ["Email or phone number (07x)", "மின்னஞ்சல் அல்லது தொலைபேசி எண் (07x)", "විද්‍යුත් තැපෑල හෝ දුරකථන අංකය (07x)"],
+    "Raji full admin. Employee / seller / shop phone number + password vechum login pannalam; email login-um apdiye work aagum. Employee-ku kodutha permission mattum theriyum.": ["Log in with your phone number + password, or your email + password. Employees see only the sections Raji has allowed.", "உங்கள் தொலைபேசி எண் + கடவுச்சொல் அல்லது மின்னஞ்சல் + கடவுச்சொல்லுடன் உள்நுழையவும். ஊழியர்கள் ராஜி அனுமதித்த பகுதிகளை மட்டுமே பார்க்கலாம்.", "ඔබගේ දුරකථන අංකය + මුරපදය හෝ විද්‍යුත් තැපෑල + මුරපදය සමඟ පිවිසෙන්න. සේවකයින්ට රාජි අවසර දුන් කොටස් පමණක් පෙනේ."],
     "Login ok! Unga shop commission mattum inga paakalam.": ["Login ok! Only your shop commission is shown here.", "உள்நுழைவு சரி! உங்கள் கடை கமிஷன் மட்டுமே இங்கே தெரியும்.", "ඇතුළු වීම හරි! ඔබේ සාප්පු කොමිස් පමණක් මෙහි පෙනේ."],
     "Shop QR code (optional)": ["Shop QR code (optional)", "கடை QR கோடு (விருப்பம்)", "සාප්පු QR කේතය (විකල්ප)"],
     "Customer shop QR scan panni order panna, WhatsApp order-la": ["If the customer scanned a shop QR and ordered, the WhatsApp order shows", "வாடிக்கையாளர் கடை QR scan செய்து ஆர்டர் செய்தால், WhatsApp ஆர்டரில்", "පාරිභෝගිකයා සාප්පු QR scan කර ඇණවුම් කළේ නම්, WhatsApp ඇණවුමේ"],
@@ -954,7 +955,7 @@
       : userRole === "employee"
         ? " (employee — " + (staffPermLabel(myPerms) || "permission illa") + ")" : "";
     $("#who").textContent = session && session.email
-      ? "Login: " + session.email + roleLabel : "";
+      ? "Login: " + loginDisplay(session.email) + roleLabel : "";
     applyRoleUI();
     applyEmployeeLanguage();
     restoreAdminTab();
@@ -1528,7 +1529,7 @@
   let launchSignups = [];
   const launchWaLink = (row) => {
     const digits = String(row.phone || "").replace(/\D/g, "").replace(/^0/, "94");
-    const text = `Assalamu alaikum ${row.name}! JAARA shop ippo OPEN 🎉 https://jaara.lk — unga special code ${row.code} cart-la potta discount varum. Cash on Delivery, islandwide delivery!`;
+    const text = `Hello ${row.name}!\nJAARA shop is now OPEN 🎉 https://jaara.lk\nEnglish: Use your special code ${row.code} in the cart for your discount. Cash on Delivery, islandwide delivery!\nதமிழ்: உங்கள் சிறப்புக் கோடு ${row.code} ஐ கூடையில் பயன்படுத்தினால் தள்ளுபடி கிடைக்கும். பொருள் கிடைத்ததும் பணம், இலங்கை முழுவதும் டெலிவரி!\nසිංහල: ඔබගේ විශේෂ කේතය ${row.code} කරත්තයේ භාවිත කළ විට වට්ටම ලැබේ. භාණ්ඩ ලැබුණු පසු ගෙවීම, දිවයින පුරා බෙදාහැරීම!`;
     return "https://wa.me/" + digits + "?text=" + encodeURIComponent(text);
   };
   // Launch codes are one-use: used_at is set by the database when
@@ -1608,27 +1609,86 @@
   }
   window.JAARA_ADMIN_LAUNCH = { launchWaLink, launchCodeUsed, launchResetPatch };
 
-  // WhatsApp + SMS login link (SW v89/v90): employee / seller /
-  // shop list-la phone irundha rendu button varum. WhatsApp
-  // illadhavangalukku SMS button. Tap panna andha app open
-  // aagum, jaara.lk/admin.html link ready message-oda;
-  // Raji/employee Send tap pannanum. Password message-la
-  // pogadhu — avanga set panna password avangalukku mattum
-  // theriyum. Message English (Tanglish Raji admin mattum).
+  // Phone login (SW v92): employee / seller / shop ellaarum
+  // phone number + password vechu login pannalam, email
+  // thevai illa. Inside synthetic login email use aagum,
+  // veliya theriyaadhu. Ovvoru role-kum thani synthetic
+  // domain, so orae phone number employee + seller + shop
+  // moonu login-layum irukalam; login page password sariya
+  // irukkura candidate-a try pannum. Email login pazhaya
+  // maadhiri apdiye work aagum (preserve).
+  const localPhoneNumber = (raw) => {
+    const d = String(raw || "").replace(/[^0-9]/g, "");
+    const local = d.startsWith("0094") && d.length === 13 ? "0" + d.slice(4)
+      : d.startsWith("94") && d.length === 11 ? "0" + d.slice(2)
+      : d.length === 9 && d.startsWith("7") ? "0" + d : d;
+    return /^07[0-9]{8}$/.test(local) ? local : "";
+  };
+  const PHONE_LOGIN_DOMAINS = { employee: "employee.jaara.lk",
+    seller: "seller.jaara.lk", shop: "shop.jaara.lk" };
+  const phoneLoginEmail = (kind, raw) => {
+    const local = localPhoneNumber(raw);
+    const domain = PHONE_LOGIN_DOMAINS[kind];
+    return local && domain ? "94" + local.slice(1) + "@" + domain : "";
+  };
+  const isSyntheticLoginEmail = (email) =>
+    /^94[0-9]{9}@(employee|seller|shop)\.jaara\.lk$/.test(
+      String(email || "").trim().toLowerCase());
+  // Synthetic login email -> phone number for display; real
+  // email apdiye. Synthetic email veliya kaata venaam.
+  const loginDisplay = (email) => {
+    const m = String(email || "").trim().toLowerCase()
+      .match(/^94(7[0-9]{8})@(employee|seller|shop)\.jaara\.lk$/);
+    return m ? "0" + m[1] : String(email || "");
+  };
+  const employeeLoginEmails = (e) => [e && e.login_email,
+    e && e.phone_login_email]
+    .map((x) => String(x || "").trim().toLowerCase()).filter(Boolean);
+  const sellerLoginEmails = (row) => [row && row.login_email,
+    row && row.phone_login_email]
+    .map((x) => String(x || "").trim().toLowerCase()).filter(Boolean);
+  const employeeForLoginEmail = (email) => {
+    const who = String(email || "").trim().toLowerCase();
+    return employees.find((x) => employeeLoginEmails(x).includes(who)) || null;
+  };
+
+  // WhatsApp + SMS login link (SW v89/v90, message v92):
+  // employee / seller / shop list-la phone irundha rendu
+  // button varum. Tap panna andha app open aagum,
+  // jaara.lk/admin.html link ready message-oda; Raji/employee
+  // Send tap pannanum. Password message-la pogadhu.
+  // Message: Hello + English + Tamil + Sinhala ellaame
+  // (Raji ketta maadhiri).
   const ADMIN_LOGIN_URL = "https://jaara.lk/admin.html";
   const loginLinkText = (row, kind) => {
     const name = String((row && row.name) || "").trim().slice(0, 80);
     const label = kind === "seller" ? "seller"
       : kind === "shop" ? "shop" : "employee";
-    const email = String((row && row.login_email) || "").trim().slice(0, 120);
-    const how = kind === "shop"
-      ? "Login with your shop phone number and your password."
-      : "Login with your email" + (email ? " (" + email + ")" : "") +
+    const rawEmail = String((row && row.login_email) || "").trim().slice(0, 120);
+    const email = rawEmail && !isSyntheticLoginEmail(rawEmail) ? rawEmail : "";
+    const hasPhoneLogin = kind === "shop" ||
+      !!(row && row.phone_login_email) || isSyntheticLoginEmail(rawEmail);
+    const en = hasPhoneLogin
+      ? "English: Login with your phone number and your password." +
+        (email ? " Or login with your email (" + email + ") and your password." : "")
+      : "English: Login with your email" + (email ? " (" + email + ")" : "") +
         " and your password.";
-    return "Assalamu alaikum" + (name ? " " + name : "") +
-      "! Your JAARA " + label + " login: " + ADMIN_LOGIN_URL +
-      " — " + how +
-      " Save this link on your phone home screen for easy opening.";
+    const ta = hasPhoneLogin
+      ? "தமிழ்: உங்கள் தொலைபேசி எண் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்." +
+        (email ? " அல்லது உங்கள் மின்னஞ்சல் (" + email + ") மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்." : "")
+      : "தமிழ்: உங்கள் மின்னஞ்சல்" + (email ? " (" + email + ")" : "") +
+        " மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.";
+    const si = hasPhoneLogin
+      ? "සිංහල: ඔබගේ දුරකථන අංකය සහ මුරපදය සමඟ පිවිසෙන්න." +
+        (email ? " නැතහොත් ඔබගේ විද්‍යුත් තැපෑල (" + email + ") සහ මුරපදය සමඟ පිවිසෙන්න." : "")
+      : "සිංහල: ඔබගේ විද්‍යුත් තැපෑල" + (email ? " (" + email + ")" : "") +
+        " සහ මුරපදය සමඟ පිවිසෙන්න.";
+    return "Hello" + (name ? " " + name : "") + "!\n" +
+      "Your JAARA " + label + " login: " + ADMIN_LOGIN_URL + "\n" +
+      en + "\n" + ta + "\n" + si + "\n" +
+      "Save this link on your phone home screen for easy opening. " +
+      "இந்த இணைப்பை உங்கள் தொலைபேசி முகப்புத் திரையில் சேமிக்கவும். " +
+      "මෙම සබැඳිය ඔබගේ දුරකථනයේ මුල් තිරයේ සුරකින්න.";
   };
   const waLoginLink = (row, kind) => {
     const phone = normalizePhone(row && row.phone);
@@ -1643,7 +1703,10 @@
     return "sms:+" + phone + "?&body=" +
       encodeURIComponent(loginLinkText(row, kind));
   };
-  window.JAARA_WA_LOGIN = { waLoginLink, smsLoginLink, loginLinkText, ADMIN_LOGIN_URL };
+  window.JAARA_WA_LOGIN = { waLoginLink, smsLoginLink, loginLinkText,
+    ADMIN_LOGIN_URL, localPhoneNumber, phoneLoginEmail,
+    isSyntheticLoginEmail, loginDisplay, employeeLoginEmails,
+    sellerLoginEmails };
 
   // Delete Coming Soon mode after launch: permanent OFF +
   // section hidden. Signup list + launch coupons preserved
@@ -2235,7 +2298,7 @@
         <strong>${esc(s.name)}</strong>
         <span class="pill ${s.active !== false ? "live" : "off"}">${s.active !== false ? "Active" : "Inactive"}</span>
         <span class="pill">Commission ${esc(cleanCommissionPercent(s.commission_percent) || 0)}%</span>
-        ${s.login_email ? `<span class="pill live">Login: ${esc(s.login_email)}</span>` : '<span class="pill off">Login illa</span>'}<br>
+        ${s.phone_login_email ? `<span class="pill live">Phone login: ${esc(loginDisplay(s.phone_login_email))}</span>` : ""}${s.login_email && !isSyntheticLoginEmail(s.login_email) ? `<span class="pill live">Login: ${esc(s.login_email)}</span>` : ""}${!s.phone_login_email && !s.login_email ? '<span class="pill off">Login illa</span>' : ""}<br>
         <small>${esc(s.phone || "")}${s.phone ? " • " : ""}${productCount} product${productCount === 1 ? "" : "s"}${due ? " • Vithadhu " + money(due.subtotal) + " • JAARA commission " + money(due.commissionDue) + " (" + due.orders + " order" + (due.orders === 1 ? "" : "s") + ", cancelled illa)" : ""}</small>
         ${s.notes ? `<p>${esc(s.notes)}</p>` : ""}
         <div class="top-actions">
@@ -2244,7 +2307,7 @@
           <a class="small" href="${esc(smsLoginLink(s, "seller"))}">📩 SMS login link</a>
           <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
           <button type="button" class="small" data-seller-invite="${esc(s.id)}">Invite seller login</button>
-          ${s.login_email ? `<button type="button" class="small danger" data-seller-remove-login="${esc(s.id)}">Remove login</button>` : ""}
+          ${(s.login_email || s.phone_login_email) ? `<button type="button" class="small danger" data-seller-remove-login="${esc(s.id)}">Remove login</button>` : ""}
           <button type="button" class="small" data-seller-edit="${esc(s.id)}">Edit</button>
           <button type="button" class="small" data-seller-toggle="${esc(s.id)}">${s.active !== false ? "Inactive mark" : "Active mark"}</button>
           <button type="button" class="small danger" data-seller-delete="${esc(s.id)}">Delete</button>
@@ -2282,7 +2345,7 @@
   }
   function resetSellerForm() {
     editingSellerId = null;
-    ["#seller-name", "#seller-phone", "#seller-commission", "#seller-login-email", "#seller-notes"]
+    ["#seller-name", "#seller-phone", "#seller-commission", "#seller-login-email", "#seller-phone-password", "#seller-notes"]
       .forEach((sel) => { $(sel).value = ""; });
     $("#seller-active").checked = true;
     $("#seller-save-btn").textContent = "Save seller";
@@ -2296,7 +2359,9 @@
     $("#seller-phone").value = s.phone || "";
     $("#seller-commission").value =
       s.commission_percent == null ? "" : s.commission_percent;
-    $("#seller-login-email").value = s.login_email || "";
+    $("#seller-login-email").value =
+      s.login_email && !isSyntheticLoginEmail(s.login_email) ? s.login_email : "";
+    $("#seller-phone-password").value = "";
     $("#seller-notes").value = s.notes || "";
     $("#seller-active").checked = s.active !== false;
     $("#seller-save-btn").textContent = "Update seller";
@@ -2305,6 +2370,7 @@
     $("#seller-form").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   async function saveSeller() {
+    const phonePassword = $("#seller-phone-password").value;
     const input = {
       name: $("#seller-name").value, phone: $("#seller-phone").value,
       commission_percent: $("#seller-commission").value,
@@ -2313,6 +2379,12 @@
     };
     const error = sellerError(input);
     if (error) { showMsg(error, false); return; }
+    if (phonePassword && phonePassword.length < 6) {
+      showMsg("Phone login password kurainjadhu 6 letters/numbers venum.", false); return;
+    }
+    if (phonePassword && !localPhoneNumber(input.phone)) {
+      showMsg("Phone login-ku seller phone number sariya podunga (07x).", false); return;
+    }
     if (!confirmEmailTypo(input.login_email)) {
       showMsg(emailTypoWarning(input.login_email), false); return;
     }
@@ -2321,20 +2393,45 @@
     }
     const row = cleanSellerInput(input);
     try {
+      let sellerId = editingSellerId;
       if (editingSellerId) {
         await api("/rest/v1/sellers?id=eq." + encodeURIComponent(editingSellerId), {
           method: "PATCH", headers: { Prefer: "return=minimal" },
           body: JSON.stringify(row)
         });
       } else {
-        await api("/rest/v1/sellers", {
-          method: "POST", headers: { Prefer: "return=minimal" },
+        const created = await api("/rest/v1/sellers", {
+          method: "POST", headers: { Prefer: "return=representation" },
           body: JSON.stringify(row)
         });
+        sellerId = Array.isArray(created) && created[0] ? created[0].id : null;
+      }
+      let loginMsg = "";
+      if (phonePassword && sellerId) {
+        try {
+          if (!(await ensureFreshSession()))
+            throw new Error("Session mudinjiduchu — marubadiyum login pannunga.");
+          const res = await fetch(DB.baseUrl() + "/functions/v1/invite-employee", {
+            method: "POST",
+            headers: { apikey: cfg.anonKey,
+              Authorization: "Bearer " + session.access_token,
+              "Content-Type": "application/json" },
+            body: JSON.stringify({ kind: "seller-phone", seller_id: sellerId,
+              phone: localPhoneNumber(input.phone), password: phonePassword })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || data.ok !== true)
+            throw new Error((data && data.error) || ("status " + res.status));
+          loginMsg = " Phone login ready — seller phone number + password vechu login pannuvanga.";
+        } catch (loginErr) {
+          loginMsg = " Aana phone login ready aagala (" + loginErr.message +
+            "). Muse kitta sollunga.";
+        }
       }
       resetSellerForm();
       await refreshSellers();
-      showMsg(row.name + " save aayiduchu! Product add/edit panna Seller select pannunga.", true);
+      showMsg(row.name + " save aayiduchu! Product add/edit panna Seller select pannunga." + loginMsg,
+        !loginMsg.includes("ready aagala"));
     } catch (e) { showMsg(e.message, false); }
   }
   async function toggleSeller(id) {
@@ -2386,10 +2483,18 @@
     const s = sellers.find((x) => String(x.id) === String(id));
     if (!s || !window.confirm(s.name + " seller login remove pannalama? Avanga marubadiyum login panna mudiyaadhu. Products apdiye irukkum.")) return;
     try {
-      await api("/rest/v1/sellers?id=eq." + encodeURIComponent(id), {
-        method: "PATCH", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ login_email: null })
-      });
+      try {
+        await api("/rest/v1/sellers?id=eq." + encodeURIComponent(id), {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ login_email: null, phone_login_email: null })
+        });
+      } catch (e0) {
+        if (!/phone_login_email/.test(e0.message)) throw e0;
+        await api("/rest/v1/sellers?id=eq." + encodeURIComponent(id), {
+          method: "PATCH", headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ login_email: null })
+        });
+      }
       await refreshSellers();
       showMsg(s.name + " seller login remove panniyachu.", true);
     } catch (err) { showMsg(err.message, false); }
@@ -2504,10 +2609,11 @@
     const now = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
     const prefix = now.getFullYear() + "-" +
       String(now.getMonth() + 1).padStart(2, "0") + "-";
-    const who = String(email || "").trim().toLowerCase();
-    if (!who) return 0;
+    const whoList = (Array.isArray(email) ? email : [email])
+      .map((x) => String(x || "").trim().toLowerCase()).filter(Boolean);
+    if (!whoList.length) return 0;
     return (Array.isArray(rows) ? rows : []).filter((r) => r &&
-      String(r.employee_email || "").trim().toLowerCase() === who &&
+      whoList.includes(String(r.employee_email || "").trim().toLowerCase()) &&
       cleanLeaveStatus(r.status) === "approved" &&
       String(r.leave_date || "").startsWith(prefix)).length;
   }
@@ -2517,7 +2623,7 @@
     const e = employee || {};
     if (e.monthly_salary == null) return null;
     const salary = Math.max(0, Math.round(Number(e.monthly_salary) || 0));
-    const days = approvedLeaveDays(rows, e.login_email, nowMs);
+    const days = approvedLeaveDays(rows, employeeLoginEmails(e), nowMs);
     const deduction = Math.min(salary, Math.round(salary / 30 * days));
     return { salary, days, deduction, payDue: salary - deduction };
   }
@@ -3005,7 +3111,7 @@
         <strong>${esc(e.name)}</strong>
         <span class="pill ${e.active !== false ? "live" : "off"}">${e.active !== false ? "Active" : "Inactive"}</span>
         <span class="pill">${esc(employeeRoleLabel(e.role))}</span><br>
-        <small>${esc(e.phone || "")}${e.monthly_salary != null ? " • Salary " + money(e.monthly_salary) + " / maasam" : ""}${e.hourly_rate != null ? " • " + money(e.hourly_rate) + " / hour" : ""}${e.login_email ? " • Login: " + esc(e.login_email) : ""}${e.joined_date ? " • Join: " + esc(e.joined_date) : ""}</small>
+        <small>${esc(e.phone || "")}${e.monthly_salary != null ? " • Salary " + money(e.monthly_salary) + " / maasam" : ""}${e.hourly_rate != null ? " • " + money(e.hourly_rate) + " / hour" : ""}${e.phone_login_email ? " • Phone login: " + esc(loginDisplay(e.phone_login_email)) : ""}${e.login_email && !isSyntheticLoginEmail(e.login_email) ? " • Login: " + esc(e.login_email) : ""}${e.joined_date ? " • Join: " + esc(e.joined_date) : ""}</small>
         ${bankLine ? `<br><small>🏦 Bank: ${esc(bankLine)}</small>` : ""}
         ${pay ? `<br><small>🏖️ Indha maasam approved leave: ${pay.days} naal${pay.deduction ? " • Kazhivu " + money(pay.deduction) : ""} • <strong>Pay due: ${money(pay.payDue)}</strong></small>` : ""}
         ${e.notes ? `<p>${esc(e.notes)}</p>` : ""}
@@ -3055,7 +3161,7 @@
   }
   function resetEmployeeForm() {
     editingEmployeeId = null;
-    ["#e-name", "#e-phone", "#e-role-text", "#e-salary", "#e-hourly-rate", "#e-login-email", "#e-joined", "#e-notes", "#e-bank-name", "#e-bank-branch", "#e-bank-account-name", "#e-bank-account-number"]
+    ["#e-name", "#e-phone", "#e-role-text", "#e-salary", "#e-hourly-rate", "#e-login-email", "#e-phone-password", "#e-joined", "#e-notes", "#e-bank-name", "#e-bank-branch", "#e-bank-account-name", "#e-bank-account-number"]
       .forEach((sel) => { $(sel).value = ""; });
     $("#e-role").value = "packing";
     $("#e-active").checked = true;
@@ -3078,7 +3184,9 @@
     else { $("#e-role").value = "other"; $("#e-role-text").value = e.role || ""; }
     $("#e-salary").value = e.monthly_salary == null ? "" : e.monthly_salary;
     $("#e-hourly-rate").value = e.hourly_rate == null ? "" : e.hourly_rate;
-    $("#e-login-email").value = e.login_email || "";
+    $("#e-login-email").value =
+      e.login_email && !isSyntheticLoginEmail(e.login_email) ? e.login_email : "";
+    $("#e-phone-password").value = "";
     $("#e-bank-name").value = e.bank_name || "";
     $("#e-bank-branch").value = e.bank_branch || "";
     $("#e-bank-account-name").value = e.bank_account_name || "";
@@ -3112,8 +3220,15 @@
       bank_account_number: $("#e-bank-account-number").value,
       notes: $("#e-notes").value, active: $("#e-active").checked
     };
+    const phonePassword = $("#e-phone-password").value;
     const error = employeeError(input);
     if (error) { showMsg(error, false); return; }
+    if (phonePassword && phonePassword.length < 6) {
+      showMsg("Phone login password kurainjadhu 6 letters/numbers venum.", false); return;
+    }
+    if (phonePassword && !localPhoneNumber(input.phone)) {
+      showMsg("Phone login-ku employee phone number sariya podunga (07x).", false); return;
+    }
     if (!confirmEmailTypo(input.login_email)) {
       showMsg(emailTypoWarning(input.login_email), false); return;
     }
@@ -3159,10 +3274,34 @@
       } catch (photoErr) {
         photoMsg = " Aana photo save aagala: " + photoErr.message;
       }
+      let loginMsg = "";
+      if (phonePassword && employeeId) {
+        try {
+          if (!(await ensureFreshSession()))
+            throw new Error("Session mudinjiduchu — marubadiyum login pannunga.");
+          const res = await fetch(DB.baseUrl() + "/functions/v1/invite-employee", {
+            method: "POST",
+            headers: { apikey: cfg.anonKey,
+              Authorization: "Bearer " + session.access_token,
+              "Content-Type": "application/json" },
+            body: JSON.stringify({ kind: "employee-phone",
+              employee_id: employeeId,
+              phone: localPhoneNumber(input.phone), password: phonePassword })
+          });
+          const data = await res.json().catch(() => null);
+          if (!res.ok || !data || data.ok !== true)
+            throw new Error((data && data.error) || ("status " + res.status));
+          loginMsg = " Phone login ready — employee phone number + password vechu login pannuvanga.";
+        } catch (loginErr) {
+          loginMsg = " Aana phone login ready aagala (" + loginErr.message +
+            "). Muse kitta sollunga.";
+        }
+      }
       resetEmployeeForm();
       await refreshEmployees();
       openAdminFolderFor($("#employee-list"));
-      showMsg(row.name + " save aayiduchu! Employees list-la paarunga." + photoMsg, !photoMsg.includes("save aagala"));
+      showMsg(row.name + " save aayiduchu! Employees list-la paarunga." + photoMsg + loginMsg,
+        !photoMsg.includes("save aagala") && !loginMsg.includes("ready aagala"));
     } catch (e) { showMsg(e.message, false); }
   }
   async function toggleEmployee(id) {
@@ -3295,17 +3434,15 @@
     $("#leave-pending-count").textContent = pending
       ? pending + " pending" : "";
     const nameFor = (email) => {
-      const e = employees.find((x) =>
-        String(x.login_email || "").toLowerCase() ===
-          String(email || "").toLowerCase());
-      return e ? e.name : email;
+      const e = employeeForLoginEmail(email);
+      return e ? e.name : loginDisplay(email);
     };
     $("#leave-list").innerHTML = leaveRequests.length
       ? leaveRequests.map((r) => `
       <div class="review">
         <strong>${esc(nameFor(r.employee_email))}</strong>
         ${leaveStatusPill(r.status)}<br>
-        <small>${esc(r.leave_date)} • ${esc(r.employee_email || "")}</small>
+        <small>${esc(r.leave_date)} • ${esc(loginDisplay(r.employee_email))}</small>
         <p>${esc(r.reason || "")}</p>
         <div class="top-actions">
           ${cleanLeaveStatus(r.status) !== "approved" ? `<button type="button" class="small" data-leave-approve="${esc(r.id)}">Approve ✅</button>` : ""}
@@ -3388,7 +3525,7 @@
   function renderStaffLogins() {
     $("#staff-login-list").innerHTML = staffLogins.length ? staffLogins.map((row) => `
       <div class="review">
-        <strong>${esc(row.email)}</strong>
+        <strong>${esc(loginDisplay(row.email))}${isSyntheticLoginEmail(row.email) ? " (phone login)" : ""}</strong>
         <span class="pill live">Employee — ${esc(staffProductLabel(row))}</span>
         <div class="top-actions">
           ${PERM_DEFS.map((d) => `<button type="button" class="small" data-staff-perm="${esc(d.key)}" data-staff-email="${esc(row.email)}">${d.label}: ${cleanPerms(row)[d.key] ? "ON ✓" : "OFF"}</button>`).join("")}
@@ -3496,15 +3633,25 @@
         body: JSON.stringify({ [def.col]: next })
       });
       await refreshStaffLogins();
-      showMsg(email + " — " + def.label + " permission " + (next ? "ON ✓" : "OFF") +
+      showMsg(loginDisplay(email) + " — " + def.label + " permission " + (next ? "ON ✓" : "OFF") +
         ". Avanga refresh / marubadi login panna theriyum.", true);
     } catch (e) { showMsg(e.message, false); }
   }
   async function deleteStaffLogin(email) {
-    if (!window.confirm(email + " login remove pannalama? Avanga udane Orders/Help paaka mudiyaadhu.")) return;
+    if (!window.confirm(loginDisplay(email) + " login remove pannalama? Avanga udane Orders/Help paaka mudiyaadhu.")) return;
     try {
       await api("/rest/v1/staff_users?email=eq." + encodeURIComponent(email),
         { method: "DELETE" });
+      // Phone login remove panna employee record link-um clear.
+      if (isSyntheticLoginEmail(email)) {
+        try {
+          await api("/rest/v1/employees?phone_login_email=eq." +
+            encodeURIComponent(email), {
+            method: "PATCH", headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ phone_login_email: null })
+          });
+        } catch (e0) { /* pre-migration: link column illa */ }
+      }
       await refreshStaffLogins();
       showMsg("Employee login remove panniyachu.", true);
     } catch (e) { showMsg(e.message, false); }
@@ -3548,22 +3695,26 @@
   function monthWorkReport(employeeRows, sessions, nowMs) {
     const now = new Date(Number.isFinite(nowMs) ? nowMs : Date.now());
     const rows = new Map();
+    const aliasToKey = new Map();
     (Array.isArray(employeeRows) ? employeeRows : []).forEach((e) => {
-      const email = String((e && e.login_email) || "").trim().toLowerCase();
-      if (!email) return;
-      rows.set(email, { name: e.name || email, email,
+      const emails = employeeLoginEmails(e);
+      if (!emails.length) return;
+      const key = emails[0];
+      rows.set(key, { name: e.name || loginDisplay(key), email: key,
         rate: e.hourly_rate == null ? null : Math.max(0, Math.round(Number(e.hourly_rate) || 0)),
         hours: 0, pay: null, open: false, linked: true });
+      emails.forEach((em) => aliasToKey.set(em, key));
     });
     (Array.isArray(sessions) ? sessions : []).forEach((w) => {
       const start = sessionStartMs(w);
       if (!Number.isFinite(start)) return;
       const d = new Date(start);
       if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) return;
-      const email = String((w && w.employee_email) || "").trim().toLowerCase();
-      if (!email) return;
+      const rawEmail = String((w && w.employee_email) || "").trim().toLowerCase();
+      if (!rawEmail) return;
+      const email = aliasToKey.get(rawEmail) || rawEmail;
       if (!rows.has(email))
-        rows.set(email, { name: email, email, rate: null, hours: 0,
+        rows.set(email, { name: loginDisplay(email), email, rate: null, hours: 0,
           pay: null, open: false, linked: false });
       const row = rows.get(email);
       row.hours += sessionHours(w, now.getTime());
@@ -3677,13 +3828,12 @@
         <strong>${esc(r.name)}</strong>
         ${r.open ? '<span class="pill live">▶ Ippo velaiyila</span>' : ""}
         ${r.linked ? "" : '<span class="pill pending">Employee form-la login email link pannunga</span>'}<br>
-        <small>${esc(r.email)} • Indha maasam: <strong>${formatHours(r.hours)}</strong>${r.rate != null ? " × " + money(r.rate) + "/hour = <strong>" + money(r.pay) + "</strong>" : " • Hourly salary set pannala"}</small>
+        <small>${esc(loginDisplay(r.email))} • Indha maasam: <strong>${formatHours(r.hours)}</strong>${r.rate != null ? " × " + money(r.rate) + "/hour = <strong>" + money(r.pay) + "</strong>" : " • Hourly salary set pannala"}</small>
       </div>`).join("")}`
       : '<p class="hint">Indha maasam work time innum illa. Employee login-la Work start panna inga varum.</p>';
     const nameFor = (email) => {
-      const e = employees.find((x) =>
-        String(x.login_email || "").toLowerCase() === String(email || "").toLowerCase());
-      return e ? e.name : email;
+      const e = employeeForLoginEmail(email);
+      return e ? e.name : loginDisplay(email);
     };
     $("#work-session-list").innerHTML = workSessions.length
       ? '<p class="hint"><strong>Recent sessions</strong></p>' +
@@ -3830,15 +3980,14 @@
     if (!box) return;
     const latest = latestLocations(gpsLocations);
     const nameFor = (email) => {
-      const e = employees.find((x) =>
-        String(x.login_email || "").toLowerCase() === email);
-      return e ? e.name : email;
+      const e = employeeForLoginEmail(email);
+      return e ? e.name : loginDisplay(email);
     };
     box.innerHTML = latest.length ? latest.map((r) => `
       <div class="review">
         <strong>${esc(nameFor(r.email))}</strong>
         <span class="pill live">📍 Last location</span><br>
-        <small>${esc(r.email)} • ${esc(fmtSessionTime(r.recorded_at))}${r.accuracy ? " • ±" + r.accuracy + "m" : ""}</small>
+        <small>${esc(loginDisplay(r.email))} • ${esc(fmtSessionTime(r.recorded_at))}${r.accuracy ? " • ±" + r.accuracy + "m" : ""}</small>
         <div class="top-actions">
           <a class="small" href="${esc(gpsMapUrl(r.lat, r.lng))}" target="_blank" rel="noopener" style="text-decoration:none">🗺️ Map-la paarunga</a>
           <button type="button" class="small danger" data-gps-delete="${esc(r.email)}">Delete locations</button>
@@ -4816,16 +4965,19 @@
   };
   const referralUrl = (code) => "https://jaara.lk/?shop=" + cleanRefCode(code);
   // Phone login: 0771234567 -> synthetic email (never shown).
-  function shopLoginEmail(raw) {
-    const d = String(raw || "").replace(/[^0-9]/g, "");
-    const local = d.startsWith("94") && d.length === 11 ? "0" + d.slice(2) : d;
-    return /^07[0-9]{8}$/.test(local)
-      ? "94" + local.slice(1) + "@shop.jaara.lk" : "";
-  }
-  const loginIdentifier = (raw) => {
+  // Employee / seller / shop thani domain; orae phone moonu
+  // role-layum irukalam. Login page candidates ellame try
+  // pannum — password sariya irukkura role open aagum.
+  // Email input apdiye (email login preserve).
+  function shopLoginEmail(raw) { return phoneLoginEmail("shop", raw); }
+  const loginCandidates = (raw) => {
     const v = String(raw || "").trim();
-    return v.includes("@") ? v.toLowerCase() : (shopLoginEmail(v) || v);
+    if (v.includes("@")) return [v.toLowerCase()];
+    const candidates = ["employee", "seller", "shop"]
+      .map((kind) => phoneLoginEmail(kind, v)).filter(Boolean);
+    return candidates.length ? candidates : [v];
   };
+  const loginIdentifier = (raw) => loginCandidates(raw)[0] || String(raw || "").trim();
 
   // Minimal QR encoder (byte mode, ECC M, versions 1-6, mask 0):
   // enough for the short shop URL, generated on the phone, no
@@ -4964,7 +5116,7 @@
   }
   if (typeof window !== "undefined")
     window.JAARA_REFERRAL_ADMIN = { cleanRefCode, referralUrl,
-      shopLoginEmail, loginIdentifier, qrMatrix };
+      shopLoginEmail, loginIdentifier, loginCandidates, qrMatrix };
 
   function drawReferralPoster(shop) {
     const canvas = $("#referral-poster-canvas");
@@ -5666,9 +5818,18 @@
       clearMsg();
       $("#login-btn").disabled = true;
       try {
-        const email = loginIdentifier($("#login-email").value);
-        const data = await authRequest("/auth/v1/token?grant_type=password",
-          { email, password: $("#login-password").value });
+        const candidates = loginCandidates($("#login-email").value);
+        const password = $("#login-password").value;
+        let data = null, email = "", lastErr = null;
+        for (const candidate of candidates) {
+          try {
+            data = await authRequest("/auth/v1/token?grant_type=password",
+              { email: candidate, password });
+            email = candidate;
+            break;
+          } catch (err) { lastErr = err; }
+        }
+        if (!data) throw lastErr || new Error("Login failed");
         saveSession(sessionFrom(data, email));
         $("#login-password").value = "";
         if (await enterAdmin()) {
@@ -5682,14 +5843,16 @@
         }
       } catch (err) {
         saveSession(null);
-        showMsg(err.message + " Email/password check pannunga.", false);
+        showMsg(err.message + " Email/phone number + password check pannunga.", false);
       } finally { $("#login-btn").disabled = false; }
     });
     $("#forgot-btn").addEventListener("click", async () => {
       clearMsg();
       const email = $("#login-email").value.trim();
       if (!email || !email.includes("@")) {
-        showMsg("Mudhal-la unga admin email type pannunga, apram Forgot password tap pannunga.", false);
+        showMsg(localPhoneNumber(email)
+          ? "Phone login password marandha Raji kitta sollunga — admin-la pudhu password set pannuvanga. Email login-na mela email type panni Forgot password tap pannunga."
+          : "Mudhal-la unga admin email type pannunga, apram Forgot password tap pannunga.", false);
         return;
       }
       $("#forgot-btn").disabled = true;

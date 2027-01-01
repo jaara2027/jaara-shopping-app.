@@ -174,10 +174,10 @@
   <!-- Login -->
   <section class="card" id="login-card" hidden>
     <h2>JAARA login</h2>
-    <p class="hint">Raji full admin. Employee login potta avangaluku kodutha permission mattum theriyum (Products / Bills / Orders / Help / Shop QR).</p>
+    <p class="hint">Raji full admin. Employee / seller / shop phone number + password vechum login pannalam; email login-um apdiye work aagum. Employee-ku kodutha permission mattum theriyum.</p>
     <form id="login-form">
       <label for="login-email">Email / Phone number</label>
-      <input type="text" id="login-email" autocomplete="username" inputmode="email" placeholder="Email illa shop phone number (07x)" required>
+      <input type="text" id="login-email" autocomplete="username" inputmode="email" placeholder="Email illa phone number (07x)" required>
       <label for="login-password">Password</label>
       <input type="password" id="login-password" autocomplete="current-password" required>
       <button type="submit" class="primary" id="login-btn">Login</button>
@@ -509,9 +509,16 @@
             <p class="hint">Part-time / student-ku: 1 hour velai-ku evlo. Indha rate potta dhaan avanga login-la Work start/stop theriyum. Permanent (monthly salary) employee-ku indha box empty-a vidunga — avangaluku work time theriyaadhu.</p>
           </div>
           <div>
-            <label for="e-login-email">Login email (work time link)</label>
+            <label for="e-login-email">Login email (optional)</label>
             <input type="email" id="e-login-email" maxlength="120" placeholder="e.g. kumar@example.com" autocomplete="off">
-            <p class="hint">Employee login email inga podunga — avanga Work start/stop hours indha peru kooda serndhu report-la varum. Keela "Employee login"-layum adhe email add pannanum. <strong>Email spelling thappu (gmai.com pola) irundha warning varum.</strong></p>
+            <p class="hint">Email login venumna inga podunga, keela "Employee login"-layum adhe email add pannunga. Phone login venumna mela phone number + keela phone login password podunga — email thevai illa. <strong>Email spelling thappu (gmai.com pola) irundha warning varum.</strong></p>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="e-phone-password">Phone login password (optional)</label>
+            <input type="password" id="e-phone-password" maxlength="72" placeholder="Employee kitta solli podunga" autocomplete="new-password">
+            <p class="hint">Phone number save panni inga password potta, employee <strong>phone number + password</strong> vechu login pannuvanga — email thevai illa. Edit-la empty vitta pazhaya phone password apdiye irukkum. Email login irundha adhu-vum apdiye work aagum.</p>
           </div>
         </div>
         <p class="hint"><strong>Bank details (salary anuppa, optional)</strong> — <strong>private, neenga mattum dhaan paakalam</strong>; employee-kum customer-kum theriyaadhu. Theriyaati empty vidunga.</p>
@@ -580,7 +587,7 @@
       <div id="gps-location-list"><p class="hint">GPS load aagitu irukku…</p></div>
       <h2 style="margin-top:22px">Employee login 🔐</h2>
       <p class="hint">Employee-ku thani login kodukalam. Keezha login list-la ovvoru employee-kum <strong>Products / Bills / Orders / Help / Shop QR / Product Delete / GPS</strong> thani thaniya ON/OFF pannalam (default: Orders + Help + Shop QR ON, Products + Bills + Product Delete + GPS OFF; Shop QR vendadha employee-ku OFF pannunga; Product Delete-ku Products-um ON venum). <strong>Hourly salary set panna part-time employee-ku mattum</strong> My work time theriyum. Reviews, Coupons, sales total, sellers, settings, matha employee salary/bank — <strong>employee paaka mudiyaadhu</strong>; avanga <strong>own salary mattum</strong> My salary-la paapanga. Bill delete Raji mattum dhaan; product delete panna <strong>Deleted list</strong>-ku pogum — adhu Raji admin-la mattum theriyum, restore / permanent delete Raji mattum dhaan, employee paaka mudiyaadhu. Database level-layum lock irukku.</p>
-      <p class="hint"><strong>Steps:</strong> 1) Employee login email inga add pannunga — invitation email <strong>thanaaga</strong> pogum. 2) Employee email link-la password set panni, jaara.lk/admin.html-la login pannuvanga. Avlo dhaan! Login nirutha inga <strong>Remove</strong> tap pannunga.</p>
+      <p class="hint"><strong>Phone login:</strong> employee form-la phone number + phone login password podunga — employee phone number + password vechu login pannuvanga, email thevai illa. <strong>Email login:</strong> 1) Employee login email inga add pannunga — invitation email <strong>thanaaga</strong> pogum. 2) Employee email link-la password set panni login pannuvanga. Login nirutha keela list-la <strong>Remove login</strong> tap pannunga.</p>
       <form id="staff-login-form">
         <label for="staff-email">Employee login email</label>
         <input type="email" id="staff-email" maxlength="120" placeholder="e.g. kumar@example.com" autocomplete="off">
@@ -595,7 +602,7 @@
     <section class="card" id="sellers-card" data-tab-panel="sellers">
       <h2>Sellers 🏪 <span class="pill live" id="seller-count"></span></h2>
       <p class="hint">Vera shop product-a JAARA website-la vikka: mudhal-la seller add pannunga, apram product add/edit panna <strong>Seller</strong> select pannunga. <strong>Unlimited seller</strong> add pannalam — chinna text dhaan, storage prachanai illa. <strong>Private</strong> — seller peru, phone, commission customer-kum employee-kum theriyaadhu, neenga mattum dhaan paakalam.</p>
-      <p class="hint"><strong>Seller login:</strong> seller-ku login email podunga, Save seller, apram seller list-la <strong>Invite seller login</strong> tap pannunga — invitation email thanaaga pogum, seller password set pannuvanga. Seller avanga product + avanga sales mattum paapanga. <strong>Commission % seller-ku theriyaadhu</strong> — unga admin-la mattum dhaan. Seller product delete panna <strong>Deleted list</strong>-ku pogum. Login nirutha <strong>Remove login</strong> illa seller-a <strong>Inactive</strong> mark pannunga.</p>
+      <p class="hint"><strong>Seller login:</strong> phone number + phone login password potta seller <strong>phone number + password</strong> vechu login pannuvanga — email thevai illa. Email login venumna login email podunga, Save seller, apram seller list-la <strong>Invite seller login</strong> tap pannunga — invitation email thanaaga pogum, seller password set pannuvanga. Rendu login-um vechukalam. Seller avanga product + avanga sales mattum paapanga. <strong>Commission % seller-ku theriyaadhu</strong> — unga admin-la mattum dhaan. Seller product delete panna <strong>Deleted list</strong>-ku pogum. Login nirutha <strong>Remove login</strong> illa seller-a <strong>Inactive</strong> mark pannunga.</p>
       <p class="hint">Order vandha bill ready pannunga — bill item-la seller peru + commission automatic save aagum. Orders tab-la seller pirichu <strong>evlo vithadhu, commission evlo</strong> theriyum. Commission = item price × % (discount / delivery serkaadhu).</p>
       <form id="seller-form">
         <div class="row">
@@ -615,6 +622,9 @@
         <label for="seller-login-email">Seller login email (optional)</label>
         <input type="email" id="seller-login-email" maxlength="120" placeholder="e.g. seller@example.com" autocomplete="off">
         <p class="hint">Indha email dhaan seller login. Employee email / unga admin email poda venaam. <strong>Email spelling thappu (gmai.com pola) irundha warning varum.</strong></p>
+        <label for="seller-phone-password">Phone login password (optional)</label>
+        <input type="password" id="seller-phone-password" maxlength="72" placeholder="Seller kitta solli podunga" autocomplete="new-password">
+        <p class="hint">Phone number save panni inga password potta, seller <strong>phone number + password</strong> vechu login pannuvanga — email thevai illa. Edit-la empty vitta pazhaya phone password apdiye irukkum. Email login irundha adhu-vum apdiye work aagum.</p>
         <label for="seller-notes">Notes (optional)</label>
         <textarea id="seller-notes" maxlength="500" placeholder="e.g. Dress mattum, vaaram oru thadava parcel tharuvaanga"></textarea>
         <label class="check"><input type="checkbox" id="seller-active" checked> Ippo active seller</label>
@@ -944,7 +954,7 @@
     </div>
   </div>
 </div>
-<script src="./supabase-config.js?v=91"></script>
-<script src="./admin.js?v=91"></script>
+<script src="./supabase-config.js?v=92"></script>
+<script src="./admin.js?v=92"></script>
 </body>
 </html>

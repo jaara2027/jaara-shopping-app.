@@ -1010,3 +1010,26 @@ folder; the salary total stays visible above both. The list
 folder starts open, tapping **Edit** on an employee opens the
 Add employee folder with their details filled in, and saving
 (or cancelling an edit) reopens the list folder. No SQL.
+Employee + seller phone login (2027-01-01, SW v92): employee
+and seller no longer need an email — Raji sets a **Phone
+login password** in the Add employee / Seller form (phone
+number must be saved), and they log in at
+`jaara.lk/admin.html` with **phone number + password**.
+Email login keeps working beside it (both can be kept; the
+login page accepts email or phone, and for a phone number
+tries the employee, seller and shop logins — the password
+decides which opens, so one phone number can hold all three
+roles). Inside, a synthetic login email per role is used
+(`@employee.jaara.lk` / `@seller.jaara.lk` / `@shop.jaara.lk`)
+and is never shown; lists show the phone number instead.
+Employee salary/leave/work time/ID card/photo and seller
+own products/sales link to the same record on either login.
+Editing with the password box empty keeps the old phone
+password; typing a new one resets it. The WhatsApp/SMS
+login-link message now starts **Hello** and gives the login
+steps in **English + தமிழ் + සිංහල** (phone + password, or
+email + password when an email login exists; never the
+password itself), and the Coming Soon opening WhatsApp
+message is Hello + English/தமிழ்/සිංහල too. Run
+`supabase-phone-login-migration.sql` BEFORE redeploying the
+invite-employee Edge Function and publishing SW v92.
