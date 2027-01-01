@@ -30,6 +30,7 @@
   let leaveRequests = [];  // all leave rows (admin approve/reject)
   let myLeave = [];        // own leave rows (employee view)
   let mySalary = null;     // own salary only (my_salary RPC)
+  let myIdCard = null;     // own ID card only (my_id_card RPC)
   let editingId = null;    // null = new product
   let pendingAuth = null;  // tokens from an invite/recovery email link
 
@@ -240,7 +241,8 @@
       { title: "Help message list", start: "#refresh-help-btn", up: 1 } ] },
     { card: "#employees-card", folders: [
       { title: "Employee details + list 👥", start: "#salary-total",
-        endHeading: "Leave requests" },
+        endHeading: "Employee ID card" },
+      { heading: "Employee ID card" },
       { heading: "Leave requests" },
       { heading: "Work time report" },
       { heading: "Employee GPS" },
@@ -785,6 +787,7 @@
     const employee = userRole === "employee";
     $("#my-work-card").hidden = !(employee && myWorktimeEnabled);
     $("#my-salary-card").hidden = !employee;
+    $("#my-id-card").hidden = !employee;
     $("#my-leave-card").hidden = !employee;
     $("#my-discount-card").hidden = !employee;
     $("#sales-report").hidden = employee;
@@ -924,6 +927,7 @@
       await refreshMyWork();
       renderMyGps();
       await refreshMySalary();
+      await refreshMyIdCard();
       await refreshMyLeave();
       await refreshMyDiscount();
       if (myPerms.orders || myPerms.bills) await refreshBills();
@@ -1857,6 +1861,284 @@
     LEAVE_STATUSES, cleanLeaveStatus, cleanLeaveInput, leaveError,
     approvedLeaveDays, monthlyPayDue, cleanMySalary,
     emailTypoSuggestion, emailTypoWarning };
+  // ---------- employee ID card ----------
+  // Raji demo paarhtu approve pannina design real admin-la:
+  // employee photo (private bucket, compressed ~100 KB) + name /
+  // role / ID number / phone / joined date -> plum-gold card
+  // front + back preview, Download PNG (phone-la save / print).
+  // Card canvas phone-laye ready aagum — server storage illa.
+  // Photo path deterministic: <employee-id>.jpg in the PRIVATE
+  // employee-photos bucket. RLS: admin ellaame; employee own
+  // photo mattum (my_employee_photo_name). Customer/anon: illa.
+  const ID_PHOTO_BUCKET = "employee-photos";
+  const ID_PHOTO_MAX_BYTES = 110 * 1024; // about 100 KB
+  const employeePhotoPath = (id) =>
+    /^[0-9a-f-]{36}$/i.test(String(id || "")) ? String(id).toLowerCase() + ".jpg" : "";
+  const employeeIdCode = (id) => {
+    const clean = String(id || "").replace(/[^0-9a-z]/gi, "").slice(0, 6).toUpperCase();
+    return clean ? "JR-" + clean : "JR-EMPLOYEE";
+  };
+  const employeeInitials = (name) =>
+    String(name || "?").trim().split(/\s+/).slice(0, 2)
+      .map((w) => w.charAt(0).toUpperCase()).join("") || "?";
+  function idCardData(emp) {
+    const e = emp || {};
+    return {
+      id: e.id || "", name: String(e.name || "Employee").trim() || "Employee",
+      role: employeeRoleLabel(e.role), phone: String(e.phone || "").trim(),
+      joined: String(e.joined_date || "").trim(),
+      active: e.active !== false,
+      code: employeeIdCode(e.id),
+      photoPath: String(e.photo_path || "").trim() || employeePhotoPath(e.id)
+    };
+  }
+  // Own ID card (my_id_card RPC row): ONLY the caller's linked
+  // record — name/role/phone/joined/photo, no salary, no bank.
+  function cleanMyIdCard(row) {
+    const r = Array.isArray(row) ? row[0] : row;
+    if (!r || typeof r !== "object") return null;
+    return { linked: r.linked === true, ...idCardData(r) };
+  }
+  if (typeof window !== "undefined")
+    window.JAARA_ID_CARD = { ID_PHOTO_BUCKET, ID_PHOTO_MAX_BYTES,
+      employeePhotoPath, employeeIdCode, employeeInitials,
+      idCardData, cleanMyIdCard };
+  // Centre square crop, max 600px, JPEG quality step-down until
+  // about 100 KB — phone photo (3-8 MB) storage sapdaadhu.
+  async function compressIdPhoto(file) {
+    const bitmap = await createImageBitmap(file);
+    const crop = squareCropRect(bitmap.width, bitmap.height);
+    const out = Math.min(600, crop.size);
+    const canvas = document.createElement("canvas");
+    canvas.width = out; canvas.height = out;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out, out);
+    ctx.drawImage(bitmap, crop.x, crop.y, crop.size, crop.size, 0, 0, out, out);
+    let blob = null;
+    for (const q of [0.82, 0.72, 0.62, 0.52, 0.42]) {
+      blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
+      if (blob && blob.size <= ID_PHOTO_MAX_BYTES) break;
+    }
+    if (!blob) throw new Error("Photo ready panna mudiyala — vera photo try pannunga.");
+    return blob;
+  }
+  async function uploadEmployeePhoto(file, employeeId) {
+    const path = employeePhotoPath(employeeId);
+    if (!path) throw new Error("Employee save aanadhum photo upload pannunga.");
+    if (!(await ensureFreshSession()))
+      throw new Error("Session mudinjiduchu — marubadiyum login pannunga.");
+    const blob = await compressIdPhoto(file);
+    const res = await fetch(DB.baseUrl() + "/storage/v1/object/" +
+      ID_PHOTO_BUCKET + "/" + path, {
+      method: "POST",
+      headers: {
+        apikey: cfg.anonKey,
+        Authorization: "Bearer " + session.access_token,
+        "Content-Type": "image/jpeg", "x-upsert": "true"
+      },
+      body: blob
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error("Photo upload fail: " + (data.message || res.status) +
+        " — ID card SQL step run aayirukka-nu check pannunga.");
+    }
+    return path;
+  }
+  async function deleteEmployeePhoto(employeeId) {
+    const path = employeePhotoPath(employeeId);
+    if (!path || !(await ensureFreshSession())) return;
+    await fetch(DB.baseUrl() + "/storage/v1/object/" +
+      ID_PHOTO_BUCKET + "/" + path, {
+      method: "DELETE",
+      headers: { apikey: cfg.anonKey,
+        Authorization: "Bearer " + session.access_token }
+    }).catch(() => {});
+  }
+  // Private bucket: short signed link mattum, public URL illa.
+  async function signedEmployeePhotoUrl(path) {
+    if (!path || !(await ensureFreshSession())) return "";
+    try {
+      const res = await fetch(DB.baseUrl() + "/storage/v1/object/sign/" +
+        ID_PHOTO_BUCKET + "/" + path, {
+        method: "POST",
+        headers: { apikey: cfg.anonKey,
+          Authorization: "Bearer " + session.access_token,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({ expiresIn: 3600 })
+      });
+      if (!res.ok) return "";
+      const data = await res.json().catch(() => ({}));
+      const signed = data.signedURL || data.signedUrl || "";
+      return signed ? DB.baseUrl() + "/storage/v1" + signed : "";
+    } catch (e) { return ""; }
+  }
+  const loadCardImage = (src) => new Promise((resolve) => {
+    if (!src) { resolve(null); return; }
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+  let idLogoImg = null;
+  async function idCardImages(data) {
+    if (!idLogoImg) idLogoImg = await loadCardImage("./assets/icon-192.png");
+    const url = data && data.photoPath
+      ? await signedEmployeePhotoUrl(data.photoPath) : "";
+    return { logo: idLogoImg, photo: await loadCardImage(url) };
+  }
+  function roundRectPath(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function drawIdCard(canvas, data, side, images) {
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#5e123d"); grad.addColorStop(1, "#8a1c5c");
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "#c9a24b"; ctx.lineWidth = 6;
+    roundRectPath(ctx, 18, 18, W - 36, H - 36, 36); ctx.stroke();
+    ctx.fillStyle = "#ffffff"; ctx.textAlign = "left";
+    const logo = images && images.logo;
+    if (logo) {
+      ctx.save();
+      roundRectPath(ctx, 56, 48, 104, 104, 24); ctx.clip();
+      ctx.drawImage(logo, 56, 48, 104, 104);
+      ctx.restore();
+    }
+    ctx.font = "800 64px system-ui, sans-serif";
+    ctx.fillText("JAARA", 184, 108);
+    ctx.fillStyle = "#e8c87a"; ctx.font = "600 30px system-ui, sans-serif";
+    ctx.fillText("Online Shopping Sri Lanka", 186, 148);
+    if (side === "back") {
+      ctx.fillStyle = "#ffffff"; ctx.font = "800 44px system-ui, sans-serif";
+      ctx.fillText("Employee ID Card", 56, 252);
+      ctx.font = "400 34px system-ui, sans-serif";
+      const lines = [
+        "Name: " + data.name,
+        "ID: " + data.code,
+        data.phone ? "Phone: " + data.phone : "",
+        data.joined ? "Joined: " + data.joined : "",
+        "",
+        "Indha card JAARA employee-ku mattum.",
+        "Card kedacha jaara.lk-la sollunga."
+      ].filter((l, i) => l || i === 4);
+      lines.forEach((line, i) => ctx.fillText(line, 56, 322 + i * 50));
+      ctx.fillStyle = "#e8c87a"; ctx.font = "800 40px system-ui, sans-serif";
+      ctx.fillText("jaara.lk", 56, H - 64);
+      return;
+    }
+    // Front: photo left, details right.
+    const px = 56, py = 196, ps = 340;
+    ctx.save();
+    roundRectPath(ctx, px, py, ps, ps, 28); ctx.clip();
+    const photo = images && images.photo;
+    if (photo) ctx.drawImage(photo, px, py, ps, ps);
+    else {
+      ctx.fillStyle = "#fdf7ee"; ctx.fillRect(px, py, ps, ps);
+      ctx.fillStyle = "#5e123d"; ctx.textAlign = "center";
+      ctx.font = "800 150px system-ui, sans-serif";
+      ctx.fillText(employeeInitials(data.name), px + ps / 2, py + ps / 2 + 54);
+      ctx.textAlign = "left";
+    }
+    ctx.restore();
+    ctx.strokeStyle = "#c9a24b"; ctx.lineWidth = 5;
+    roundRectPath(ctx, px, py, ps, ps, 28); ctx.stroke();
+    const tx = 448;
+    ctx.fillStyle = "#ffffff"; ctx.font = "800 58px system-ui, sans-serif";
+    ctx.fillText(data.name.slice(0, 22), tx, 268);
+    ctx.fillStyle = "#e8c87a"; ctx.font = "700 40px system-ui, sans-serif";
+    ctx.fillText(data.role.slice(0, 26), tx, 330);
+    ctx.fillStyle = "#ffffff"; ctx.font = "400 36px system-ui, sans-serif";
+    ctx.fillText("ID: " + data.code, tx, 404);
+    if (data.phone) ctx.fillText(data.phone, tx, 462);
+    if (data.joined) ctx.fillText("Joined: " + data.joined, tx, 520);
+    ctx.fillStyle = data.active ? "#7be2a8" : "#ffb3ab";
+    ctx.font = "800 34px system-ui, sans-serif";
+    ctx.fillText(data.active ? "● ACTIVE" : "● INACTIVE", tx, 578);
+  }
+  async function renderIdCardPair(frontSel, backSel, data) {
+    const images = await idCardImages(data);
+    drawIdCard($(frontSel), data, "front", images);
+    drawIdCard($(backSel), data, "back", images);
+  }
+  function downloadIdCard(canvasSel, filename) {
+    const canvas = $(canvasSel);
+    if (!canvas) return;
+    const done = (url) => {
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove();
+      showMsg("ID card PNG download aayiduchu 🪪 Phone-la save aagum, print pannalam.", true);
+    };
+    if (canvas.toBlob) canvas.toBlob((blob) => {
+      if (blob && window.URL && URL.createObjectURL)
+        done(URL.createObjectURL(blob));
+      else done(canvas.toDataURL("image/png"));
+    }, "image/png");
+    else done(canvas.toDataURL("image/png"));
+  }
+  function syncIdCardSelect() {
+    const sel = $("#id-card-employee");
+    if (!sel) return;
+    const keep = sel.value;
+    sel.innerHTML = employees.length
+      ? sortEmployees(employees).map((e) =>
+          `<option value="${esc(e.id)}">${esc(e.name)} — ${esc(employeeRoleLabel(e.role))}</option>`).join("")
+      : '<option value="">Innum employee illa</option>';
+    if (keep && employees.some((e) => String(e.id) === keep)) sel.value = keep;
+  }
+  async function renderAdminIdCard() {
+    syncIdCardSelect();
+    const sel = $("#id-card-employee");
+    const emp = employees.find((e) => String(e.id) === String(sel && sel.value))
+      || sortEmployees(employees)[0] || null;
+    await renderIdCardPair("#id-card-front", "#id-card-back",
+      idCardData(emp || { name: "Employee name" }));
+  }
+  async function renderMyIdCard() {
+    const body = $("#my-id-body");
+    if (!body) return;
+    if (!myIdCard) {
+      body.innerHTML = '<p class="hint">ID card innum set aagala. Raji kitta sollunga.</p>';
+      return;
+    }
+    if (!myIdCard.linked) {
+      body.innerHTML = '<p class="hint">Unga employee details innum indha login-oda link aagala. Raji kitta sollunga — employee form-la unga login email podanum. Apram unga ID card inga varum.</p>';
+      await renderIdCardPair("#my-id-front", "#my-id-back",
+        idCardData({ name: "Unga peru" }));
+      return;
+    }
+    body.innerHTML = `<p class="hint" style="font-size:16px"><strong>${esc(myIdCard.name)}</strong> • ${esc(myIdCard.role)} • ID: ${esc(myIdCard.code)}</p>`;
+    await renderIdCardPair("#my-id-front", "#my-id-back", myIdCard);
+  }
+  async function refreshMyIdCard() {
+    if (userRole !== "employee") return;
+    try {
+      myIdCard = cleanMyIdCard(await api("/rest/v1/rpc/my_id_card",
+        { method: "POST", body: "{}" }));
+    } catch (e) { myIdCard = null; }
+    await renderMyIdCard();
+  }
+  async function uploadMyIdPhoto(file) {
+    if (!file) return;
+    if (!myIdCard || !myIdCard.linked) {
+      showMsg("Mudhal-la Raji unga login email-a employee form-la link pannanum.", false);
+      return;
+    }
+    try {
+      await uploadEmployeePhoto(file, myIdCard.id);
+      showMsg("Photo save aayiduchu 🪪 Pudhu ID card paarunga — Download PNG pannalam.", true);
+      await refreshMyIdCard();
+    } catch (e) { showMsg(e.message, false); }
+  }
   function renderEmployees() {
     const active = employees.filter((e) => e.active !== false).length;
     $("#employee-count").textContent = employees.length
@@ -1886,6 +2168,7 @@
         <div class="top-actions">
           ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
           <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
+          <button type="button" class="small" data-employee-idcard="${esc(e.id)}">🪪 ID card</button>
           <button type="button" class="small" data-employee-edit="${esc(e.id)}">Edit</button>
           <button type="button" class="small" data-employee-toggle="${esc(e.id)}">${e.active !== false ? "Inactive mark" : "Active mark"}</button>
           <button type="button" class="small danger" data-employee-delete="${esc(e.id)}">Delete</button>
@@ -1895,6 +2178,15 @@
       : '<p class="hint">Innum employee add pannala. Mela form-la name podunga, Save employee tap pannunga.</p>';
     $("#employee-list").querySelectorAll("[data-employee-edit]").forEach((b) =>
       b.addEventListener("click", () => editEmployee(b.dataset.employeeEdit)));
+    $("#employee-list").querySelectorAll("[data-employee-idcard]").forEach((b) =>
+      b.addEventListener("click", async () => {
+        const sel = $("#id-card-employee");
+        if (sel) sel.value = b.dataset.employeeIdcard;
+        await renderAdminIdCard();
+        openAdminFolderFor($("#id-card-employee"));
+        $("#id-card-employee").scrollIntoView({ behavior: "smooth", block: "start" });
+      }));
+    renderAdminIdCard();
     $("#employee-list").querySelectorAll("[data-employee-toggle]").forEach((b) =>
       b.addEventListener("click", () => toggleEmployee(b.dataset.employeeToggle)));
     $("#employee-list").querySelectorAll("[data-employee-delete]").forEach((b) =>
@@ -1921,6 +2213,10 @@
       .forEach((sel) => { $(sel).value = ""; });
     $("#e-role").value = "packing";
     $("#e-active").checked = true;
+    $("#e-photo-file").value = "";
+    $("#e-photo-remove").checked = false;
+    $("#e-photo-preview").hidden = true;
+    $("#e-photo-preview").removeAttribute("src");
     $("#employee-save-btn").textContent = "Save employee";
     $("#employee-cancel-btn").hidden = true;
   }
@@ -1943,6 +2239,15 @@
     $("#e-joined").value = e.joined_date || "";
     $("#e-notes").value = e.notes || "";
     $("#e-active").checked = e.active !== false;
+    $("#e-photo-file").value = "";
+    $("#e-photo-remove").checked = false;
+    $("#e-photo-preview").hidden = true;
+    signedEmployeePhotoUrl(idCardData(e).photoPath).then((url) => {
+      if (url && String(editingEmployeeId) === String(e.id)) {
+        $("#e-photo-preview").src = url;
+        $("#e-photo-preview").hidden = false;
+      }
+    });
     $("#employee-save-btn").textContent = "Update employee";
     $("#employee-cancel-btn").hidden = false;
     openAdminFolderFor($("#employee-form"));
@@ -1969,21 +2274,46 @@
       showMsg(empWarnings.filter(Boolean).join(" "), false); return;
     }
     const row = cleanEmployeeInput(input);
+    const photoFile = $("#e-photo-file").files[0] || null;
+    const removePhoto = $("#e-photo-remove").checked;
     try {
+      let employeeId = editingEmployeeId;
       if (editingEmployeeId) {
         await api("/rest/v1/employees?id=eq." + encodeURIComponent(editingEmployeeId), {
           method: "PATCH", headers: { Prefer: "return=minimal" },
           body: JSON.stringify(row)
         });
       } else {
-        await api("/rest/v1/employees", {
-          method: "POST", headers: { Prefer: "return=minimal" },
+        const created = await api("/rest/v1/employees", {
+          method: "POST", headers: { Prefer: "return=representation" },
           body: JSON.stringify(row)
         });
+        employeeId = Array.isArray(created) && created[0] ? created[0].id : null;
+      }
+      // ID card photo: compressed ~100 KB, private bucket.
+      let photoMsg = "";
+      try {
+        if (removePhoto && employeeId) {
+          await deleteEmployeePhoto(employeeId);
+          await api("/rest/v1/employees?id=eq." + encodeURIComponent(employeeId), {
+            method: "PATCH", headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ photo_path: null })
+          });
+          photoMsg = " Photo remove panniyachu.";
+        } else if (photoFile && employeeId) {
+          const path = await uploadEmployeePhoto(photoFile, employeeId);
+          await api("/rest/v1/employees?id=eq." + encodeURIComponent(employeeId), {
+            method: "PATCH", headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ photo_path: path })
+          });
+          photoMsg = " Photo save aayiduchu 🪪 ID card folder-la paarunga.";
+        }
+      } catch (photoErr) {
+        photoMsg = " Aana photo save aagala: " + photoErr.message;
       }
       resetEmployeeForm();
       await refreshEmployees();
-      showMsg(row.name + " save aayiduchu! Employees list-la paarunga.", true);
+      showMsg(row.name + " save aayiduchu! Employees list-la paarunga." + photoMsg, !photoMsg.includes("save aagala"));
     } catch (e) { showMsg(e.message, false); }
   }
   async function toggleEmployee(id) {
@@ -2005,6 +2335,7 @@
     if (!window.confirm((e ? e.name + " " : "") + "details delete pannalama? Marubadiyum varaadhu.")) return;
     try {
       await api("/rest/v1/employees?id=eq." + encodeURIComponent(id), { method: "DELETE" });
+      await deleteEmployeePhoto(id);
       if (String(editingEmployeeId) === String(id)) resetEmployeeForm();
       await refreshEmployees();
       showMsg("Employee delete panniyachu.", true);
@@ -3923,6 +4254,25 @@
       saveEmployee();
     });
     $("#employee-cancel-btn").addEventListener("click", resetEmployeeForm);
+    $("#e-photo-file").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f && window.URL && URL.createObjectURL) {
+        $("#e-photo-preview").src = URL.createObjectURL(f);
+        $("#e-photo-preview").hidden = false;
+        $("#e-photo-remove").checked = false;
+      }
+    });
+    $("#id-card-employee").addEventListener("change", renderAdminIdCard);
+    $("#id-download-front").addEventListener("click", () =>
+      downloadIdCard("#id-card-front", "jaara-employee-id-front.png"));
+    $("#id-download-back").addEventListener("click", () =>
+      downloadIdCard("#id-card-back", "jaara-employee-id-back.png"));
+    $("#my-id-photo-file").addEventListener("change", (e) =>
+      uploadMyIdPhoto(e.target.files[0]));
+    $("#my-id-download-front").addEventListener("click", () =>
+      downloadIdCard("#my-id-front", "jaara-my-id-front.png"));
+    $("#my-id-download-back").addEventListener("click", () =>
+      downloadIdCard("#my-id-back", "jaara-my-id-back.png"));
     $("#seller-form").addEventListener("submit", (e) => {
       e.preventDefault();
       saveSeller();

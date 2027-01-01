@@ -491,6 +491,24 @@ First folder with products starts open; opening one category
 folder closes the others. Phone product cards wrap so the full
 product name shows (no "Men..." truncation). No SQL needed.
 
+Employee ID card (2027-01-01, SW v79): Raji demo paarhtu
+approve pannina plum-gold ID card real admin-la. Employees
+form-la photo upload (illa employee own login-la "My ID card"-
+la upload) — photo phone-laye centre square crop + compress
+aagi about 100 KB (600px JPEG), PRIVATE employee-photos
+bucket-la save aagum (public URL illa, signed link mattum;
+admin ellaame, employee own photo mattum, customer/anon
+onnum illa; bucket limit 512 KB, 20 employee = about 2 MB).
+Employees -> "Employee ID card" folder-la employee select
+panna front + back preview (photo/illa initials, name, role,
+JR-xxxxxx ID, phone, joined, active) udane varum, Download
+front/back PNG phone-la save / print pannalam; employee list-
+layum 🪪 ID card button irukku. Employee login-la "My ID
+card" card: linked employee (login_email match) own card
+paathu photo upload + download pannalam (my_id_card RPC —
+salary/bank/other employees theriyaadhu). Migration
+supabase-employee-id-card-migration.sql BEFORE publishing.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current
