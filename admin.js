@@ -1602,6 +1602,32 @@
   }
   window.JAARA_ADMIN_LAUNCH = { launchWaLink, launchCodeUsed, launchResetPatch };
 
+  // WhatsApp login link (SW v89): employee / seller / shop list-la
+  // phone irundha button varum. Tap panna WhatsApp open aagum,
+  // jaara.lk/admin.html link ready message-oda; Raji/employee
+  // Send tap pannanum. Password message-la pogadhu — avanga
+  // set panna password avangalukku mattum theriyum. Message
+  // English (Tanglish Raji admin mattum).
+  const ADMIN_LOGIN_URL = "https://jaara.lk/admin.html";
+  const waLoginLink = (row, kind) => {
+    const phone = normalizePhone(row && row.phone);
+    if (!phone) return "";
+    const name = String((row && row.name) || "").trim().slice(0, 80);
+    const label = kind === "seller" ? "seller"
+      : kind === "shop" ? "shop" : "employee";
+    const email = String((row && row.login_email) || "").trim().slice(0, 120);
+    const how = kind === "shop"
+      ? "Login with your shop phone number and your password."
+      : "Login with your email" + (email ? " (" + email + ")" : "") +
+        " and your password.";
+    const text = "Assalamu alaikum" + (name ? " " + name : "") +
+      "! Your JAARA " + label + " login: " + ADMIN_LOGIN_URL +
+      " — " + how +
+      " Save this link on your phone home screen for easy opening.";
+    return "https://wa.me/" + phone + "?text=" + encodeURIComponent(text);
+  };
+  window.JAARA_WA_LOGIN = { waLoginLink, ADMIN_LOGIN_URL };
+
   // Delete Coming Soon mode after launch: permanent OFF +
   // section hidden. Signup list + launch coupons preserved
   // (codes keep working: validate_coupon needs mode OFF).
@@ -2197,6 +2223,7 @@
         ${s.notes ? `<p>${esc(s.notes)}</p>` : ""}
         <div class="top-actions">
           ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="small" href="${esc(waLoginLink(s, "seller"))}" target="_blank" rel="noopener">💬 WhatsApp login link</a>
           <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
           <button type="button" class="small" data-seller-invite="${esc(s.id)}">Invite seller login</button>
           ${s.login_email ? `<button type="button" class="small danger" data-seller-remove-login="${esc(s.id)}">Remove login</button>` : ""}
@@ -2966,6 +2993,7 @@
         ${e.notes ? `<p>${esc(e.notes)}</p>` : ""}
         <div class="top-actions">
           ${phone ? `<a class="small" href="https://wa.me/${esc(phone)}" target="_blank" rel="noopener">WhatsApp</a>
+          <a class="small" href="${esc(waLoginLink(e, "employee"))}" target="_blank" rel="noopener">💬 WhatsApp login link</a>
           <a class="small" href="tel:+${esc(phone)}">Call</a>` : ""}
           <button type="button" class="small" data-employee-idcard="${esc(e.id)}">🪪 ID card</button>
           <button type="button" class="small" data-employee-edit="${esc(e.id)}">Edit</button>
@@ -4980,6 +5008,7 @@
         ${userRole === "admin" ? `<br>Commission ${esc(s.commission_percent)}% • Orders ${esc(sum.orders || 0)} • Pay pannanum: ${money(sum.commission || 0)} (indha maasam ${money(sum.month_commission || 0)})` : ""}
         ${s.created_by ? "<br>Added: " + esc(s.created_by) : ""}</small></div>
         <div class="row-actions">
+          ${normalizePhone(s.phone) ? `<a class="small" href="${esc(waLoginLink(s, "shop"))}" target="_blank" rel="noopener">💬 WhatsApp login link</a>` : ""}
           <button type="button" class="small" data-ref-poster="${esc(s.id)}">QR poster</button>
           <button type="button" class="small" data-ref-edit="${esc(s.id)}">Edit</button>
         </div></div>`;

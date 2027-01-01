@@ -988,3 +988,11 @@ phone-login creation for OFF employees. Employee refresh /
 re-login shows the change. Run
 `supabase-shop-qr-permission-migration.sql` BEFORE redeploying
 the Edge Function and publishing SW v88.
+WhatsApp login link (2027-01-01, SW v89): employee, seller
+and Shop QR shop lists show a **💬 WhatsApp login link**
+button when a phone number is saved. Tapping it opens
+WhatsApp to that number with the `jaara.lk/admin.html` login
+link ready to send (employee/seller: login email + own
+password; shop: shop phone number + own password). No
+password is ever put in the message; the sender still taps
+Send. No SQL.
