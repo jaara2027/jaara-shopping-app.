@@ -1003,3 +1003,10 @@ WhatsApp. Tapping it opens the phone SMS app to that number
 with the same `jaara.lk/admin.html` login message ready; the
 sender still taps Send, and no password is ever put in the
 message. No SQL.
+Employee folders split (2027-01-01, SW v91): the Employees
+tab now has separate **📁 Add employee ➕** (the form) and
+**📁 Employee list 👥** folders instead of one combined
+folder; the salary total stays visible above both. The list
+folder starts open, tapping **Edit** on an employee opens the
+Add employee folder with their details filled in, and saving
+(or cancelling an edit) reopens the list folder. No SQL.

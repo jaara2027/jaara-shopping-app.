@@ -472,8 +472,14 @@
     { card: "#help-card", folders: [
       { title: "Help message list", start: "#refresh-help-btn", up: 1 } ] },
     { card: "#employees-card", folders: [
-      { title: "Employee details + list 👥", start: "#salary-total",
-        endHeading: "Employee ID card" },
+      // Raji: Add employee form-um employee list-um serndhu
+      // theriyudhu, pirichu folder venum. Salary total folder-ku
+      // veliya, eppovum theriyum. List dhaan first open; Edit
+      // tap panna Add folder open aagum (editEmployee), save
+      // panna list folder marubadi open aagum (saveEmployee).
+      { title: "Add employee ➕", start: "#employee-form", open: false },
+      { title: "Employee list 👥", start: "#refresh-employees-btn",
+        up: 1, endHeading: "Employee ID card", open: true },
       { heading: "Employee ID card" },
       { heading: "Leave requests" },
       { heading: "Work time report" },
@@ -559,7 +565,7 @@
         if (start && f.up) start = start.parentNode;
         const end = f.endHeading ? folderHeading(card, f.endHeading)
           : (f.end ? card.querySelector(f.end) : null);
-        return { start, end, title: f.title ||
+        return { start, end, open: f.open, title: f.title ||
           (start ? start.textContent.trim().replace(/\s+/g, " ") : "") };
       }).filter((s) => s.start);
       // Default end = next folder's start (same parent only).
@@ -578,7 +584,7 @@
              (!s.end && next.spec.start.parentNode === s.start.parentNode)))
           s.end = next.details;
         const details = wrapAdminFolder(s.start, s.end, s.title,
-          s === specs[0]);
+          s.open !== undefined ? s.open : s === specs[0]);
         next = { spec: s, details };
       });
     });
@@ -3155,6 +3161,7 @@
       }
       resetEmployeeForm();
       await refreshEmployees();
+      openAdminFolderFor($("#employee-list"));
       showMsg(row.name + " save aayiduchu! Employees list-la paarunga." + photoMsg, !photoMsg.includes("save aagala"));
     } catch (e) { showMsg(e.message, false); }
   }
@@ -5500,7 +5507,10 @@
       e.preventDefault();
       saveEmployee();
     });
-    $("#employee-cancel-btn").addEventListener("click", resetEmployeeForm);
+    $("#employee-cancel-btn").addEventListener("click", () => {
+      resetEmployeeForm();
+      openAdminFolderFor($("#employee-list"));
+    });
     $("#e-photo-file").addEventListener("change", async (e) => {
       const f = e.target.files[0];
       e.target.value = "";
