@@ -2151,6 +2151,7 @@
     setShopSettings: (v) => { shopSettings = window.JAARA_DB ? window.JAARA_DB.cleanShopSettings(v) : shopSettings; setFestivalDateOverrides(shopSettings.festivalDates); renderComingSoon(); applyLanguage(); renderFestival(); },
     renderComingSoon,
     submitComingSoon,
+    recordVisitorOnce,
     getReviews: () => [...approvedReviews],
     setReviews: (list) => { approvedReviews = Array.isArray(list) ? list : []; renderProducts(); if (detailId) renderDetail(); },
     reviewSummaryFor,
@@ -2167,6 +2168,31 @@
       window.JAARA_DB ? window.JAARA_DB.categoryIsLive(products, category)
                       : products.some((p) => categoryKey(p) === category)
   };
+
+  // Visitor count: anonymous random token on this phone, counted
+  // at most once per Asia/Colombo day. No name/IP/location sent.
+  // Skips Do-Not-Track and Raji's ?comingsoon=1 preview. Failure
+  // (offline / migration not run yet) is silent and retries on a
+  // later visit; the shop itself never waits for this.
+  function recordVisitorOnce() {
+    try {
+      const DB = window.JAARA_DB;
+      if (!DB || !DB.recordVisit) return;
+      if (typeof navigator !== "undefined" &&
+          (navigator.doNotTrack === "1" || navigator.webdriver)) return;
+      if (/[?&]comingsoon=1(?:&|$)/.test(location.search || "")) return;
+      const today = DB.colomboToday ? DB.colomboToday() : "";
+      if (DB.shouldRecordVisit && !DB.shouldRecordVisit(store.get("jaara-visitor-counted"), today)) return;
+      let token = DB.cleanVisitorToken ? DB.cleanVisitorToken(store.get("jaara-visitor-id")) : "";
+      if (!token) {
+        token = DB.newVisitorToken();
+        store.set("jaara-visitor-id", token);
+      }
+      DB.recordVisit(token)
+        .then((ok) => { if (ok) store.set("jaara-visitor-counted", today); })
+        .catch(() => { /* silent: count again next visit */ });
+    } catch (e) { /* counting must never break the shop */ }
+  }
 
   // Simple home: offer carousel (swipe + dots, gentle auto-slide
   // unless reduced motion) and the mobile bottom-nav cart button.
@@ -2244,8 +2270,9 @@
     const csCopy = $("#cs-copy"); if (csCopy) csCopy.addEventListener("click", () => { const c = $("#cs-code"); if (c && navigator.clipboard) navigator.clipboard.writeText(c.textContent); csCopy.textContent = tr("csCopied"); }); }
   loadReviews();
   loadCoupons();
+  recordVisitorOnce();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     let swReloaded=false; navigator.serviceWorker.addEventListener("controllerchange",()=>{if(swReloaded||!navigator.serviceWorker.controller)return; try{if(sessionStorage.getItem("jaara-sw-v73"))return;sessionStorage.setItem("jaara-sw-v73","1");}catch(e){} swReloaded=true; location.reload();});
-    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=75").then(r=>r.update()).catch(() => {}));
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js?v=76").then(r=>r.update()).catch(() => {}));
   }
 })();

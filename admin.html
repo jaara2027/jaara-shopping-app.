@@ -539,9 +539,14 @@
 
     <section class="card" id="tools-card" data-tab-panel="tools">
       <h2>Tools 🧰</h2>
-      <p class="hint"><strong>Private — Raji mattum dhaan.</strong> Customer list, profit, expenses, poster, stock report ellaame inga. Employee-ku indha tab theriyaadhu.</p>
+      <p class="hint"><strong>Private — Raji mattum dhaan.</strong> Visitor count, customer list, profit, expenses, poster, stock report ellaame inga. Employee-ku indha tab theriyaadhu.</p>
 
-      <h2 style="margin-top:20px">Customer list 👥 <span class="pill live" id="customer-count"></span></h2>
+      <h2 style="margin-top:20px">Visitor count 👀</h2>
+      <p class="hint">Website paaka vandhavanga evlo per-nu inga theriyum. Oru phone oru naal-ku <strong>oru thadavai mattum</strong> count aagum. Name, phone, IP, location <strong>onnum save aagadhu</strong> — number mattum dhaan. Counting start aanadhula irundhu dhaan varum; pazhaya visitor count varaadhu.</p>
+      <div id="visitor-stats"><p class="hint">Visitor count load aagitu irukku…</p></div>
+      <div class="top-actions"><button type="button" class="small" id="refresh-visitors-btn">Refresh visitor count</button></div>
+
+      <h2 style="margin-top:24px">Customer list 👥 <span class="pill live" id="customer-count"></span></h2>
       <p class="hint">Bill ready panna customer ellaarum inga varuvaanga (latest 200 bills). Cancelled order total-la serkaadhu.</p>
       <label for="customer-search">Customer search</label>
       <input type="text" id="customer-search" placeholder="Name illa phone number type pannunga">
@@ -772,7 +777,7 @@
     </section>
   </div>
 </main>
-<script src="./supabase-config.js?v=75"></script>
-<script src="./admin.js?v=75"></script>
+<script src="./supabase-config.js?v=76"></script>
+<script src="./admin.js?v=76"></script>
 </body>
 </html>

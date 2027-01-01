@@ -741,6 +741,7 @@
     await refreshEmployees();
     await refreshGpsLocations();
     await refreshExpenses();
+    await refreshVisitors();
     renderTools();
     await refreshSettings();
     await refreshLaunchList();
@@ -2660,6 +2661,45 @@
   // expenses RLS is admin-only in the database too.
   let expenses = [];       // raw expense rows (private, admin only)
   let editingExpenseId = null;
+  let visitorStats = null; // {today,week,month,all} unique visitors
+  // Visitor totals come from visitor_stats() RPC (admin only in
+  // DB; non-admin gets null). Week = Monday..today, month =
+  // 1st..today, all = distinct visitors in kept 400 days.
+  function cleanVisitorStats(input) {
+    if (DB && DB.cleanVisitorStats) return DB.cleanVisitorStats(input);
+    const v = input && typeof input === "object" && !Array.isArray(input) ? input : null;
+    if (!v) return null;
+    const n = (x) => {
+      const num = Math.round(Number(x));
+      return Number.isFinite(num) && num >= 0 ? num : 0;
+    };
+    return { today: n(v.today), week: n(v.week), month: n(v.month), all: n(v.all) };
+  }
+  window.JAARA_ADMIN_VISITORS = { cleanVisitorStats };
+  function renderVisitors() {
+    const el = $("#visitor-stats"); if (!el || userRole !== "admin") return;
+    if (!visitorStats) {
+      el.innerHTML = '<p class="hint">Visitor count innum set aagala. Muse kitta sollunga — oru SQL step pannanum.</p>';
+      return;
+    }
+    const card = (label, value) => `<div class="sales-card"><small>${label}</small><strong>${esc(value)}</strong></div>`;
+    el.innerHTML = '<div class="sales-grid">' +
+      card("Innakku visitors", visitorStats.today) +
+      card("Indha vaaram (Monday-la irundhu)", visitorStats.week) +
+      card("Indha maasam", visitorStats.month) +
+      card("Ellaame (count start aanadhula irundhu)", visitorStats.all) +
+      "</div>";
+  }
+  async function refreshVisitors() {
+    if (userRole !== "admin") return;
+    try {
+      visitorStats = cleanVisitorStats(
+        await api("/rest/v1/rpc/visitor_stats", { method: "POST", body: "{}" }));
+    } catch (e) {
+      visitorStats = null;
+    }
+    renderVisitors();
+  }
   // Customers grouped from bills by phone (fallback name).
   // Cancelled bills never count in orders/total.
   function customerSummary(list) {
@@ -3012,6 +3052,7 @@
   function renderTools() {
     if (userRole !== "admin") return;
     syncToolProductOptions();
+    renderVisitors();
     renderCustomers();
     renderProfit();
     renderExpenses();
@@ -3734,6 +3775,10 @@
       e.preventDefault(); saveExpense();
     });
     $("#expense-cancel-btn").addEventListener("click", resetExpenseForm);
+    $("#refresh-visitors-btn").addEventListener("click", async () => {
+      await refreshVisitors();
+      showMsg("Visitor count refresh aayiduchu.", true);
+    });
     $("#refresh-expenses-btn").addEventListener("click", async () => {
       await refreshExpenses();
       showMsg("Expenses refresh aayiduchu.", true);
@@ -3760,7 +3805,7 @@
       myPerms = { products: false, orders: true, help: true, bills: false, deleteProducts: false, gps: false };
       myWorktimeEnabled = false;
       myStaffCoupons = [];
-      expenses = []; editingExpenseId = null;
+      expenses = []; editingExpenseId = null; visitorStats = null;
       closeForm();
       showLogin();
       showMsg("Logout aayiduchu.", true);

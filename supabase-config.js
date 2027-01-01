@@ -773,6 +773,60 @@ window.JAARA_DB = (() => {
              existing: row.existing === true };
   }
 
+  // ---------- visitor count (privacy anonymous) ----------
+  // Phone keeps a random token; once per Asia/Colombo day the shop
+  // calls record_visit(). Database stores only sha256(token)+date:
+  // no IP, name, phone, page or location. Same phone same day is
+  // counted once. Admin reads today/week/month totals only.
+  const VISITOR_TOKEN_RE = /^[A-Za-z0-9-]{16,80}$/;
+  function cleanVisitorToken(value) {
+    const t = String(value || "").trim();
+    return VISITOR_TOKEN_RE.test(t) ? t : "";
+  }
+  function newVisitorToken() {
+    try {
+      const c = typeof crypto !== "undefined" ? crypto : null;
+      if (c && typeof c.randomUUID === "function") return c.randomUUID();
+      if (c && typeof c.getRandomValues === "function") {
+        const bytes = new Uint8Array(16);
+        c.getRandomValues(bytes);
+        return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+    } catch (e) { /* fall through */ }
+    let out = "";
+    while (out.length < 32)
+      out += Math.floor(Math.random() * 0xffffffff).toString(16).padStart(8, "0");
+    return out.slice(0, 32);
+  }
+  // Count at most once per Colombo day on this phone.
+  function shouldRecordVisit(lastCountedDate, today) {
+    return String(lastCountedDate || "") !== (today || colomboToday());
+  }
+  async function recordVisit(token, fetchFn) {
+    const clean = cleanVisitorToken(token);
+    if (!clean) return false;
+    if (!isConfigured()) throw new Error("Supabase not configured");
+    const doFetch = fetchFn || (typeof fetch !== "undefined" ? fetch : null);
+    if (!doFetch) throw new Error("fetch unavailable");
+    const res = await doFetch(baseUrl() + "/rest/v1/rpc/record_visit", {
+      method: "POST",
+      headers: { apikey: config().anonKey, Authorization: "Bearer " + config().anonKey,
+                 "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ p_visitor_token: clean })
+    });
+    if (!res || !res.ok) throw new Error("Supabase HTTP " + (res && res.status));
+    return (await res.json()) === true;
+  }
+  function cleanVisitorStats(input) {
+    const v = input && typeof input === "object" && !Array.isArray(input) ? input : null;
+    if (!v) return null;
+    const n = (x) => {
+      const num = Math.round(Number(x));
+      return Number.isFinite(num) && num >= 0 ? num : 0;
+    };
+    return { today: n(v.today), week: n(v.week), month: n(v.month), all: n(v.all) };
+  }
+
   // Fetch active products from Supabase PostgREST with plain fetch
   // (no CDN library, so the PWA keeps working offline). Throws on
   // any problem so the caller can keep the static fallback.
@@ -822,5 +876,6 @@ window.JAARA_DB = (() => {
            HELP_TOPICS, cleanHelpInput, submitHelpMessage,
            DEFAULT_SHOP_SETTINGS, cleanShopSettings, cleanShopSettingsInput, fetchShopSettings, cleanFestivalDates, festivalDatesToText,
            THEME_PRESETS, DEFAULT_DESIGN, cleanDesign,
-           DEFAULT_COMING_SOON, cleanComingSoon, cleanLaunchSignup, submitLaunchSignup };
+           DEFAULT_COMING_SOON, cleanComingSoon, cleanLaunchSignup, submitLaunchSignup,
+           cleanVisitorToken, newVisitorToken, shouldRecordVisit, recordVisit, cleanVisitorStats };
 })();

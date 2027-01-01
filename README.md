@@ -441,6 +441,21 @@ own rows only when can_gps ON; admin read/delete only; no
 staff/anon read. Run `supabase-employee-gps-migration.sql`
 BEFORE publishing SW v75.
 
+Visitor count (2027-01-01): admin Tools → **Visitor count 👀**
+shows unique visitors today / this week (Monday–today) / this
+month / all kept days. The shop phone keeps a random anonymous
+token and calls `record_visit()` at most once per Asia/Colombo
+day; the database stores only `sha256(token)` + date in
+`site_visits` — no IP, name, phone, page or location. Same phone
+again the same day counts once; week/month are distinct visitors
+in the period. Do-Not-Track and the `?comingsoon=1` preview are
+not counted. Rows older than 400 days are deleted automatically,
+so storage stays tiny. Counting starts when SW v76 + the
+migration are live — earlier visitors are not counted. RLS:
+admin SELECT only; anon can only call `record_visit()`, totals
+come from admin-only `visitor_stats()`. Run
+`supabase-visitor-count-migration.sql` BEFORE publishing SW v76.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current
