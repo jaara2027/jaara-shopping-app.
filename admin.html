@@ -140,10 +140,15 @@
   <img src="./assets/icon-192.png" alt="">
   <div>
     <h1>JAARA Admin</h1>
-    <p>Products add / edit / hide — shop-la udane theriyum</p>
+    <p id="admin-subtitle">Products add / edit / hide — shop-la udane theriyum</p>
   </div>
 </header>
 <main>
+  <div id="employee-lang-bar" class="top-actions" style="justify-content:flex-end;gap:8px" aria-label="Language">
+    <button type="button" class="small" data-employee-lang="en">English</button>
+    <button type="button" class="small" data-employee-lang="ta">தமிழ்</button>
+    <button type="button" class="small" data-employee-lang="si">සිංහල</button>
+  </div>
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
 
   <!-- Shown until supabase-config.js is filled in -->
@@ -528,6 +533,8 @@
       <h2 style="margin-top:22px">Employee ID card 🪪</h2>
       <p class="hint">Employee select pannunga — <strong>front + back ID card</strong> udane ready aagum. Photo illaati peru first letters varum; mela employee form-la photo upload pannunga, illa employee avanga login-la <strong>My ID card</strong>-la upload pannuvanga. <strong>Download PNG</strong> panni phone-la save / print pannalam. Card phone-laye ready aagum, storage prachanai illa.</p>
       <label for="id-card-employee">Employee select pannunga</label>
+      <label for="id-card-lang">ID card language</label>
+      <select id="id-card-lang"><option value="en">English</option><option value="ta">தமிழ்</option><option value="si">සිංහල</option></select>
       <select id="id-card-employee"></select>
       <p class="id-card-label">Front</p>
       <canvas class="id-card-canvas" id="id-card-front" width="1012" height="638"></canvas>
@@ -858,7 +865,7 @@
     </div>
   </div>
 </div>
-<script src="./supabase-config.js?v=80"></script>
-<script src="./admin.js?v=80"></script>
+<script src="./supabase-config.js?v=81"></script>
+<script src="./admin.js?v=81"></script>
 </body>
 </html>

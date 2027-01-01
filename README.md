@@ -864,3 +864,20 @@ visible above it, a smaller 40px logo / 24px title, the eyebrow
 and intro line hidden, compact inputs, and a bigger 56px × at
 the top-right (outside the scroll area, safe-area padding at the
 bottom). Desktop keeps the centred 400px card.
+
+## Language rule (2027-01-01, SW v81)
+
+Tanglish is ONLY in Raji's full-admin view. Shop, bill text,
+offer poster and policies are English / Tamil / Sinhala (bill
+English, poster typed text as entered). Employee login has an
+English / தமிழ் / සිංහල selector at the top, remembered on the
+employee phone (`jaara-employee-lang`, default English); the
+language bar hides for full admin and admin text is never
+translated. Employee cards (work time, GPS, salary, ID card,
+leave, discount), login/set-password, permitted tabs and
+messages render in the selected language via the EMP_TEXT
+dictionary + MutationObserver in admin.js. ID card front/back
+labels and back text use the selected language; admin can pick
+the card language in Employees -> Employee ID card ->
+"ID card language". Future employee/customer text must be
+EN/TA/SI — never Tanglish outside full admin.

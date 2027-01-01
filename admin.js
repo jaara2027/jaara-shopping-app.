@@ -206,9 +206,183 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const money = (n) => "LKR " + Number(n || 0).toLocaleString("en-LK");
+
+  // ---------- language: Tanglish = Raji full-admin ONLY ----------
+  // Shop / bill / poster / policies are English-Tamil-Sinhala.
+  // Employee login + ID card use the employee's selected language
+  // (English / Tamil / Sinhala), remembered on their phone.
+  // Full-admin view is never translated (Raji's Tanglish stays).
+  const EMP_LANG_KEY = "jaara-employee-lang";
+  const cleanEmpLang = (v) => ["en", "ta", "si"].includes(String(v || "")) ? String(v) : "en";
+  let empLang = "en";
+  try { empLang = cleanEmpLang(localStorage.getItem(EMP_LANG_KEY)); } catch (e) {}
+  // Tanglish source fragment -> [English, Tamil, Sinhala]
+  const EMP_TEXT = {
+    "Products add / edit / hide — shop-la udane theriyum": ["Products add / edit / hide — shown in the shop at once", "பொருட்களைச் சேர்க்கவும் / மாற்றவும் / மறைக்கவும் — கடையில் உடனே தெரியும்", "භාණ්ඩ එක් කරන්න / වෙනස් කරන්න / සඟවන්න — සාප්පුවේ වහාම පෙනේ"],
+    "Raji full admin. Employee login potta avangaluku kodutha permission mattum theriyum (Products / Bills / Orders / Help).": ["Employees see only the sections Raji has allowed (Products / Bills / Orders / Help).", "ஊழியர்கள் ராஜி அனுமதித்த பகுதிகளை மட்டுமே பார்க்கலாம் (Products / Bills / Orders / Help).", "සේවකයින්ට රාජි අවසර දුන් කොටස් පමණක් පෙනේ (Products / Bills / Orders / Help)."],
+    "Forgot password? Email anupunga": ["Forgot password? Send email", "கடவுச்சொல் மறந்துவிட்டீர்களா? மின்னஞ்சல் அனுப்பவும்", "මුරපදය අමතක වුණාද? විද්‍යුත් තැපෑල යවන්න"],
+    "Password marandha, mela email type panni indha button tap pannunga. Password set panna link email-ku varum.": ["If you forgot your password, type your email above and tap this button. A set-password link will come to your email.", "கடவுச்சொல் மறந்தால், மேலே மின்னஞ்சலை உள்ளிட்டு இந்தப் பொத்தானைத் தட்டவும். கடவுச்சொல் அமைக்கும் இணைப்பு மின்னஞ்சலில் வரும்.", "මුරපදය අමතක නම්, ඉහත ඔබේ විද්‍යුත් තැපෑල ලියා මෙම බොත්තම ඔබන්න. මුරපදය සැකසීමේ සබැඳිය විද්‍යුත් තැපෑලට එනු ඇත."],
+    "Pudhu password podunga. Apram indha password vechu dhaan admin login pannanum. Yaar kitta-yum sollaadheenga.": ["Enter a new password. Use this password to log in. Do not tell it to anyone.", "புதிய கடவுச்சொல்லை உள்ளிடவும். இந்தக் கடவுச்சொல்லால் உள்நுழையவும். யாரிடமும் சொல்லாதீர்கள்.", "නව මුරපදයක් ඇතුළත් කරන්න. මෙම මුරපදයෙන් ඇතුළු වන්න. කිසිවෙකුට නොකියන්න."],
+    "New password (kurainjadhu 8 letters/numbers)": ["New password (at least 8 letters/numbers)", "புதிய கடவுச்சொல் (குறைந்தது 8 எழுத்துகள்/எண்கள்)", "නව මුරපදය (අවම වශයෙන් අක්ෂර/අංක 8)"],
+    "Marubadiyum adhe password": ["Same password again", "அதே கடவுச்சொல்லை மீண்டும்", "එම මුරපදය නැවත"],
+    "Password set pannunga": ["Set password", "கடவுச்சொல்லை அமைக்கவும்", "මුරපදය සකසන්න"],
+    "Permission illa 🔒": ["No permission 🔒", "அனுமதி இல்லை 🔒", "අවසර නැත 🔒"],
+    "Indha email-ku admin / employee permission set pannala. Raji kitta sollunga — Employees tab-la unga login email add pannanum.": ["This email has no admin / employee permission. Please tell Raji — your login email must be added in the Employees tab.", "இந்த மின்னஞ்சலுக்கு அனுமதி இல்லை. ராஜியிடம் சொல்லுங்கள் — Employees பகுதியில் உங்கள் மின்னஞ்சலைச் சேர்க்க வேண்டும்.", "මෙම විද්‍යුත් තැපෑලට අවසර නැත. රාජිට කියන්න — Employees කොටසේ ඔබේ විද්‍යුත් තැපෑල එක් කළ යුතුය."],
+    "Velai start pannumbodhu": ["When you start work, tap", "வேலை தொடங்கும்போது", "වැඩ ආරම්භ කරන විට"],
+    ", mudiyumbodhu": [", when you finish tap", ", முடியும்போது", ", අවසන් කරන විට"],
+    "tap pannunga. Hours automatic-a save aagum.": ["Hours are saved automatically.", "தட்டவும். மணிநேரம் தானாகச் சேமிக்கப்படும்.", "ඔබන්න. පැය ස්වයංක්‍රීයව සුරැකේ."],
+    "Work time load aagitu irukku…": ["Loading work time…", "வேலை நேரம் ஏற்றப்படுகிறது…", "වැඩ කරන වේලාව පූරණය වෙමින්…"],
+    "Promotion / thundu velai-ku pona,": ["For promotion / leaflet work, tap", "விளம்பர / துண்டு வேலைக்குச் சென்றால்,", "ප්‍රවර්ධන / අත් පත්‍රිකා වැඩ සඳහා,"],
+    "tap pannunga. Phone": ["The phone will ask", "தட்டவும். தொலைபேசி", "ඔබන්න. දුරකථනය"],
+    "ketkum — allow pannunga. Indha page open-la irukkura varaikkum location Raji-ku pogum. Velai mudinja": ["— please allow it. Your location goes to Raji only while this page stays open. When work ends, tap", "கேட்கும் — அனுமதிக்கவும். இந்தப் பக்கம் திறந்திருக்கும் வரை மட்டுமே உங்கள் இடம் ராஜிக்குச் செல்லும். வேலை முடிந்தால்", "අසනු ඇත — කරුණාකර අවසර දෙන්න. මෙම පිටුව විවෘතව ඇති තාක් පමණක් ඔබේ ස්ථානය රාජිට යයි. වැඩ අවසන් වූ විට"],
+    "pannunga.": [".", "தட்டவும்.", "ඔබන්න."],
+    "Location start pannala.": ["Location not started.", "இடம் தொடங்கப்படவில்லை.", "ස්ථානය ආරම්භ කර නැත."],
+    "Indha maasam": ["This month", "இந்த மாதம்", "මෙම මාසයේ"],
+    "unga salary mattum": ["only your salary", "உங்கள் சம்பளம் மட்டும்", "ඔබේ වැටුප පමණක්"],
+    "inga theriyum. Matha employee salary, bank details theriyaadhu.": ["is shown here. Other employees' salary and bank details are not shown.", "இங்கே தெரியும். மற்ற ஊழியர்களின் சம்பளமும் வங்கி விவரங்களும் தெரியாது.", "මෙහි පෙනේ. අනෙක් සේවකයින්ගේ වැටුප් සහ බැංකු විස්තර නොපෙනේ."],
+    "Salary load aagitu irukku…": ["Loading salary…", "சம்பளம் ஏற்றப்படுகிறது…", "වැටුප පූරණය වෙමින්…"],
+    "Unga": ["Your", "உங்கள்", "ඔබේ"],
+    "inga ready aagum. Photo upload pannunga — phone-laye chinna size (about": ["is ready here. Upload your photo — it becomes small on the phone (about", "இங்கே தயாராகும். புகைப்படத்தைப் பதிவேற்றவும் — தொலைபேசியிலேயே சிறிய அளவாகும் (சுமார்", "මෙහි සූදානම් වේ. ඔබේ ඡායාරූපය උඩුගත කරන්න — දුරකථනයේදීම කුඩා වේ (ආසන්න වශයෙන්"],
+    ") aagi": [") and is saved", ") ஆகி", ") වී"],
+    "-a save aagum, customer-ku theriyaadhu. Card-a": ["— customers cannot see it. You can", "ஆகச் சேமிக்கப்படும், வாடிக்கையாளர்களுக்குத் தெரியாது. அட்டையை", "ලෙස සුරැකේ, පාරිභෝගිකයින්ට නොපෙනේ. කාඩ්පත"],
+    "panni phone-la vechukalam, print shop-la print-um pannalam.": ["and keep it on your phone, or print it at a print shop.", "செய்து தொலைபேசியில் வைத்துக்கொள்ளலாம், அச்சுக் கடையில் அச்சிடவும் செய்யலாம்.", "කර දුරකථනයේ තබාගත හැක, මුද්‍රණ සාප්පුවක මුද්‍රණය කළ හැක."],
+    "ID card load aagitu irukku…": ["Loading ID card…", "அடையாள அட்டை ஏற்றப்படுகிறது…", "හැඳුනුම් කාඩ්පත පූරණය වෙමින්…"],
+    "Unga photo upload pannunga": ["Upload your photo", "உங்கள் புகைப்படத்தைப் பதிவேற்றவும்", "ඔබේ ඡායාරූපය උඩුගත කරන්න"],
+    "Photo select panna": ["When you select a photo, a", "புகைப்படத்தைத் தேர்ந்தெடுத்தால்", "ඡායාරූපයක් තෝරාගත් විට"],
+    "varum — finger-la": ["appears —", "வரும் — விரலால்", "එයි — ඇඟිල්ලෙන්"],
+    "panni face-a sari pannunga,": ["to move your face into place,", "செய்து முகத்தைச் சரிசெய்யவும்,", "කර මුහුණ නිවැරදි තැනට ගෙන එන්න,"],
+    "-la zoom pannunga. Apram": ["to zoom. Then tap", "மூலம் பெரிதாக்கவும். பின்னர்", "වලින් විශාල කරන්න. පසුව"],
+    "tap pannunga.": ["tap.", "தட்டவும்.", "ඔබන්න."],
+    "Naalaikku / vera naal velai-ku vara mudiyaati,": ["If you cannot come to work tomorrow / another day, enter the", "நாளை / வேறு நாள் வேலைக்கு வர முடியாவிட்டால்,", "හෙට / වෙනත් දිනක වැඩට ඒමට නොහැකි නම්,"],
+    "inga podunga. Raji paathu": ["here. Raji will", "இங்கே உள்ளிடவும். ராஜி பார்த்து", "මෙහි ඇතුළත් කරන්න. රාජි බලා"],
+    "pannuvaaru — inga status theriyum. Approve aana leave-ku monthly salary-la irundhu oru naal salary (monthly salary ÷ 30) kazhiyum.": ["— the status shows here. Approved leave deducts one day's salary (monthly salary ÷ 30).", "செய்வார் — நிலை இங்கே தெரியும். ஒப்புதல் பெற்ற விடுப்புக்கு ஒரு நாள் சம்பளம் (மாதச் சம்பளம் ÷ 30) கழிக்கப்படும்.", "කරනු ඇත — තත්ත්වය මෙහි පෙනේ. අනුමත නිවාඩුවට එක් දිනක වැටුප (මාසික වැටුප ÷ 30) අඩු වේ."],
+    "e.g. Udampu sari illa": ["e.g. Not feeling well", "எ.கா. உடம்பு சரியில்லை", "උදා. අසනීපයි"],
+    "Leave request anuppunga": ["Send leave request", "விடுப்பு கோரிக்கையை அனுப்பவும்", "නිවාඩු ඉල්ලීම යවන්න"],
+    "Leave load aagitu irukku…": ["Loading leave…", "விடுப்பு ஏற்றப்படுகிறது…", "නිවාඩු පූරණය වෙමින්…"],
+    "Neenga shopping pannumbodhu: shop cart-la": ["When you shop: in the shop cart tap", "நீங்கள் வாங்கும்போது: கடைக் கூடையில்", "ඔබ මිලදී ගන්නා විට: සාප්පු කරත්තයේ"],
+    "tap panni indha login email + password podunga, apram keezha irukkura code apply pannunga. Code vera yaarukkum solladhinga — login illama andha code work aagaadhu.": ["enter this login email + password, then apply the code below. Do not tell the code to anyone — it does not work without login.", "தட்டி இந்த உள்நுழைவு மின்னஞ்சல் + கடவுச்சொல்லை உள்ளிடவும், பின்னர் கீழே உள்ள கோடைப் பயன்படுத்தவும். கோடை யாரிடமும் சொல்லாதீர்கள் — உள்நுழைவு இல்லாமல் அது வேலை செய்யாது.", "ඔබා මෙම ඇතුළු වීමේ විද්‍යුත් තැපෑල + මුරපදය ඇතුළත් කරන්න, පසුව පහත කේතය යොදන්න. කේතය කිසිවෙකුට නොකියන්න — ඇතුළු වීමකින් තොරව එය ක්‍රියා නොකරයි."],
+    "Discount load aagitu irukku…": ["Loading discount…", "தள்ளுபடி ஏற்றப்படுகிறது…", "වට්ටම පූරණය වෙමින්…"],
+    "Mela tab tap panna andha section mattum theriyum. Ulla": ["Tap a tab above to see only that section. Inside, tap a", "மேலே உள்ள தாவலைத் தட்டினால் அந்தப் பகுதி மட்டும் தெரியும். உள்ளே", "ඉහත ටැබ් එකක් ඔබා එම කොටස පමණක් බලන්න. ඇතුළත"],
+    "tap panna open / close aagum — neenda page scroll panna venaam.": ["to open / close it — no long scrolling.", "தட்டினால் திறக்கும் / மூடும் — நீண்ட பக்கத்தை உருட்ட வேண்டாம்.", "ඔබා එය විවෘත / වසන්න — දිගු පිටුවක් අනුචලනය කළ යුතු නැත."],
+    "Ovvoru category-kum": ["Each category has its own", "ஒவ்வொரு பிரிவுக்கும்", "සෑම කාණ්ඩයකටම"],
+    ": Men's Wear, Women's Wear, Groceries, Kids Wear, Electronics, Shoes. Folder open panni": [": Men's Wear, Women's Wear, Groceries, Kids Wear, Electronics, Shoes. Open a folder and tap", ": Men's Wear, Women's Wear, Groceries, Kids Wear, Electronics, Shoes. கோப்புறையைத் திறந்து", ": Men's Wear, Women's Wear, Groceries, Kids Wear, Electronics, Shoes. ෆෝල්ඩරයක් විවෘත කර"],
+    "tap panna andha category automatic-a select aagum. Edit-la category maathina product pudhu folder-ku maaridum.": ["— that category is selected automatically. Changing category in Edit moves the product to the new folder.", "தட்டினால் அந்தப் பிரிவு தானாகத் தேர்ந்தெடுக்கப்படும். Edit-இல் பிரிவை மாற்றினால் பொருள் புதிய கோப்புறைக்கு மாறும்.", "ඔබන්න — එම කාණ්ඩය ස්වයංක්‍රීයව තෝරාගැනේ. Edit හි කාණ්ඩය වෙනස් කළ විට භාණ්ඩය නව ෆෝල්ඩරයට යයි."],
+    "Photo crop pannunga ✂️": ["Crop photo ✂️", "புகைப்படத்தை வெட்டவும் ✂️", "ඡායාරූපය කපන්න ✂️"],
+    "Photo-va": ["", "புகைப்படத்தை", "ඡායාරූපය"],
+    "panni face-a box-kulla veinga.": ["your photo to put your face inside the box.", "செய்து முகத்தைப் பெட்டிக்குள் வைக்கவும்.", "කර මුහුණ කොටුව තුළ තබන්න."],
+    "illa": ["or", "அல்லது", "හෝ"],
+    "button-la zoom pannunga.": ["buttons to zoom.", "பொத்தான்களால் பெரிதாக்கவும்.", "බොත්තම්වලින් විශාල කරන්න."],
+    "✓ Photo use pannunga": ["✓ Use photo", "✓ புகைப்படத்தைப் பயன்படுத்தவும்", "✓ ඡායාරූපය භාවිත කරන්න"],
+    "WhatsApp order vandha, customer peru + number podunga, product select pannunga,": ["When a WhatsApp order comes, enter the customer name + number, select products, tap", "WhatsApp ஆர்டர் வந்தால், வாடிக்கையாளர் பெயர் + எண்ணை உள்ளிடவும், பொருட்களைத் தேர்ந்தெடுக்கவும்,", "WhatsApp ඇණවුමක් ආ විට, පාරිභෝගික නම + අංකය ඇතුළත් කරන්න, භාණ්ඩ තෝරන්න,"],
+    "07x number podunga, naanga +94 sethu correct panniduvom.": ["Enter an 07x number; +94 is added automatically.", "07x எண்ணை உள்ளிடவும்; +94 தானாகச் சேர்க்கப்படும்.", "07x අංකයක් ඇතුළත් කරන්න; +94 ස්වයංක්‍රීයව එක් වේ."],
+    "Free delivery-na 0 podunga.": ["Enter 0 for free delivery.", "இலவச டெலிவரிக்கு 0 உள்ளிடவும்.", "නොමිලේ බෙදාහැරීමට 0 ඇතුළත් කරන්න."],
+    "Coupon discount irundha inga podunga.": ["Enter coupon discount here if any.", "கூப்பன் தள்ளுபடி இருந்தால் இங்கே உள்ளிடவும்.", "කූපන් වට්ටමක් ඇත්නම් මෙහි ඇතුළත් කරන්න."],
+    "Customer launch code use panna, code inga podunga. Bill save panna andha code": ["If the customer uses a launch code, enter it here. Saving the bill marks that code", "வாடிக்கையாளர் தொடக்கக் கோடைப் பயன்படுத்தினால், இங்கே உள்ளிடவும். பில்லைச் சேமித்தால் அந்தக் கோடு", "පාරිභෝගිකයා ආරම්භක කේතයක් භාවිත කරන්නේ නම්, එය මෙහි ඇතුළත් කරන්න. බිල සුරැකීමෙන් එම කේතය"],
+    "aagum — marupadiyum work aagaadhu (oru thadavai mattum). Normal cou": ["— it will not work again (one time only). Normal coupons", "ஆகும் — மீண்டும் வேலை செய்யாது (ஒரு முறை மட்டும்). சாதாரண கூப்பன்கள்", "වේ — එය නැවත ක්‍රියා නොකරයි (එක් වරක් පමණි). සාමාන්‍ය කූපන්"],
+    "Bills load aagitu irukku…": ["Loading bills…", "பில்கள் ஏற்றப்படுகின்றன…", "බිල්පත් පූරණය වෙමින්…"],
+    "Bill ready panna order inga varum. Order mudinja alavukku": ["Billed orders appear here. As work progresses, change the", "பில் தயாரித்த ஆர்டர்கள் இங்கே வரும். வேலை முன்னேறும்போது", "බිල් කළ ඇණවුම් මෙහි පෙනේ. වැඩ ඉදිරියට යන විට"],
+    "maathunga: New → Packed → Sent → Delivered. Cancel aana": [": New → Packed → Sent → Delivered. If cancelled, set", "மாற்றவும்: New → Packed → Sent → Delivered. ரத்து செய்தால்", "වෙනස් කරන්න: New → Packed → Sent → Delivered. අවලංගු කළහොත්"],
+    "Sales load aagitu irukku…": ["Loading sales…", "விற்பனை ஏற்றப்படுகிறது…", "විකුණුම් පූරණය වෙමින්…"],
+    "Orders load aagitu irukku…": ["Loading orders…", "ஆர்டர்கள் ஏற்றப்படுகின்றன…", "ඇණවුම් පූරණය වෙමින්…"],
+    "Customer website-la help form-la message anupina inga varum. Unga email veliya theriyaadhu.": ["Customer help-form messages from the website appear here. Your email is not shown outside.", "வலைத்தள உதவிப் படிவத்தில் வாடிக்கையாளர் செய்திகள் இங்கே வரும். உங்கள் மின்னஞ்சல் வெளியே தெரியாது.", "වෙබ් අඩවියේ උපකාර පෝරමයෙන් පාරිභෝගික පණිවිඩ මෙහි පෙනේ. ඔබේ විද්‍යුත් තැපෑල පිටතට නොපෙනේ."],
+    "tap panna andha customer chat open aagum. Padicha": ["opens that customer's chat. After reading, tap", "தட்டினால் அந்த வாடிக்கையாளரின் அரட்டை திறக்கும். படித்த பிறகு", "ඔබන්න, එම පාරිභෝගිකයාගේ කතාබහ විවෘත වේ. කියවූ පසු"],
+    "Messages load aagitu irukku…": ["Loading messages…", "செய்திகள் ஏற்றப்படுகின்றன…", "පණිවිඩ පූරණය වෙමින්…"],
+    "New — pudhu order": ["New order", "புதிய ஆர்டர்", "නව ඇණවුම"],
+    "Packed — pack panniyachu": ["Packed", "பேக் செய்யப்பட்டது", "ඇසුරුම් කර ඇත"],
+    "Sent — anuppiyachu": ["Sent", "அனுப்பப்பட்டது", "යවා ඇත"],
+    "Delivered — customer-ku poachu": ["Delivered", "டெலிவரி செய்யப்பட்டது", "බෙදාහැර ඇත"],
+    "Cancelled — cancel panniyachu": ["Cancelled", "ரத்து செய்யப்பட்டது", "අවලංගු කර ඇත"],
+    "Shop-la irukku": ["In shop", "கடையில் உள்ளது", "සාප්පුවේ ඇත"],
+    "Shop-la theriyaadhu": ["Hidden from shop", "கடையில் தெரியாது", "සාප්පුවේ නොපෙනේ"],
+    "permission illa": ["no permission", "அனுமதி இல்லை", "අවසර නැත"],
+    "Unga peru": ["Your name", "உங்கள் பெயர்", "ඔබේ නම"],
+    "ID card innum set aagala. Raji kitta sollunga.": ["ID card is not set up yet. Please tell Raji.", "அடையாள அட்டை இன்னும் அமைக்கப்படவில்லை. ராஜியிடம் சொல்லுங்கள்.", "හැඳුනුම් කාඩ්පත තවම සකසා නැත. රාජිට කියන්න."],
+    "Unga employee details innum indha login-oda link aagala. Raji kitta sollunga — employee form-la unga login email podanum. Apram unga ID card inga varum.": ["Your employee details are not linked to this login yet. Please tell Raji — your login email must be entered in the employee form. Then your ID card will appear here.", "உங்கள் ஊழியர் விவரங்கள் இன்னும் இந்த உள்நுழைவுடன் இணைக்கப்படவில்லை. ராஜியிடம் சொல்லுங்கள் — ஊழியர் படிவத்தில் உங்கள் மின்னஞ்சலை உள்ளிட வேண்டும். பின்னர் உங்கள் அடையாள அட்டை இங்கே வரும்.", "ඔබේ සේවක විස්තර තවම මෙම ඇතුළු වීමට සම්බන්ධ කර නැත. රාජිට කියන්න — සේවක පෝරමයේ ඔබේ විද්‍යුත් තැපෑල ඇතුළත් කළ යුතුය. පසුව ඔබේ හැඳුනුම් කාඩ්පත මෙහි පෙනෙනු ඇත."],
+    "Mudhal-la Raji unga login email-a employee form-la link pannanum.": ["First, Raji must link your login email in the employee form.", "முதலில் ராஜி ஊழியர் படிவத்தில் உங்கள் மின்னஞ்சலை இணைக்க வேண்டும்.", "පළමුව රාජි සේවක පෝරමයේ ඔබේ විද්‍යුත් තැපෑල සම්බන්ධ කළ යුතුය."],
+    "Photo save aayiduchu 🪪 Pudhu ID card paarunga — Download PNG pannalam.": ["Photo saved 🪪 See your new ID card — you can Download PNG.", "புகைப்படம் சேமிக்கப்பட்டது 🪪 புதிய அடையாள அட்டையைப் பாருங்கள் — PNG பதிவிறக்கலாம்.", "ඡායාරූපය සුරැකිණි 🪪 නව හැඳුනුම් කාඩ්පත බලන්න — PNG බාගත කළ හැක."],
+    "ID card PNG download aayiduchu 🪪 Phone-la save aagum, print pannalam.": ["ID card PNG downloaded 🪪 Saved on your phone; you can print it.", "அடையாள அட்டை PNG பதிவிறக்கப்பட்டது 🪪 தொலைபேசியில் சேமிக்கப்பட்டது; அச்சிடலாம்.", "හැඳුනුම් කාඩ්පත් PNG බාගත විය 🪪 දුරකථනයේ සුරැකිණි; මුද්‍රණය කළ හැක."],
+    "Indha email-ku permission illa. Raji kitta sollunga — Employees tab-la unga login email add pannanum.": ["This email has no permission. Please tell Raji — your login email must be added in the Employees tab.", "இந்த மின்னஞ்சலுக்கு அனுமதி இல்லை. ராஜியிடம் சொல்லுங்கள் — Employees பகுதியில் உங்கள் மின்னஞ்சலைச் சேர்க்க வேண்டும்.", "මෙම විද්‍යුත් තැපෑලට අවසර නැත. රාජිට කියන්න — Employees කොටසේ ඔබේ විද්‍යුත් තැපෑල එක් කළ යුතුය."],
+    "Indha link expired aayiduchu. Muse kitta pudhu email anupa sollunga.": ["This link has expired. Please ask for a new email.", "இந்த இணைப்பு காலாவதியானது. புதிய மின்னஞ்சல் கேட்கவும்.", "මෙම සබැඳිය කල් ඉකුත් වී ඇත. නව විද්‍යුත් තැපෑලක් ඉල්ලන්න."],
+    "Indha link work aagala. Muse kitta pudhu email anupa sollunga.": ["This link does not work. Please ask for a new email.", "இந்த இணைப்பு வேலை செய்யவில்லை. புதிய மின்னஞ்சல் கேட்கவும்.", "මෙම සබැඳිය ක්‍රියා නොකරයි. නව විද්‍යුත් තැපෑලක් ඉල්ලන්න."],
+    "Email anupiyachu! Gmail check pannunga — password set panna link varum. Spam folder-um paarunga.": ["Email sent! Check Gmail — the set-password link will arrive. Check Spam too.", "மின்னஞ்சல் அனுப்பப்பட்டது! Gmail-ஐப் பாருங்கள் — கடவுச்சொல் அமைக்கும் இணைப்பு வரும். Spam-ஐயும் பாருங்கள்.", "විද්‍යුත් තැපෑල යවන ලදී! Gmail බලන්න — මුරපද සැකසීමේ සබැඳිය එනු ඇත. Spam ද බලන්න."],
+    "Mudhal-la unga admin email type pannunga, apram Forgot password tap pannunga.": ["First type your email, then tap Forgot password.", "முதலில் உங்கள் மின்னஞ்சலை உள்ளிடவும், பின்னர் Forgot password தட்டவும்.", "පළමුව ඔබේ විද්‍යුත් තැපෑල ලියන්න, පසුව Forgot password ඔබන්න."],
+    "Rendu password-um onnu illa. Marubadiyum check panni podunga.": ["The two passwords do not match. Please check and enter again.", "இரண்டு கடவுச்சொற்களும் ஒன்றல்ல. சரிபார்த்து மீண்டும் உள்ளிடவும்.", "මුරපද දෙක නොගැලපේ. පරීක්ෂා කර නැවත ඇතුළත් කරන්න."],
+    "Logout aayiduchu.": ["Logged out.", "வெளியேறிவிட்டீர்கள்.", "ඉවත් වී ඇත."],
+    "inga paakalam.": ["is shown here.", "இங்கே பார்க்கலாம்.", "මෙහි පෙනේ."],
+    "Email/password check pannunga.": ["Check your email/password.", "மின்னஞ்சல்/கடவுச்சொல்லைச் சரிபார்க்கவும்.", "විද්‍යුත් තැපෑල/මුරපදය පරීක්ෂා කරන්න."],
+    "Konja neram kalichu marubadiyum try pannunga, illa Muse kitta sollunga.": ["Please try again after a little while.", "சிறிது நேரம் கழித்து மீண்டும் முயற்சிக்கவும்.", "ටික වේලාවකින් නැවත උත්සාහ කරන්න."],
+    "refresh aayiduchu.": ["refreshed.", "புதுப்பிக்கப்பட்டது.", "නැවත පූරණය විය."],
+    "Leave request poayiduchu 🏖️ Raji approve panna inga theriyum.": ["Leave request sent 🏖️ It will show here when Raji approves.", "விடுப்பு கோரிக்கை அனுப்பப்பட்டது 🏖️ ராஜி ஒப்புதல் அளித்ததும் இங்கே தெரியும்.", "නිවාඩු ඉල්ලීම යවන ලදී 🏖️ රාජි අනුමත කළ විට මෙහි පෙනෙනු ඇත."],
+    "Work start aayiduchu ⏰ Mudiyumbodhu Work stop tap pannunga.": ["Work started ⏰ Tap Work stop when you finish.", "வேலை தொடங்கியது ⏰ முடிந்ததும் Work stop தட்டவும்.", "වැඩ ආරම්භ විය ⏰ අවසන් වූ විට Work stop ඔබන්න."],
+    "Work stop aayiduchu ✅ Indhaiku total:": ["Work stopped ✅ Today's total:", "வேலை நிறுத்தப்பட்டது ✅ இன்றைய மொத்தம்:", "වැඩ නතර විය ✅ අද එකතුව:"],
+    "Photo open panna mudiyala — vera photo try pannunga.": ["Photo could not be opened — please try another photo.", "புகைப்படத்தைத் திறக்க முடியவில்லை — வேறு புகைப்படத்தை முயற்சிக்கவும்.", "ඡායාරූපය විවෘත කළ නොහැක — වෙනත් ඡායාරූපයක් උත්සාහ කරන්න."],
+    "Bill text copy aayiduchu! WhatsApp chat-la paste pannunga.": ["Bill text copied! Paste it in the WhatsApp chat.", "பில் உரை நகலெடுக்கப்பட்டது! WhatsApp அரட்டையில் ஒட்டவும்.", "බිල්පත් පෙළ පිටපත් විය! WhatsApp කතාබහේ අලවන්න."],
+    "Copy panna mudiyala. WhatsApp button use pannunga.": ["Copy failed. Please use the WhatsApp button.", "நகலெடுக்க முடியவில்லை. WhatsApp பொத்தானைப் பயன்படுத்தவும்.", "පිටපත් කළ නොහැක. WhatsApp බොත්තම භාවිත කරන්න."],
+    "Save aayiduchu!": ["Saved!", "சேமிக்கப்பட்டது!", "සුරැකිණි!"],
+    "folder-la product irukku. Shop refresh panna theriyum.": ["folder has the product. Refresh the shop to see it.", "கோப்புறையில் பொருள் உள்ளது. பார்க்க கடையைப் புதுப்பிக்கவும்.", "ෆෝල්ඩරයේ භාණ්ඩය ඇත. බැලීමට සාප්පුව නැවත පූරණය කරන්න."],
+    "Email link ok! Pudhu admin password set pannunga.": ["Email link ok! Set your new password.", "மின்னஞ்சல் இணைப்பு சரி! புதிய கடவுச்சொல்லை அமைக்கவும்.", "විද්‍යුත් තැපැල් සබැඳිය හරි! නව මුරපදය සකසන්න."],
+    "mudiyala:": ["failed:", "முடியவில்லை:", "අසාර්ථකයි:"],
+    "check pannunga.": ["please check.", "சரிபார்க்கவும்.", "පරීක්ෂා කරන්න."],
+    "Location niruthiyachu. Marubadiyum venumna Start pannunga.": ["Location stopped. Tap Start if you need it again.", "இடம் நிறுத்தப்பட்டது. மீண்டும் தேவைப்பட்டால் Start தட்டவும்.", "ස්ථානය නතර විය. නැවත අවශ්‍ය නම් Start ඔබන්න."]
+  };
+  const EMP_KEYS = Object.keys(EMP_TEXT).sort((a, b) => b.length - a.length);
+  const empT = (text) => {
+    let out = String(text == null ? "" : text);
+    if (userRole === "admin") return out;
+    const idx = empLang === "ta" ? 1 : empLang === "si" ? 2 : 0;
+    EMP_KEYS.forEach((k) => { if (out.includes(k)) out = out.split(k).join(EMP_TEXT[k][idx]); });
+    return out;
+  };
+  const empOriginals = new WeakMap();
+  let empTranslating = false;
+  function applyEmployeeLanguage() {
+    const bar = $("#employee-lang-bar");
+    if (bar) {
+      bar.hidden = userRole === "admin";
+      bar.querySelectorAll("[data-employee-lang]").forEach((b) => {
+        const on = b.dataset.employeeLang === empLang;
+        b.classList.toggle("primary", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+    }
+    const sel = $("#id-card-lang"); if (sel) sel.value = empLang;
+    if (empTranslating || typeof document === "undefined") return;
+    empTranslating = true;
+    try {
+      const roots = [document.querySelector("header"), $("#login-card"),
+        $("#set-password-card"), $("#admin-area"), $("#photo-crop-modal")].filter(Boolean);
+      roots.forEach((root) => {
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        const nodes = []; let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        nodes.forEach((node) => {
+          if (!empOriginals.has(node)) empOriginals.set(node, node.nodeValue);
+          const orig = empOriginals.get(node);
+          const next = userRole === "admin" ? orig : empT(orig);
+          if (node.nodeValue !== next) node.nodeValue = next;
+        });
+        root.querySelectorAll("[placeholder]").forEach((el) => {
+          if (!el.dataset.empPlaceholder) el.dataset.empPlaceholder = el.placeholder;
+          el.placeholder = userRole === "admin" ? el.dataset.empPlaceholder
+            : empT(el.dataset.empPlaceholder);
+        });
+      });
+    } finally { empTranslating = false; }
+  }
+  function setEmployeeLanguage(lang) {
+    empLang = cleanEmpLang(lang);
+    try { localStorage.setItem(EMP_LANG_KEY, empLang); } catch (e) {}
+    applyEmployeeLanguage();
+    if (userRole === "employee") { renderMyIdCard(); }
+    if (userRole === "admin") { renderAdminIdCard(); }
+  }
+  if (typeof window !== "undefined")
+    window.JAARA_EMPLOYEE_LANG = { cleanEmpLang, empT, EMP_TEXT, EMP_LANG_KEY,
+      getLang: () => empLang };
+
   function showMsg(text, ok) {
     const el = $("#msg");
-    el.textContent = text;
+    el.textContent = empT(text);
     el.className = "msg " + (ok ? "ok" : "bad");
     el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
@@ -623,6 +797,7 @@
 
   // ---------- views ----------
   function showLogin() {
+    applyEmployeeLanguage();
     $("#login-card").hidden = false;
     $("#set-password-card").hidden = true;
     $("#admin-area").hidden = true;
@@ -642,6 +817,7 @@
     $("#who").textContent = session && session.email
       ? "Login: " + session.email + roleLabel : "";
     applyRoleUI();
+    applyEmployeeLanguage();
     restoreAdminTab();
     updateTabBadges();
   }
@@ -2160,18 +2336,29 @@
     ctx.fillText("JAARA", 184, 108);
     ctx.fillStyle = "#e8c87a"; ctx.font = "600 30px system-ui, sans-serif";
     ctx.fillText("Online Shopping Sri Lanka", 186, 148);
+    const ID_L = {
+      en: { title: "Employee ID Card", name: "Name", phone: "Phone", joined: "Joined",
+        back1: "This card is for JAARA employees only.",
+        back2: "If found, please contact jaara.lk.", active: "● ACTIVE", inactive: "● INACTIVE" },
+      ta: { title: "ஊழியர் அடையாள அட்டை", name: "பெயர்", phone: "தொலைபேசி", joined: "சேர்ந்த தேதி",
+        back1: "இந்த அட்டை JAARA ஊழியர்களுக்கு மட்டும்.",
+        back2: "கிடைத்தால் jaara.lk-இல் தெரிவிக்கவும்.", active: "● பணியில் உள்ளார்", inactive: "● பணியில் இல்லை" },
+      si: { title: "සේවක හැඳුනුම් කාඩ්පත", name: "නම", phone: "දුරකථනය", joined: "එක් වූ දිනය",
+        back1: "මෙම කාඩ්පත JAARA සේවකයින් සඳහා පමණි.",
+        back2: "හමු වුවහොත් jaara.lk වෙත දන්වන්න.", active: "● සේවයේ සිටී", inactive: "● සේවයේ නැත" }
+    }[empLang] || {};
     if (side === "back") {
       ctx.fillStyle = "#ffffff"; ctx.font = "800 44px system-ui, sans-serif";
-      ctx.fillText("Employee ID Card", 56, 252);
+      ctx.fillText(ID_L.title, 56, 252);
       ctx.font = "400 34px system-ui, sans-serif";
       const lines = [
-        "Name: " + data.name,
+        ID_L.name + ": " + data.name,
         "ID: " + data.code,
-        data.phone ? "Phone: " + data.phone : "",
-        data.joined ? "Joined: " + data.joined : "",
+        data.phone ? ID_L.phone + ": " + data.phone : "",
+        data.joined ? ID_L.joined + ": " + data.joined : "",
         "",
-        "Indha card JAARA employee-ku mattum.",
-        "Card kedacha jaara.lk-la sollunga."
+        ID_L.back1,
+        ID_L.back2
       ].filter((l, i) => l || i === 4);
       lines.forEach((line, i) => ctx.fillText(line, 56, 322 + i * 50));
       ctx.fillStyle = "#e8c87a"; ctx.font = "800 40px system-ui, sans-serif";
@@ -2202,10 +2389,10 @@
     ctx.fillStyle = "#ffffff"; ctx.font = "400 36px system-ui, sans-serif";
     ctx.fillText("ID: " + data.code, tx, 404);
     if (data.phone) ctx.fillText(data.phone, tx, 462);
-    if (data.joined) ctx.fillText("Joined: " + data.joined, tx, 520);
+    if (data.joined) ctx.fillText(ID_L.joined + ": " + data.joined, tx, 520);
     ctx.fillStyle = data.active ? "#7be2a8" : "#ffb3ab";
     ctx.font = "800 34px system-ui, sans-serif";
-    ctx.fillText(data.active ? "● ACTIVE" : "● INACTIVE", tx, 578);
+    ctx.fillText(data.active ? ID_L.active : ID_L.inactive, tx, 578);
   }
   async function renderIdCardPair(frontSel, backSel, data) {
     const images = await idCardImages(data);
@@ -2256,7 +2443,7 @@
     if (!myIdCard.linked) {
       body.innerHTML = '<p class="hint">Unga employee details innum indha login-oda link aagala. Raji kitta sollunga — employee form-la unga login email podanum. Apram unga ID card inga varum.</p>';
       await renderIdCardPair("#my-id-front", "#my-id-back",
-        idCardData({ name: "Unga peru" }));
+        idCardData({ name: empT("Unga peru") }));
       return;
     }
     body.innerHTML = `<p class="hint" style="font-size:16px"><strong>${esc(myIdCard.name)}</strong> • ${esc(myIdCard.role)} • ID: ${esc(myIdCard.code)}</p>`;
@@ -4508,12 +4695,25 @@
       const prod = row ? DB.mapRow(row) : null;
       if (prod) {
         $("#poster-title").value = prod.name.en;
-        $("#poster-price").value = money(prod.price) + " mattum";
+        $("#poster-price").value = money(prod.price) + " only";
         drawPoster();
       }
     });
     $("#poster-download-btn").addEventListener("click", downloadPoster);
     drawPoster();
+    document.querySelectorAll("[data-employee-lang]").forEach((b) =>
+      b.addEventListener("click", () => setEmployeeLanguage(b.dataset.employeeLang)));
+    const idLangSel = $("#id-card-lang");
+    if (idLangSel) idLangSel.addEventListener("change", () => setEmployeeLanguage(idLangSel.value));
+    applyEmployeeLanguage();
+    if (typeof MutationObserver !== "undefined") {
+      let empTimer = null;
+      new MutationObserver(() => {
+        if (empTranslating || userRole === "admin") return;
+        clearTimeout(empTimer);
+        empTimer = setTimeout(applyEmployeeLanguage, 60);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     $("#logout-btn").addEventListener("click", async () => {
       stopGps();
       try { await authRequest("/auth/v1/logout", null, session && session.access_token); } catch (e) { /* already out */ }
