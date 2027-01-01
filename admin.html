@@ -118,6 +118,13 @@
   .id-card-canvas{width:100%;max-width:520px;height:auto;display:block;margin:8px auto;border-radius:14px;border:1px solid var(--line);background:var(--plum);box-shadow:0 4px 14px rgba(94,18,61,.18)}
   .id-card-label{text-align:center;font-weight:800;color:var(--plum);margin:12px 0 0}
   .employee-photo-preview{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line);background:#f3e3ec;display:block;margin-top:8px}
+  .photo-crop-modal{position:fixed;inset:0;z-index:80;background:rgba(43,6,28,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+  .photo-crop-modal[hidden]{display:none}
+  .photo-crop-card{background:#fff;border-radius:18px;padding:18px;width:min(420px,100%);max-height:94dvh;overflow:auto;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+  .photo-crop-stage{position:relative;width:min(320px,82vw);aspect-ratio:1;margin:12px auto;overflow:hidden;border-radius:16px;border:3px solid var(--gold,#c99700);background:#222;touch-action:none;cursor:grab}
+  .photo-crop-stage img{position:absolute;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+  .photo-crop-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .photo-crop-actions button{min-height:48px}
   .product-actions{display:flex;gap:8px;flex-wrap:wrap}
   @media (max-width:560px){
     .product{flex-wrap:wrap;align-items:flex-start}
@@ -220,7 +227,7 @@
       <div id="my-id-body"><p class="hint">ID card load aagitu irukku…</p></div>
       <label for="my-id-photo-file">Unga photo upload pannunga</label>
       <input type="file" id="my-id-photo-file" accept="image/*">
-      <p class="hint">Face naduvula irukkura photo podunga. Photo maathina pudhu card udane varum.</p>
+      <p class="hint">Photo select panna <strong>crop box</strong> varum — finger-la <strong>drag</strong> panni face-a sari pannunga, <strong>pinch / + − button</strong>-la zoom pannunga. Apram <strong>Photo use pannunga</strong> tap pannunga.</p>
       <p class="id-card-label">Front</p>
       <canvas class="id-card-canvas" id="my-id-front" width="1012" height="638"></canvas>
       <p class="id-card-label">Back</p>
@@ -446,7 +453,7 @@
         <label for="e-photo-file">Employee photo (ID card-ku, optional)</label>
         <input type="file" id="e-photo-file" accept="image/*">
         <img class="employee-photo-preview" id="e-photo-preview" alt="" hidden>
-        <p class="hint">Photo phone-laye chinna size (about <strong>100 KB</strong>) aagi <strong>private</strong>-a save aagum — neenga + andha employee mattum paakalam, customer-ku theriyaadhu. 20 employee photo = about 2 MB dhaan. Face naduvula irukkura photo podunga.</p>
+        <p class="hint">Photo phone-laye chinna size (about <strong>100 KB</strong>) aagi <strong>private</strong>-a save aagum — neenga + andha employee mattum paakalam, customer-ku theriyaadhu. 20 employee photo = about 2 MB dhaan. Photo select panna <strong>crop box</strong> varum — <strong>drag</strong> panni face-a sari pannunga, <strong>pinch / + − button</strong>-la zoom pannunga.</p>
         <label class="check"><input type="checkbox" id="e-photo-remove"> Photo remove pannunga</label>
         <div class="row">
           <div>
@@ -835,7 +842,23 @@
     </section>
   </div>
 </main>
-<script src="./supabase-config.js?v=79"></script>
-<script src="./admin.js?v=79"></script>
+<div class="photo-crop-modal" id="photo-crop-modal" hidden role="dialog" aria-modal="true" aria-labelledby="photo-crop-title">
+  <div class="photo-crop-card">
+    <h2 id="photo-crop-title">Photo crop pannunga ✂️</h2>
+    <p class="hint">Photo-va <strong>drag</strong> panni face-a box-kulla veinga. <strong>Pinch</strong> illa <strong>+ / −</strong> button-la zoom pannunga.</p>
+    <div class="photo-crop-stage" id="photo-crop-stage"><img id="photo-crop-img" alt=""></div>
+    <div class="photo-crop-actions">
+      <button type="button" class="small" id="photo-crop-zoom-out">− Zoom out</button>
+      <button type="button" class="small" id="photo-crop-reset">↺ Reset</button>
+      <button type="button" class="small" id="photo-crop-zoom-in">+ Zoom in</button>
+    </div>
+    <div class="photo-crop-actions">
+      <button type="button" class="small" id="photo-crop-cancel">Cancel</button>
+      <button type="button" class="primary" id="photo-crop-use">✓ Photo use pannunga</button>
+    </div>
+  </div>
+</div>
+<script src="./supabase-config.js?v=80"></script>
+<script src="./admin.js?v=80"></script>
 </body>
 </html>

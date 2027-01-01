@@ -509,6 +509,13 @@ paathu photo upload + download pannalam (my_id_card RPC —
 salary/bank/other employees theriyaadhu). Migration
 supabase-employee-id-card-migration.sql BEFORE publishing.
 
+Employee photo crop (2027-01-01, SW v80, no SQL): photo select
+panna admin form-layum employee "My ID card"-layum crop box
+varum — finger drag panni face-a move pannalam, pinch illa
++ / - button-la zoom pannalam, Reset-um irukku. "Photo use
+pannunga" tap panna 600x600 JPEG about 100 KB-a save aagum;
+Cancel panna pazhaya photo apdiye irukkum.
+
 Work time + hourly salary (2026-12-30): part-time/student
 employees clock in/out from a "My work time" card above the
 tabs in their employee login (Work start / Work stop, current

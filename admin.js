@@ -17,6 +17,7 @@
   let sellers = [];        // raw seller rows (private, admin only)
   let editingSellerId = null;
   let editingEmployeeId = null;
+  let pendingEmployeePhotoBlob = null;
   let userRole = null;     // "admin" | "employee" | null (unknown = no access)
   // Per-employee permissions (admin toggles per login).
   // Defaults: Orders + Help ON, Products + Bills OFF.
@@ -1914,20 +1915,14 @@
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out, out);
     ctx.drawImage(bitmap, crop.x, crop.y, crop.size, crop.size, 0, 0, out, out);
-    let blob = null;
-    for (const q of [0.82, 0.72, 0.62, 0.52, 0.42]) {
-      blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
-      if (blob && blob.size <= ID_PHOTO_MAX_BYTES) break;
-    }
-    if (!blob) throw new Error("Photo ready panna mudiyala — vera photo try pannunga.");
-    return blob;
+    return canvasToIdBlob(canvas);
   }
-  async function uploadEmployeePhoto(file, employeeId) {
+  async function uploadEmployeePhoto(file, employeeId, alreadyCropped) {
     const path = employeePhotoPath(employeeId);
     if (!path) throw new Error("Employee save aanadhum photo upload pannunga.");
     if (!(await ensureFreshSession()))
       throw new Error("Session mudinjiduchu — marubadiyum login pannunga.");
-    const blob = await compressIdPhoto(file);
+    const blob = alreadyCropped ? file : await compressIdPhoto(file);
     const res = await fetch(DB.baseUrl() + "/storage/v1/object/" +
       ID_PHOTO_BUCKET + "/" + path, {
       method: "POST",
@@ -1944,6 +1939,154 @@
         " — ID card SQL step run aayirukka-nu check pannunga.");
     }
     return path;
+  }
+  // ---------- employee photo crop (drag + pinch/buttons) ----------
+  // Raji ketta maadhiri: photo select panna crop box varum.
+  // Finger drag = move, pinch / + - button = zoom. Confirm
+  // panna 600x600 JPEG, about 100 KB. Admin + employee rendu
+  // upload-um indha oru box dhaan use pannum.
+  const CROP_VIEW = 320;
+  function cropInitial(w, h, view) {
+    const scale = Math.max(view / w, view / h);
+    return { w, h, view, scale, minScale: scale,
+      x: (view - w * scale) / 2, y: (view - h * scale) / 2 };
+  }
+  function cropClamp(s) {
+    const maxScale = s.minScale * 5;
+    s.scale = Math.min(maxScale, Math.max(s.minScale, s.scale));
+    s.x = Math.min(0, Math.max(s.view - s.w * s.scale, s.x));
+    s.y = Math.min(0, Math.max(s.view - s.h * s.scale, s.y));
+    return s;
+  }
+  function cropZoomAt(s, factor, cx, cy) {
+    const old = s.scale;
+    const next = Math.min(s.minScale * 5, Math.max(s.minScale, old * factor));
+    const k = next / old;
+    s.x = cx - (cx - s.x) * k;
+    s.y = cy - (cy - s.y) * k;
+    s.scale = next;
+    return cropClamp(s);
+  }
+  function cropSourceRect(s) {
+    const size = s.view / s.scale;
+    return { x: Math.max(0, -s.x / s.scale),
+      y: Math.max(0, -s.y / s.scale), size };
+  }
+  if (typeof window !== "undefined")
+    window.JAARA_PHOTO_CROP = { CROP_VIEW, cropInitial, cropClamp,
+      cropZoomAt, cropSourceRect };
+  async function canvasToIdBlob(canvas) {
+    let blob = null;
+    for (const q of [0.82, 0.72, 0.62, 0.52, 0.42]) {
+      blob = await new Promise((r) => canvas.toBlob(r, "image/jpeg", q));
+      if (blob && blob.size <= ID_PHOTO_MAX_BYTES) break;
+    }
+    if (!blob) throw new Error("Photo ready panna mudiyala — vera photo try pannunga.");
+    return blob;
+  }
+  let cropState = null, cropResolve = null, cropUrl = "";
+  function renderCrop() {
+    if (!cropState) return;
+    const img = $("#photo-crop-img");
+    img.style.width = (cropState.w * cropState.scale) + "px";
+    img.style.height = (cropState.h * cropState.scale) + "px";
+    img.style.left = cropState.x + "px";
+    img.style.top = cropState.y + "px";
+  }
+  function closePhotoCrop(result) {
+    $("#photo-crop-modal").hidden = true;
+    if (cropUrl && window.URL && URL.revokeObjectURL) URL.revokeObjectURL(cropUrl);
+    cropUrl = ""; cropState = null;
+    const done = cropResolve; cropResolve = null;
+    if (done) done(result || null);
+  }
+  function openPhotoCrop(file) {
+    if (!file) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      cropResolve = resolve;
+      cropUrl = URL.createObjectURL(file);
+      const img = $("#photo-crop-img");
+      img.onload = () => {
+        const stage = $("#photo-crop-stage");
+        const view = stage.clientWidth || CROP_VIEW;
+        cropState = cropInitial(img.naturalWidth, img.naturalHeight, view);
+        $("#photo-crop-modal").hidden = false;
+        // Stage size modal open aanadhum dhaan theriyum.
+        cropState.view = stage.clientWidth || view;
+        cropState = cropInitial(img.naturalWidth, img.naturalHeight, cropState.view);
+        renderCrop();
+      };
+      img.onerror = () => { showMsg("Photo open panna mudiyala — vera photo try pannunga.", false); closePhotoCrop(null); };
+      img.src = cropUrl;
+    });
+  }
+  async function confirmPhotoCrop() {
+    if (!cropState) { closePhotoCrop(null); return; }
+    try {
+      const rect = cropSourceRect(cropState);
+      const out = 600;
+      const canvas = document.createElement("canvas");
+      canvas.width = out; canvas.height = out;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, out, out);
+      ctx.drawImage($("#photo-crop-img"), rect.x, rect.y, rect.size, rect.size, 0, 0, out, out);
+      closePhotoCrop(await canvasToIdBlob(canvas));
+    } catch (e) { showMsg(e.message, false); closePhotoCrop(null); }
+  }
+  function setupPhotoCrop() {
+    const stage = $("#photo-crop-stage");
+    if (!stage) return;
+    const pointers = new Map();
+    let lastDist = 0;
+    stage.addEventListener("pointerdown", (e) => {
+      stage.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      lastDist = 0;
+    });
+    stage.addEventListener("pointermove", (e) => {
+      if (!cropState || !pointers.has(e.pointerId)) return;
+      const prev = pointers.get(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pointers.size === 1) {
+        cropState.x += e.clientX - prev.x;
+        cropState.y += e.clientY - prev.y;
+        cropClamp(cropState);
+      } else if (pointers.size === 2) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const box = stage.getBoundingClientRect();
+        const cx = (pts[0].x + pts[1].x) / 2 - box.left;
+        const cy = (pts[0].y + pts[1].y) / 2 - box.top;
+        if (lastDist > 0 && dist > 0) cropZoomAt(cropState, dist / lastDist, cx, cy);
+        lastDist = dist;
+      }
+      renderCrop();
+    });
+    const endPointer = (e) => { pointers.delete(e.pointerId); lastDist = 0; };
+    stage.addEventListener("pointerup", endPointer);
+    stage.addEventListener("pointercancel", endPointer);
+    stage.addEventListener("wheel", (e) => {
+      if (!cropState) return;
+      e.preventDefault();
+      const box = stage.getBoundingClientRect();
+      cropZoomAt(cropState, e.deltaY < 0 ? 1.1 : 0.9,
+        e.clientX - box.left, e.clientY - box.top);
+      renderCrop();
+    }, { passive: false });
+    $("#photo-crop-zoom-in").addEventListener("click", () => {
+      if (cropState) { cropZoomAt(cropState, 1.25, cropState.view / 2, cropState.view / 2); renderCrop(); }
+    });
+    $("#photo-crop-zoom-out").addEventListener("click", () => {
+      if (cropState) { cropZoomAt(cropState, 0.8, cropState.view / 2, cropState.view / 2); renderCrop(); }
+    });
+    $("#photo-crop-reset").addEventListener("click", () => {
+      if (cropState) {
+        cropState = cropInitial(cropState.w, cropState.h, cropState.view);
+        renderCrop();
+      }
+    });
+    $("#photo-crop-cancel").addEventListener("click", () => closePhotoCrop(null));
+    $("#photo-crop-use").addEventListener("click", confirmPhotoCrop);
   }
   async function deleteEmployeePhoto(employeeId) {
     const path = employeePhotoPath(employeeId);
@@ -2134,7 +2277,10 @@
       return;
     }
     try {
-      await uploadEmployeePhoto(file, myIdCard.id);
+      const cropped = await openPhotoCrop(file);
+      $("#my-id-photo-file").value = "";
+      if (!cropped) return;
+      await uploadEmployeePhoto(cropped, myIdCard.id, true);
       showMsg("Photo save aayiduchu 🪪 Pudhu ID card paarunga — Download PNG pannalam.", true);
       await refreshMyIdCard();
     } catch (e) { showMsg(e.message, false); }
@@ -2214,6 +2360,7 @@
     $("#e-role").value = "packing";
     $("#e-active").checked = true;
     $("#e-photo-file").value = "";
+    pendingEmployeePhotoBlob = null;
     $("#e-photo-remove").checked = false;
     $("#e-photo-preview").hidden = true;
     $("#e-photo-preview").removeAttribute("src");
@@ -2240,6 +2387,7 @@
     $("#e-notes").value = e.notes || "";
     $("#e-active").checked = e.active !== false;
     $("#e-photo-file").value = "";
+    pendingEmployeePhotoBlob = null;
     $("#e-photo-remove").checked = false;
     $("#e-photo-preview").hidden = true;
     signedEmployeePhotoUrl(idCardData(e).photoPath).then((url) => {
@@ -2274,7 +2422,7 @@
       showMsg(empWarnings.filter(Boolean).join(" "), false); return;
     }
     const row = cleanEmployeeInput(input);
-    const photoFile = $("#e-photo-file").files[0] || null;
+    const photoFile = pendingEmployeePhotoBlob || $("#e-photo-file").files[0] || null;
     const removePhoto = $("#e-photo-remove").checked;
     try {
       let employeeId = editingEmployeeId;
@@ -2301,7 +2449,7 @@
           });
           photoMsg = " Photo remove panniyachu.";
         } else if (photoFile && employeeId) {
-          const path = await uploadEmployeePhoto(photoFile, employeeId);
+          const path = await uploadEmployeePhoto(photoFile, employeeId, !!pendingEmployeePhotoBlob);
           await api("/rest/v1/employees?id=eq." + encodeURIComponent(employeeId), {
             method: "PATCH", headers: { Prefer: "return=minimal" },
             body: JSON.stringify({ photo_path: path })
@@ -4200,6 +4348,7 @@
   // ---------- wiring ----------
   function init() {
     setupAdminFolders();
+    setupPhotoCrop();
     document.querySelectorAll("[data-admin-tab]").forEach((btn) =>
       btn.addEventListener("click", () => {
         selectAdminTab(btn.dataset.adminTab);
@@ -4254,13 +4403,16 @@
       saveEmployee();
     });
     $("#employee-cancel-btn").addEventListener("click", resetEmployeeForm);
-    $("#e-photo-file").addEventListener("change", (e) => {
+    $("#e-photo-file").addEventListener("change", async (e) => {
       const f = e.target.files[0];
-      if (f && window.URL && URL.createObjectURL) {
-        $("#e-photo-preview").src = URL.createObjectURL(f);
-        $("#e-photo-preview").hidden = false;
-        $("#e-photo-remove").checked = false;
-      }
+      e.target.value = "";
+      if (!f) return;
+      const cropped = await openPhotoCrop(f);
+      if (!cropped) return;
+      pendingEmployeePhotoBlob = cropped;
+      $("#e-photo-preview").src = URL.createObjectURL(cropped);
+      $("#e-photo-preview").hidden = false;
+      $("#e-photo-remove").checked = false;
     });
     $("#id-card-employee").addEventListener("change", renderAdminIdCard);
     $("#id-download-front").addEventListener("click", () =>
