@@ -524,6 +524,25 @@ English/தமிழ்/සිංහල with the language selector; Tanglish sta
 full-admin only. Run `supabase-seller-login-migration.sql`
 BEFORE redeploying the Edge Function and publishing SW v84.
 
+Seller folders (2027-01-01, SW v85): Raji admin Products list
+is grouped by seller — **JAARA own** folder first, then one
+folder per seller under their name, each with a product count
+pill (a seller with 5 products shows 5 in their folder, another
+with 4 shows 4; sellers with no products yet still get an empty
+folder, inactive sellers are labelled, and a product whose
+seller is missing from the Sellers list gets its own
+"name theriyala" folder so nothing is hidden or mixed into
+JAARA own). Category folders are preserved inside each seller
+folder (only categories that have products, with counts).
+"+ Add product" in a seller folder preselects that seller, and
+inside a category folder preselects seller + category; after
+save, that seller + category folder opens. First seller folder
+with products starts open; opening one closes the others.
+Employee and seller logins never see seller folders or seller
+names — they keep the flat category folders (a seller sees only
+their own products, enforced by RLS), and logout clears the
+seller folder list. No SQL needed.
+
 Product category folders (2027-01-01, SW v78): admin Products
 list is grouped into thani category folders — Men's Wear,
 Women's Wear, Groceries, Kids Wear, Electronics, Shoes (in
